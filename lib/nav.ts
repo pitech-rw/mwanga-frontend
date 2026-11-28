@@ -218,3 +218,17 @@ export const AGENT_NAV_ITEMS: MenuItem[] = [
 export const AGENT_API_MENU_ITEMS = AGENT_NAV_ITEMS.filter(
   (item): item is MenuItem & { apiPath: string } => item.apiPath !== null,
 );
+
+/** Fleet owner portal — scoped fleet bikes, riders, and wallet. */
+export const OWNER_NAV_ITEMS: MenuItem[] = [
+  MENU_ITEM_MAP.overview,
+  MENU_ITEM_MAP.bikes,
+  MENU_ITEM_MAP.riders,
+  MENU_ITEM_MAP.wallets,
+];
+
+export const OWNER_PORTAL_SECTIONS = OWNER_NAV_ITEMS.map((item) => item.id);
+
+export const OWNER_API_MENU_ITEMS = OWNER_NAV_ITEMS.filter(
+  (item): item is MenuItem & { apiPath: string } => item.apiPath !== null,
+);

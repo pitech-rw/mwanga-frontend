@@ -8,6 +8,7 @@ import { ApiResourcePanel } from "./api-resource-panel";
 import { AgentTopUpPanel } from "./agent-top-up-panel";
 import { AgentTransactionsPanel } from "./agent-transactions-panel";
 import { AgentSidebarNav } from "./agent-sidebar-nav";
+import { OwnerSidebarNav } from "./owner-sidebar-nav";
 import { AccountMenu } from "./account-menu";
 import { SidebarNav } from "./sidebar-nav";
 import { IconBatteryCharging, IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
@@ -21,7 +22,13 @@ import { getApiUrl } from "../lib/api";
 import { authFetch, clearSession, getAccessToken, getStoredUser, type AuthUser } from "../lib/auth";
 import { ProfilePanel } from "./profile-panel";
 import { ErasureRequestsPanel } from "./erasure-requests-panel";
-import { AGENT_API_MENU_ITEMS, API_MENU_ITEMS, getMenuItem, type Section } from "../lib/nav";
+import {
+  AGENT_API_MENU_ITEMS,
+  API_MENU_ITEMS,
+  OWNER_API_MENU_ITEMS,
+  getMenuItem,
+  type Section,
+} from "../lib/nav";
 import { isResourceSection } from "../lib/resource-create-config";
 import {
   canManageOtherUsers,
@@ -80,6 +87,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const profileRoute = profileSubRoute(pathname, pathPrefix);
   const onProfilePage = profileRoute !== null;
   const sessionPermissions = sessionUser?.permissions ?? [];
+  const portalUserType =
+    sessionUser?.type === "owner" ? "owner" : sessionUser?.type === "agent" ? "agent" : null;
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -139,9 +148,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
     let active = true;
     const isAgentUser = sessionUser?.type === "agent";
+    const isOwnerUser = sessionUser?.type === "owner";
     const permissions = sessionUser?.permissions ?? [];
-    const baseCountItems = isAgentUser ? AGENT_API_MENU_ITEMS : API_MENU_ITEMS;
-    const countMenuItems = filterMenuItems(baseCountItems, permissions);
+    const countPortalType =
+      isOwnerUser ? "owner" : isAgentUser ? "agent" : null;
+    const baseCountItems = isAgentUser ? AGENT_API_MENU_ITEMS : isOwnerUser ? OWNER_API_MENU_ITEMS : API_MENU_ITEMS;
+    const countMenuItems = filterMenuItems(baseCountItems, permissions, countPortalType);
 
     const load = async () => {
       if (!getAccessToken()) {
@@ -230,6 +242,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           : activeMenu.title;
   const breadcrumbLeaf = pageTitle;
   const isAgent = sessionReady && sessionUser?.type === "agent";
+  const isOwner = sessionReady && sessionUser?.type === "owner";
   type AgentSection = "topUp" | "agentTransactions" | "riders";
   const agentSection: AgentSection =
     section === "riders" ? "riders" : section === "agentTransactions" ? "agentTransactions" : "topUp";
@@ -246,6 +259,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
     const permissions = sessionUser?.permissions ?? [];
     const agent = sessionUser?.type === "agent";
+    const owner = sessionUser?.type === "owner";
 
     if (onProfilePage) {
       return;
@@ -253,11 +267,22 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
     if (agent) {
       const blocked =
-        !userCanAccessSection(section, permissions) ||
+        !userCanAccessSection(section, permissions, "agent") ||
         (companyAccountTx !== null && !userCanAccessCompanyAccountTransactions(permissions)) ||
         (stationDetail !== null && !userCanAccessStationDetail(permissions));
       if (blocked) {
         router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions, { agent: true })));
+      }
+      return;
+    }
+
+    if (owner) {
+      const blocked =
+        !userCanAccessSection(section, permissions, "owner") ||
+        companyAccountTx !== null ||
+        stationDetail !== null;
+      if (blocked) {
+        router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions, { owner: true })));
       }
       return;
     }
@@ -267,7 +292,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       (companyAccountTx !== null && !userCanAccessCompanyAccountTransactions(permissions)) ||
       (stationDetail !== null && !userCanAccessStationDetail(permissions));
     if (blockedSection || blockedSubRoute) {
-      router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions, { agent: false })));
+      router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions)));
     }
   }, [
     sessionReady,
@@ -432,13 +457,23 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             {sidebarCollapsed ? <IconChevronRight size={18} /> : <IconChevronLeft size={18} />}
           </button>
         </div>
-        <SidebarNav
-          section={companyAccountTx || stationDetail ? "stations" : section}
-          counts={counts}
-          collapsed={sidebarCollapsed}
-          pathPrefix={pathPrefix}
-          permissions={sessionPermissions}
-        />
+        {isOwner ? (
+          <OwnerSidebarNav
+            section={section}
+            counts={counts}
+            collapsed={sidebarCollapsed}
+            pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
+          />
+        ) : (
+          <SidebarNav
+            section={companyAccountTx || stationDetail ? "stations" : section}
+            counts={counts}
+            collapsed={sidebarCollapsed}
+            pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
+          />
+        )}
         <div className="sidebar-foot">
           <span className="sidebar-foot-full">
             {health ? t("workspace.apiOnlineUsers", { count: health.userCount }) : t("workspace.apiWaitingOps")}
@@ -551,25 +586,37 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "overview" ? (
           <section className="stats">
-            {userCanAccessSection("batteries", sessionPermissions) ? (
+            {userCanAccessSection("batteries", sessionPermissions, portalUserType) ? (
               <article className="card stat">
                 <span>Batteries</span>
                 <strong>{counts.batteries != null ? counts.batteries.toLocaleString() : "—"}</strong>
               </article>
             ) : null}
-            {userCanAccessSection("bikes", sessionPermissions) ? (
+            {userCanAccessSection("bikes", sessionPermissions, portalUserType) ? (
               <article className="card stat">
                 <span>Bikes</span>
                 <strong>{counts.bikes != null ? counts.bikes.toLocaleString() : "—"}</strong>
               </article>
             ) : null}
-            {userCanAccessSection("swaps", sessionPermissions) ? (
+            {userCanAccessSection("riders", sessionPermissions, portalUserType) ? (
+              <article className="card stat">
+                <span>{localizedMenuItem("riders", t).label}</span>
+                <strong>{counts.riders != null ? counts.riders.toLocaleString() : "—"}</strong>
+              </article>
+            ) : null}
+            {userCanAccessSection("wallets", sessionPermissions, portalUserType) ? (
+              <article className="card stat">
+                <span>{localizedMenuItem("wallets", t).label}</span>
+                <strong>{counts.wallets != null ? counts.wallets.toLocaleString() : "—"}</strong>
+              </article>
+            ) : null}
+            {userCanAccessSection("swaps", sessionPermissions, portalUserType) ? (
               <article className="card stat">
                 <span>Swaps</span>
                 <strong>{counts.swaps != null ? counts.swaps.toLocaleString() : "—"}</strong>
               </article>
             ) : null}
-            {userCanAccessSection("stations", sessionPermissions) ? (
+            {userCanAccessSection("stations", sessionPermissions, portalUserType) ? (
               <article className="card stat">
                 <span>Stations</span>
                 <strong>{counts.stations != null ? counts.stations.toLocaleString() : "—"}</strong>

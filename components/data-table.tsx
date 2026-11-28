@@ -50,8 +50,6 @@ type DataTableProps<T> = {
   sortOptions?: DataTableSortOption[];
   defaultSortKey?: string | null;
   defaultSortDirection?: SortDirection;
-  /** Pre-selected toolbar filter values (e.g. deep link `?ownerId=`). */
-  initialSelectFilterValues?: Record<string, string>;
   /** Extra class on the outer `.data-table` wrapper (e.g. panel table styling). */
   className?: string;
 };
@@ -116,7 +114,6 @@ export function DataTable<T>({
   sortOptions,
   defaultSortKey = null,
   defaultSortDirection = "asc",
-  initialSelectFilterValues,
   className,
 }: DataTableProps<T>) {
   const t = useT();
@@ -130,8 +127,7 @@ export function DataTable<T>({
   const [filterValues, setFilterValues] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     for (const filter of selectFilters ?? []) {
-      initial[filter.id] =
-        initialSelectFilterValues?.[filter.id] ?? filter.defaultValue ?? "";
+      initial[filter.id] = filter.defaultValue ?? "";
     }
     return initial;
   });

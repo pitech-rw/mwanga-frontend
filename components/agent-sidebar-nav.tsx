@@ -18,7 +18,7 @@ type AgentSidebarNavProps = {
 export function AgentSidebarNav({ section, pathPrefix, permissions }: AgentSidebarNavProps) {
   const t = useT();
   const active = section;
-  const navItems = filterMenuItems(AGENT_NAV_ITEMS, permissions);
+  const navItems = filterMenuItems(AGENT_NAV_ITEMS, permissions, "agent");
 
   return (
     <nav className="nav nav-agent" aria-label="Agent">
