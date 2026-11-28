@@ -203,6 +203,8 @@ export const miscFr = {
   "tables.headers.actions": "Actions",
   "actions.row.view": "Voir",
   "tables.headers.unassigned": "Non assigné",
+  "tables.filters.bikes.allOwners": "Tous les propriétaires",
+  "tables.filters.bikes.warehouse": "Entrepôt / non assigné",
   "tables.stationUnassigned": "Non assigné",
 
   "enums.bike": "Moto",

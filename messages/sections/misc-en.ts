@@ -201,6 +201,8 @@ export const miscEn = {
   "tables.headers.actions": "Actions",
   "actions.row.view": "View",
   "tables.headers.unassigned": "Unassigned",
+  "tables.filters.bikes.allOwners": "All fleet owners",
+  "tables.filters.bikes.warehouse": "Warehouse / unassigned",
   "tables.stationUnassigned": "Unassigned",
 
   "enums.bike": "Bike",

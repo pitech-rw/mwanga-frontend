@@ -1,5 +1,6 @@
 import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
 import type { Section } from "./nav";
+import { bikeFleetOwnerFilterKey, bikeFleetOwnerFilterOptionLabel } from "./bike-row-helpers";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import { walletHolderCell } from "./wallet-row-helpers";
@@ -178,6 +179,50 @@ function buildRidersTableFilters(): DataTableSelectFilter<Row>[] {
   ];
 }
 
+export type BikesTableFilterLabels = {
+  fleetOwner: string;
+  allOwners: string;
+  warehouse: string;
+};
+
+function buildBikesTableFilters(rows: Row[], labels: BikesTableFilterLabels): DataTableSelectFilter<Row>[] {
+  const ownerOptions = new Map<string, string>();
+  for (const row of rows) {
+    const key = bikeFleetOwnerFilterKey(row);
+    if (!ownerOptions.has(key)) {
+      ownerOptions.set(key, bikeFleetOwnerFilterOptionLabel(row, labels.warehouse));
+    }
+  }
+
+  const statusFilter = fieldSelectFilter("status", "Status", "All statuses", rows, (row) =>
+    normalizeString(row.status),
+  );
+
+  const fleetOwnerFilter: DataTableSelectFilter<Row> = {
+    id: "fleetOwner",
+    label: labels.fleetOwner,
+    defaultValue: "",
+    options: [
+      { value: "", label: labels.allOwners },
+      ...[...ownerOptions.entries()]
+        .sort((a, b) => a[1].localeCompare(b[1], undefined, { sensitivity: "base" }))
+        .map(([value, label]) => ({ value, label })),
+    ],
+    match: (row, value) => {
+      if (!value) {
+        return true;
+      }
+      return bikeFleetOwnerFilterKey(row) === value;
+    },
+  };
+
+  const filters: DataTableSelectFilter<Row>[] = [fleetOwnerFilter];
+  if (statusFilter) {
+    filters.push(statusFilter);
+  }
+  return filters;
+}
+
 function buildWalletsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
   const holderTypes = distinctValues(rows, (row) => normalizeString(walletHolderCell(row).type)).filter(
     (value) => value !== "—",
@@ -317,7 +362,15 @@ export function sectionUsesTableFilters(section: Section): boolean {
   return SECTIONS_WITH_TABLE_FILTERS.includes(section);
 }
 
-export function buildResourceTableFilters(section: Section, rows: Row[]): DataTableSelectFilter<Row>[] | undefined {
+export type BuildResourceTableFiltersOptions = {
+  bikesFilterLabels?: BikesTableFilterLabels;
+};
+
+export function buildResourceTableFilters(
+  section: Section,
+  rows: Row[],
+  options?: BuildResourceTableFiltersOptions,
+): DataTableSelectFilter<Row>[] | undefined {
   if (!sectionUsesTableFilters(section)) {
     return undefined;
   }
@@ -342,6 +395,13 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
       return [
         enumSelectFilter("kind", "Kind", "All kinds", INVENTORY_KIND_VALUES, rows, (row) => normalizeString(row.kind)),
       ];
+    case "bikes": {
+      if (!options?.bikesFilterLabels) {
+        const filters = buildGenericStatusAndTypeFilters(rows);
+        return filters.length > 0 ? filters : undefined;
+      }
+      return buildBikesTableFilters(rows, options.bikesFilterLabels);
+    }
     case "swaps":
       return [
         enumSelectFilter("status", "Status", "All statuses", SWAP_STATUS_VALUES, rows, (row) =>

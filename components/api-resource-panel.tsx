@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "../lib/api-errors";
 import { authFetch, type AuthUser } from "../lib/auth";
@@ -31,6 +31,11 @@ import {
   userMayUsePermission,
   type TableRowActionDef,
 } from "../lib/table-row-actions";
+import {
+  bikeFleetOwnerDisplayLabel,
+  bikeFleetOwnerSearchHaystack,
+  BIKE_FLEET_OWNER_UNASSIGNED,
+} from "../lib/bike-row-helpers";
 import { googleMapsSearchUrl } from "../lib/google-maps-url";
 import { PERMISSIONS } from "../lib/permission-strings";
 import {
@@ -503,6 +508,9 @@ function buildBikeDataColumns(
   t: TranslateFn,
   locale: import("../lib/locale-storage").LocaleCode,
 ): Column<Row>[] {
+  const unassigned = t("tables.headers.unassigned");
+  const fleetOwnerHeader = t("detail.labels.fleetOwner" as import("../lib/i18n/translate").MessageKey);
+
   return [
     {
       key: "plateNumber",
@@ -517,6 +525,21 @@ function buildBikeDataColumns(
       sortValue: (row) => String(row.model ?? ""),
       searchValue: (row) => String(row.model ?? ""),
       render: (row) => cellValue(row.model),
+    },
+    {
+      key: "fleetOwner",
+      header: fleetOwnerHeader,
+      sortValue: (row) => bikeFleetOwnerDisplayLabel(row, unassigned),
+      searchValue: (row) => bikeFleetOwnerSearchHaystack(row),
+      render: (row) => {
+        const label = bikeFleetOwnerDisplayLabel(row, unassigned);
+        const muted = row.ownerId == null;
+        return (
+          <span className={muted ? "sub" : undefined} title={row.ownerId != null ? `Owner #${row.ownerId}` : undefined}>
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: "status",
@@ -1507,6 +1530,7 @@ export function ApiResourcePanel({
   const t = useT();
   const { locale } = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -1842,7 +1866,48 @@ export function ApiResourcePanel({
     locale,
   ]);
 
-  const tableSelectFilters = useMemo(() => buildResourceTableFilters(section, rows), [rows, section]);
+  const bikesFilterLabels = useMemo(
+    () =>
+      section === "bikes"
+        ? {
+            fleetOwner: t("detail.labels.fleetOwner" as import("../lib/i18n/translate").MessageKey),
+            allOwners: t("tables.filters.bikes.allOwners"),
+            warehouse: t("tables.filters.bikes.warehouse"),
+          }
+        : undefined,
+    [section, t],
+  );
+
+  const bikesOwnerFilterFromUrl = useMemo(() => {
+    if (section !== "bikes") {
+      return null;
+    }
+    const raw = searchParams.get("ownerId");
+    if (!raw) {
+      return null;
+    }
+    const normalized = raw.trim().toLowerCase();
+    if (normalized === "unassigned" || normalized === "warehouse") {
+      return BIKE_FLEET_OWNER_UNASSIGNED;
+    }
+    const id = Number(raw);
+    if (!Number.isFinite(id) || id < 1) {
+      return null;
+    }
+    return String(Math.trunc(id));
+  }, [section, searchParams]);
+
+  const initialSelectFilterValues = useMemo(() => {
+    if (!bikesOwnerFilterFromUrl) {
+      return undefined;
+    }
+    return { fleetOwner: bikesOwnerFilterFromUrl };
+  }, [bikesOwnerFilterFromUrl]);
+
+  const tableSelectFilters = useMemo(
+    () => buildResourceTableFilters(section, rows, { bikesFilterLabels }),
+    [bikesFilterLabels, rows, section],
+  );
 
   const tableSortOptions = useMemo(() => buildResourceTableSortOptions(section, columns), [columns, section]);
 
@@ -1889,7 +1954,7 @@ export function ApiResourcePanel({
       </div>
       {error ? <p className="resource-error">{error}</p> : null}
       <DataTable
-        key={section}
+        key={section === "bikes" ? `bikes-${bikesOwnerFilterFromUrl ?? ""}` : section}
         className="data-table-panel"
         columns={columns}
         rows={rows}
@@ -1898,6 +1963,7 @@ export function ApiResourcePanel({
         empty={error ? t("table.emptyLoadError") : t("table.noRecordsYet")}
         searchPlaceholder={searchPlaceholderFromSection}
         selectFilters={tableSelectFilters}
+        initialSelectFilterValues={initialSelectFilterValues}
         sortOptions={tableSortOptions}
         defaultSortKey={tableDefaultSortKey}
         defaultSortDirection={section === "swaps" ? "desc" : "asc"}
