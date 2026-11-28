@@ -4,6 +4,8 @@ import {
   NAV_MENU_GROUPS,
   NAV_PRIMARY_ITEMS,
   NAV_SECONDARY_ITEMS,
+  OWNER_NAV_ITEMS,
+  OWNER_PORTAL_SECTIONS,
   type MenuItem,
   type NavMenuGroup,
   type Section,
@@ -54,7 +56,23 @@ export const SECTION_WRITE_PERMISSION: Record<ResourceSection, string> = {
   riders: PERMISSIONS.riders.write,
 };
 
-export function userCanAccessSection(section: Section, permissions: readonly string[]): boolean {
+const AGENT_PORTAL_SECTIONS: readonly Section[] = AGENT_NAV_ITEMS.map((item) => item.id);
+
+export function userCanAccessSection(
+  section: Section,
+  permissions: readonly string[],
+  portalUserType?: string | null,
+): boolean {
+  if (portalUserType === "owner") {
+    if (!(OWNER_PORTAL_SECTIONS as readonly Section[]).includes(section)) {
+      return false;
+    }
+  } else if (portalUserType === "agent") {
+    if (!AGENT_PORTAL_SECTIONS.includes(section)) {
+      return false;
+    }
+  }
+
   if (section === "riders") {
     return (
       userMayUsePermission(permissions, PERMISSIONS.riders.read) ||
@@ -68,15 +86,23 @@ export function userCanAccessSection(section: Section, permissions: readonly str
   return userMayUsePermission(permissions, required);
 }
 
-export function filterMenuItems<T extends Pick<MenuItem, "id">>(items: readonly T[], permissions: readonly string[]): T[] {
-  return items.filter((item) => userCanAccessSection(item.id, permissions));
+export function filterMenuItems<T extends Pick<MenuItem, "id">>(
+  items: readonly T[],
+  permissions: readonly string[],
+  portalUserType?: string | null,
+): T[] {
+  return items.filter((item) => userCanAccessSection(item.id, permissions, portalUserType));
 }
 
-export function filterNavGroups(groups: readonly NavMenuGroup[], permissions: readonly string[]): NavMenuGroup[] {
+export function filterNavGroups(
+  groups: readonly NavMenuGroup[],
+  permissions: readonly string[],
+  portalUserType?: string | null,
+): NavMenuGroup[] {
   return groups
     .map((group) => ({
       ...group,
-      items: filterMenuItems(group.items, permissions),
+      items: filterMenuItems(group.items, permissions, portalUserType),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -88,18 +114,23 @@ const STAFF_NAV_SECTION_ORDER: Section[] = [
 ];
 
 const AGENT_NAV_SECTION_ORDER: Section[] = AGENT_NAV_ITEMS.map((item) => item.id);
+const OWNER_NAV_SECTION_ORDER: Section[] = OWNER_NAV_ITEMS.map((item) => item.id);
 
 export function firstAccessibleSection(
   permissions: readonly string[],
-  options: { agent: boolean },
+  options: { agent?: boolean; owner?: boolean } = {},
 ): Section {
-  const order = options.agent ? AGENT_NAV_SECTION_ORDER : STAFF_NAV_SECTION_ORDER;
+  const order =
+    options.owner ? OWNER_NAV_SECTION_ORDER
+    : options.agent ? AGENT_NAV_SECTION_ORDER
+    : STAFF_NAV_SECTION_ORDER;
+  const portalUserType = options.owner ? "owner" : options.agent ? "agent" : null;
   for (const section of order) {
-    if (userCanAccessSection(section, permissions)) {
+    if (userCanAccessSection(section, permissions, portalUserType)) {
       return section;
     }
   }
-  return options.agent ? "topUp" : "overview";
+  return options.owner ? "overview" : options.agent ? "topUp" : "overview";
 }
 
 export function canManageOtherUsers(permissions: readonly string[]): boolean {
