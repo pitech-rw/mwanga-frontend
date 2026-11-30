@@ -1,7 +1,6 @@
 import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
 import type { Section } from "./nav";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
-import { DEFAULT_CURRENCY } from "./default-currency";
 import { walletHolderCell } from "./wallet-row-helpers";
 import { buildUsersTableFilters, USERS_TABLE_SORT_OPTIONS } from "./users-table-filters";
 
@@ -252,12 +251,18 @@ function buildGenericStatusAndTypeFilters(rows: Row[]): DataTableSelectFilter<Ro
     filters.push(kindFilter);
   }
 
-  const currencyFilter = fieldSelectFilter("currency", "Currency", "All currencies", rows, () => DEFAULT_CURRENCY);
-  if (currencyFilter) {
-    filters.push(currencyFilter);
-  }
-
   return filters;
+}
+
+function buildSwapsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
+  return [
+    enumSelectFilter("status", "Status", "All statuses", SWAP_STATUS_VALUES, rows, (row) =>
+      normalizeString(row.status),
+    ),
+    enumSelectFilter("paymentStatus", "Payment", "All payments", PAYMENT_STATUS_VALUES, rows, (row) =>
+      normalizeString(row.paymentStatus),
+    ),
+  ];
 }
 
 function buildStationDetailBatteryFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
@@ -343,14 +348,7 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
         enumSelectFilter("kind", "Kind", "All kinds", INVENTORY_KIND_VALUES, rows, (row) => normalizeString(row.kind)),
       ];
     case "swaps":
-      return [
-        enumSelectFilter("status", "Status", "All statuses", SWAP_STATUS_VALUES, rows, (row) =>
-          normalizeString(row.status),
-        ),
-        enumSelectFilter("paymentStatus", "Payment", "All payments", PAYMENT_STATUS_VALUES, rows, (row) =>
-          normalizeString(row.paymentStatus),
-        ),
-      ];
+      return buildSwapsTableFilters(rows);
     case "violations":
       return [
         enumSelectFilter("status", "Status", "All statuses", VIOLATION_STATUS_VALUES, rows, (row) =>
