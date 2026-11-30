@@ -1,3 +1,4 @@
+import { getApiUrl } from "./api";
 import type { Section } from "./nav";
 import { translateFieldKey, type MessageKey, type TranslateFn } from "./i18n/translate";
 import type { LocaleCode } from "./locale-storage";
@@ -47,6 +48,16 @@ function pickString(row: Record<string, unknown>, ...keys: string[]): string | u
   return undefined;
 }
 
+function resolvePublicAssetUrl(url: string): string {
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
+  }
+  if (url.startsWith("/")) {
+    return `${getApiUrl()}${url}`;
+  }
+  return url;
+}
+
 function pushDetailImage(
   row: Record<string, unknown>,
   fieldKey: string,
@@ -59,7 +70,7 @@ function pushDetailImage(
     return;
   }
   usedKeys.add(fieldKey);
-  images.push({ label, url });
+  images.push({ label, url: resolvePublicAssetUrl(url) });
 }
 
 export function buildResourceDetailPayload(
@@ -485,7 +496,8 @@ export function buildResourceDetailPayload(
     }
     case "swaps": {
       headingTitle = `Swap · #${idStr}`;
-      description = "Transaction state, payment, and fee fields are listed below.";
+      description =
+        "Operator flow: assign with incoming/outgoing serials (SOC fee quote), verification photo, then complete steps. Fee is charged from the rider wallet on completed.";
       const st = pickString(row, "status");
       if (st) {
         usedKeys.add("status");
@@ -496,6 +508,44 @@ export function buildResourceDetailPayload(
         usedKeys.add("paymentStatus");
         summary.push([dl(translate, "detail.labels.payment" as MessageKey, "Payment"), pay]);
       }
+      if (row.fee != null) {
+        usedKeys.add("fee");
+        summary.push([
+          dl(translate, "detail.labels.swapFee" as MessageKey, "Swap fee (quoted)"),
+          cellText(row.fee),
+        ]);
+      }
+      const oldBattery = row.oldBattery;
+      if (oldBattery && typeof oldBattery === "object") {
+        const ob = oldBattery as Record<string, unknown>;
+        usedKeys.add("oldBattery");
+        usedKeys.add("oldBatteryId");
+        const serial = pickString(ob, "serialNumber");
+        const soc = ob.soc != null ? `${ob.soc}%` : "—";
+        summary.push([
+          dl(translate, "detail.labels.incomingPack" as MessageKey, "Incoming pack"),
+          serial ? `${serial} · ${soc}` : cellText(oldBattery),
+        ]);
+      }
+      const newBattery = row.newBattery;
+      if (newBattery && typeof newBattery === "object") {
+        const nb = newBattery as Record<string, unknown>;
+        usedKeys.add("newBattery");
+        usedKeys.add("newBatteryId");
+        const serial = pickString(nb, "serialNumber");
+        const soc = nb.soc != null ? `${nb.soc}%` : "—";
+        summary.push([
+          dl(translate, "detail.labels.outgoingPack" as MessageKey, "Outgoing pack"),
+          serial ? `${serial} · ${soc}` : cellText(newBattery),
+        ]);
+      }
+      pushDetailImage(
+        row,
+        "batteryPercentagePhotoUrl",
+        dl(translate, "detail.labels.batteryPercentagePhoto" as MessageKey, "Battery % photo"),
+        usedKeys,
+        images,
+      );
       break;
     }
     case "cards": {
