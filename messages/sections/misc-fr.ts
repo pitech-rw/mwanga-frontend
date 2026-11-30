@@ -203,6 +203,7 @@ export const miscFr = {
   "tables.headers.holder": "Titulaire",
   "tables.headers.actions": "Actions",
   "actions.row.view": "Voir",
+  "actions.row.viewDirectoryResources": "Voir les ressources",
   "tables.headers.unassigned": "Non assigné",
   "tables.stationUnassigned": "Non assigné",
 

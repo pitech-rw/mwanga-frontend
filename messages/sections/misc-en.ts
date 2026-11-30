@@ -201,6 +201,7 @@ export const miscEn = {
   "tables.headers.holder": "Holder",
   "tables.headers.actions": "Actions",
   "actions.row.view": "View",
+  "actions.row.viewDirectoryResources": "View resources",
   "tables.headers.unassigned": "Unassigned",
   "tables.stationUnassigned": "Unassigned",
 

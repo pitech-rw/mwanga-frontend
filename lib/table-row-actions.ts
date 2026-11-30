@@ -31,6 +31,7 @@ export const TABLE_ROW_ACTION_IDS = {
   issueInventoryBatteryStation: "issue-inventory-battery-station",
   issueInventoryBatteryBike: "issue-inventory-battery-bike",
   sendBatteryToInventory: "send-battery-to-inventory",
+  viewDirectoryResources: "view-directory-resources",
 } as const;
 
 export type TableRowActionId = (typeof TABLE_ROW_ACTION_IDS)[keyof typeof TABLE_ROW_ACTION_IDS];
@@ -188,6 +189,11 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
     {
       ...genericDelete(PERMISSIONS.owners.delete),
       visibleForRow: (row) => row.directoryKind === "owner",
+    },
+    {
+      id: TABLE_ROW_ACTION_IDS.viewDirectoryResources,
+      label: "View resources",
+      permission: PERMISSIONS.bikes.read,
     },
   ],
   agents: [
@@ -354,6 +360,7 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "actions.row.issueInventoryBatteryBike",
   [TABLE_ROW_ACTION_IDS.sendBatteryToInventory]: "actions.row.sendBatteryToInventory",
   [TABLE_ROW_ACTION_IDS.rolePermissions]: "actions.row.rolePermissions",
+  [TABLE_ROW_ACTION_IDS.viewDirectoryResources]: "actions.row.viewDirectoryResources",
 };
 
 export function localizeRowActions(

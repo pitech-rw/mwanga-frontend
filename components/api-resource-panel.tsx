@@ -85,6 +85,9 @@ import { formatTableDateTime, isTableDateFieldKey } from "../lib/format-datetime
 import { translateFieldKey, type TranslateFn } from "../lib/i18n/translate";
 import { erasedUserLabel, isErasedUser } from "../lib/user-display";
 import { localizeRowActions } from "../lib/table-row-actions";
+import { directoryResourcesTargetFromRow, type DirectoryResourcesTarget } from "../lib/directory-resources";
+import { localizedMenuItem } from "../lib/nav-i18n";
+import { DirectoryResourcesModal } from "./directory-resources-modal";
 import { useLocale, useT } from "./locale";
 
 type Row = Record<string, unknown>;
@@ -931,6 +934,7 @@ function buildRowActionMenuItems(
   openRolePermissions: (target: RolePermissionsTarget) => void,
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
+  openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
   translate?: TranslateFn,
   detailLocale?: import("../lib/locale-storage").LocaleCode,
 ): TableRowMenuItem[] {
@@ -1277,6 +1281,22 @@ function buildRowActionMenuItems(
       continue;
     }
 
+    if (def.id === TABLE_ROW_ACTION_IDS.viewDirectoryResources) {
+      if (section !== "riders" || !openDirectoryResources) {
+        continue;
+      }
+      const directoryTarget = directoryResourcesTargetFromRow(row);
+      if (!directoryTarget) {
+        continue;
+      }
+      items.push({
+        id: def.id,
+        label: def.label,
+        onSelect: () => openDirectoryResources(directoryTarget),
+      });
+      continue;
+    }
+
     if (def.id === TABLE_ROW_ACTION_IDS.resourceEdit) {
       if (section === "wallets") {
         continue;
@@ -1352,6 +1372,7 @@ function appendActionsColumn(
   openRolePermissions: (target: RolePermissionsTarget) => void,
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
+  openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
   translate?: TranslateFn,
   detailLocale?: import("../lib/locale-storage").LocaleCode,
 ): Column<Row>[] {
@@ -1390,6 +1411,7 @@ function appendActionsColumn(
           openRolePermissions,
           openInventoryIssue,
           returnBatteryToInventory,
+          openDirectoryResources,
           translate,
           detailLocale,
         );
@@ -1423,6 +1445,7 @@ function appendActionsColumn(
           openRolePermissions,
           openInventoryIssue,
           returnBatteryToInventory,
+          openDirectoryResources,
           translate,
           detailLocale,
         );
@@ -1529,6 +1552,7 @@ export function ApiResourcePanel({
   const [resourceDelete, setResourceDelete] = useState<{ section: ResourceSection; id: number; row: Row } | null>(null);
   const [rolePermissionsEdit, setRolePermissionsEdit] = useState<RolePermissionsTarget | null>(null);
   const [inventoryIssue, setInventoryIssue] = useState<InventoryIssueTarget | null>(null);
+  const [directoryResources, setDirectoryResources] = useState<DirectoryResourcesTarget | null>(null);
   const onForbiddenRef = useRef(onForbidden);
   const onRecordsChangeRef = useRef(onRecordsChange);
 
@@ -1736,6 +1760,22 @@ export function ApiResourcePanel({
     setRolePermissionsEdit(target);
   }, []);
 
+  const openDirectoryResourcesModal = useCallback((target: DirectoryResourcesTarget) => {
+    setDirectoryResources(target);
+  }, []);
+
+  const onDirectoryBikeDetail = useCallback(
+    (bike: Row) => {
+      if (!onDetail) {
+        return;
+      }
+      const bikeTitle = localizedMenuItem("bikes", t).title;
+      onDetail(buildResourceDetailPayload("bikes", bikeTitle, bike, cellValue, t, locale));
+      setDirectoryResources(null);
+    },
+    [locale, onDetail, t],
+  );
+
   const returnBatteryToInventory = useCallback(
     async (batteryId: number) => {
       try {
@@ -1809,6 +1849,7 @@ export function ApiResourcePanel({
       openRolePermissionsModal,
       setInventoryIssue,
       returnBatteryToInventory,
+      openDirectoryResourcesModal,
       t,
       locale,
     );
@@ -1835,6 +1876,7 @@ export function ApiResourcePanel({
     openResourceDeleteModal,
     openRolePermissionsModal,
     returnBatteryToInventory,
+    openDirectoryResourcesModal,
     rows,
     section,
     title,
@@ -2039,6 +2081,14 @@ export function ApiResourcePanel({
         open={walletLedger !== null}
         account={walletLedger}
         onClose={() => setWalletLedger(null)}
+      />
+
+      <DirectoryResourcesModal
+        open={directoryResources !== null}
+        target={directoryResources}
+        permissions={sessionPermissions}
+        onClose={() => setDirectoryResources(null)}
+        onBikeDetail={onDetail ? onDirectoryBikeDetail : undefined}
       />
 
       <DeleteWalletModal
