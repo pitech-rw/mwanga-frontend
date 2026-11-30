@@ -12,9 +12,20 @@ type ModalProps = {
   footer?: ReactNode;
   /** Use a denser “panel” layout (header rule, footer rule). */
   variant?: "default" | "panel";
+  /** Wider panel for tables and multi-section content (panel variant only). */
+  size?: "default" | "wide";
 };
 
-export function Modal({ open, title, description, onClose, children, footer, variant = "default" }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+  variant = "default",
+  size = "default",
+}: ModalProps) {
   const titleId = useId();
 
   useEffect(() => {
@@ -36,7 +47,10 @@ export function Modal({ open, title, description, onClose, children, footer, var
     return null;
   }
 
-  const shellClass = variant === "panel" ? "modal modal-panel card" : "modal card";
+  const shellClass =
+    variant === "panel"
+      ? `modal modal-panel card${size === "wide" ? " modal-panel--wide" : ""}`
+      : "modal card";
 
   if (variant === "panel") {
     return (

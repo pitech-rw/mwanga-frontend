@@ -135,9 +135,12 @@ export function EditRolePermissionsModal({
     }
   };
 
+  const formId = "edit-role-permissions-form";
+
   return (
     <Modal
       open={open}
+      variant="panel"
       onClose={onClose}
       title={t("modals.rolePermissions.title")}
       description={
@@ -145,17 +148,23 @@ export function EditRolePermissionsModal({
           ? t("modals.rolePermissions.description", { name: roleOrUserTypeLabel(locale, target.name) })
           : undefined
       }
-    >
-      <form className="resource-form" onSubmit={onSubmit}>
-        <div className="modal-actions" style={{ marginBottom: "1rem" }}>
+      footer={
+        <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </button>
-          <button type="submit" className="btn primary" disabled={saving || loading || !target}>
+          <button
+            type="submit"
+            form={formId}
+            className="btn primary"
+            disabled={saving || loading || !target}
+          >
             {saving ? t("common.saving") : t("modals.rolePermissions.save")}
           </button>
-        </div>
-
+        </>
+      }
+    >
+      <form id={formId} className="form form-modal-panel" onSubmit={onSubmit}>
         {error ? (
           <div className="login-error" role="alert">
             {error}
