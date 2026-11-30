@@ -238,14 +238,13 @@ export function IssueInventoryModal({
           </div>
         ) : null}
 
-        {loading ? <p className="muted">Loading options…</p> : null}
+        {loading ? <p className="sub">Loading options…</p> : null}
 
         {!loading && target?.mode === "bike" ? (
           <>
             <label className="field">
-              <span className="field-label">Fleet owner</span>
+              <span>Fleet owner</span>
               <select
-                className="input"
                 value={selectedOwnerId ?? ""}
                 onChange={(e) => setSelectedOwnerId(e.target.value ? Number(e.target.value) : null)}
                 required
@@ -259,9 +258,8 @@ export function IssueInventoryModal({
               </select>
             </label>
             <label className="field">
-              <span className="field-label">Rider user ID (optional)</span>
+              <span>Rider user ID (optional)</span>
               <input
-                className="input"
                 type="number"
                 value={riderUserId}
                 onChange={(e) => setRiderUserId(e.target.value)}
@@ -273,9 +271,8 @@ export function IssueInventoryModal({
 
         {!loading && target?.mode === "battery-station" ? (
           <label className="field">
-            <span className="field-label">Station</span>
+            <span>Station</span>
             <select
-              className="input"
               value={selectedStationId ?? ""}
               onChange={(e) => setSelectedStationId(e.target.value ? Number(e.target.value) : null)}
               required
@@ -292,9 +289,8 @@ export function IssueInventoryModal({
 
         {!loading && target?.mode === "battery-bike" ? (
           <label className="field">
-            <span className="field-label">Bike</span>
+            <span>Bike</span>
             <select
-              className="input"
               value={selectedBikeId ?? ""}
               onChange={(e) => setSelectedBikeId(e.target.value ? Number(e.target.value) : null)}
               required

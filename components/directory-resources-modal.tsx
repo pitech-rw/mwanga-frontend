@@ -403,6 +403,7 @@ export function DirectoryResourcesModal({
     <Modal
       open={open}
       variant="panel"
+      size="wide"
       title={t("modals.directoryResources.title")}
       description={description}
       onClose={onClose}
