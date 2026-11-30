@@ -12,6 +12,7 @@ import {
   confirmErasureRequest,
   createErasureRequest,
   fetchLatestErasureRequest,
+  applyProfileImageToStoredUser,
   fetchMyProfile,
   updateMyProfile,
   type ErasureRequestSummary,
@@ -21,6 +22,7 @@ import { profileHref, type ProfileTab } from "../lib/nav-path";
 import { PasswordInput } from "./password-input";
 import { PlacesLocationPicker } from "./places-location-picker";
 import { ProfileLocationMap } from "./profile-location-map";
+import { uploadImage } from "../lib/upload-image";
 
 /** Matches server `STAFF_ERASURE_USER_TYPES` — requires admin approval before erasure. */
 const ERASURE_REQUIRES_ADMIN_APPROVAL = new Set([
@@ -34,6 +36,7 @@ type ProfilePanelProps = {
   tab: ProfileTab;
   pathPrefix: string;
   onSaved?: (profile: MyProfile) => void;
+  onSessionRefresh?: () => void;
   onError?: (message: string) => void;
   onAccountErased?: () => void;
 };
@@ -97,7 +100,14 @@ function formFromProfile(profile: MyProfile): FormState {
   };
 }
 
-export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErased }: ProfilePanelProps) {
+export function ProfilePanel({
+  tab,
+  pathPrefix,
+  onSaved,
+  onSessionRefresh,
+  onError,
+  onAccountErased,
+}: ProfilePanelProps) {
   const t = useT();
   const { locale } = useLocale();
   const detailsFormId = useId();
@@ -114,6 +124,20 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
   const [erasurePassword, setErasurePassword] = useState("");
   const [erasureForfeit, setErasureForfeit] = useState(false);
   const [erasureBusy, setErasureBusy] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [imageFile]);
 
   const tabs: { id: ProfileTab; label: string }[] = [
     { id: "details", label: t("profile.tab.details") },
@@ -159,6 +183,8 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
         const next = formFromProfile(profile);
         setValues(next);
         setInitial(next);
+        applyProfileImageToStoredUser(profile.image);
+        onSessionRefresh?.();
         setMeta({
           role: profile.role.name,
           type: profile.type,
@@ -184,7 +210,9 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
     return () => {
       active = false;
     };
-  }, [onError, t]);
+    // Load on mount and locale change only — unstable parent callbacks must not re-trigger loading.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onError / onSessionRefresh intentionally omitted
+  }, [t]);
 
   const submitDetails = async (event: FormEvent) => {
     event.preventDefault();
@@ -192,7 +220,7 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
     setError(null);
 
     const patch: Parameters<typeof updateMyProfile>[0] = {};
-    const keys = ["username", "firstName", "lastName", "email", "phone", "image"] as const;
+    const keys = ["username", "firstName", "lastName", "email", "phone"] as const;
 
     for (const key of keys) {
       const trimmed = values[key].trim();
@@ -200,6 +228,19 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
       if (trimmed !== previous) {
         patch[key] = trimmed;
       }
+    }
+
+    try {
+      if (imageFile) {
+        patch.image = await uploadImage(imageFile, "profile");
+      }
+    } catch (uploadError) {
+      const message =
+        uploadError instanceof Error ? uploadError.message : userMessageForNetwork("profileUpdate");
+      setError(message);
+      onError?.(message);
+      setSaving(false);
+      return;
     }
 
     if (Object.keys(patch).length === 0) {
@@ -212,7 +253,10 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
       const profile = await updateMyProfile(patch);
       const next = formFromProfile(profile);
       setInitial(next);
+      setImageFile(null);
       setValues({ ...next, currentPassword: values.currentPassword, password: values.password });
+      applyProfileImageToStoredUser(profile.image);
+      onSessionRefresh?.();
       onSaved?.(profile);
     } catch (saveError) {
       const message = saveError instanceof Error ? saveError.message : userMessageForNetwork("profileUpdate");
@@ -443,16 +487,31 @@ export function ProfilePanel({ tab, pathPrefix, onSaved, onError, onAccountErase
                   onChange={(event) => setValues({ ...values, phone: event.target.value })}
                 />
               </label>
-              <label className="field">
+              <label className="field file-field-stack">
                 <span>{t("modals.profile.fields.imageUrl")}</span>
+                {imagePreviewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- local file preview before save
+                  <img
+                    src={imagePreviewUrl}
+                    alt=""
+                    className="resource-form-photo-preview"
+                    style={{ maxWidth: "100%", maxHeight: 160, objectFit: "cover", borderRadius: 8 }}
+                  />
+                ) : null}
                 <input
-                  type="url"
-                  placeholder={t("modals.profile.placeholderImage")}
-                  maxLength={500}
-                  value={values.image}
+                  type="file"
+                  accept="image/*"
                   disabled={disabled}
-                  onChange={(event) => setValues({ ...values, image: event.target.value })}
+                  onChange={(event) => {
+                    const picked = event.target.files?.[0] ?? null;
+                    setImageFile(picked);
+                  }}
                 />
+                {imageFile ? (
+                  <p className="sub" role="status">
+                    Selected: {imageFile.name}
+                  </p>
+                ) : null}
               </label>
             </fieldset>
             <footer className="profile-page-footer">

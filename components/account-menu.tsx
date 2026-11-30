@@ -34,6 +34,25 @@ function initials(user: AuthUser | null): string {
     .join("") || "?";
 }
 
+function AccountAvatar({ user }: { user: AuthUser | null }) {
+  const image = user?.image?.trim();
+
+  if (image) {
+    return (
+      <span className="account-avatar account-avatar--photo" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- session profile URL (R2 or API) */}
+        <img src={image} alt="" className="account-avatar-img" />
+      </span>
+    );
+  }
+
+  return (
+    <span className="account-avatar" aria-hidden="true">
+      {initials(user)}
+    </span>
+  );
+}
+
 export function AccountMenu({ user, theme, onToggleTheme, onSignOut, onOpenProfile, onManageUsers }: AccountMenuProps) {
   const t = useT();
   const { locale } = useLocale();
@@ -81,9 +100,7 @@ export function AccountMenu({ user, theme, onToggleTheme, onSignOut, onOpenProfi
         aria-controls={menuId}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="account-avatar" aria-hidden="true">
-          {initials(user)}
-        </span>
+        <AccountAvatar user={user} />
         <span className="account-trigger-copy">
           <strong>{name}</strong>
           <span>{accountType}</span>

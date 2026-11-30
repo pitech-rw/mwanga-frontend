@@ -13,7 +13,12 @@ import {
 } from "../lib/battery-status";
 import { DEFAULT_CURRENCY } from "../lib/default-currency";
 import { getDefaultCreatePassword } from "../lib/default-password";
-import { buildCreatePayload, getCreateConfig, type CreateResourceConfig } from "../lib/resource-create-config";
+import {
+  buildCreatePayload,
+  getCreateConfig,
+  isResourceSection,
+  type CreateResourceConfig,
+} from "../lib/resource-create-config";
 import { localizeCreateConfig } from "../lib/i18n/localize";
 import { emptyFileState, mergeUploadedFiles } from "../lib/resource-form-files";
 import type { Section } from "../lib/nav";
@@ -1428,7 +1433,9 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         body = buildCreatePayload(config, values);
       }
 
-      await mergeUploadedFiles(config.fields, files, body);
+      if (isResourceSection(config.section)) {
+        await mergeUploadedFiles(config.section, config.fields, files, body);
+      }
 
       let postPath = config.apiPath;
       if (config.section === "riders" && directoryRegisterKind === "owner") {

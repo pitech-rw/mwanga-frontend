@@ -1,6 +1,7 @@
 import { BATTERY_STATUS_VALUES_CREATABLE } from "./battery-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
+import type { ImageUploadKind } from "./upload-image";
 
 /** Every dashboard section that lists API resources (excludes overview). */
 export type ResourceSection = Exclude<
@@ -41,6 +42,8 @@ export type FieldSpec = {
   options?: { value: string; label: string }[];
   /** Fixed-value fields (e.g. platform currency). */
   readOnly?: boolean;
+  /** Required for `image` file fields when section alone is not enough. */
+  uploadKind?: ImageUploadKind;
 };
 
 export type CreateResourceConfig = {
@@ -122,6 +125,13 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "serialNumber", label: "Serial number", type: "text", required: true },
       { name: "model", label: "Model", type: "text", required: true },
       { name: "chassisNumber", label: "Chassis number", type: "text" },
+      {
+        name: "image",
+        label: "Bike photo (optional)",
+        type: "file",
+        accept: "image/*",
+        uploadKind: "bike",
+      },
     ],
   },
   owners: {
@@ -251,6 +261,13 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "reporterId", label: "Reporter user ID", type: "number", required: true },
       { name: "offenderId", label: "Offender user ID", type: "number", required: true },
       { name: "stationId", label: "Station ID", type: "number" },
+      {
+        name: "image",
+        label: "Photo (optional)",
+        type: "file",
+        accept: "image/*",
+        uploadKind: "violation",
+      },
       {
         name: "severity",
         label: "Severity",

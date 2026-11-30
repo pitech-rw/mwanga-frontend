@@ -199,7 +199,7 @@ function EditResourceModalBody({ open, target, onClose, onSaved, onError }: Edit
 
     try {
       const valuesForPatch = { ...values };
-      await mergeUploadedFiles(fields, files, valuesForPatch);
+      await mergeUploadedFiles(section, fields, files, valuesForPatch);
 
       let body = buildUpdatePatchPayload(section, target.row, fields, valuesForPatch);
       if (section === "users") {

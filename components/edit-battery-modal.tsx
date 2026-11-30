@@ -327,7 +327,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
 
     try {
       const valuesForPatch = { ...values };
-      await mergeUploadedFiles(fields, files, valuesForPatch);
+      await mergeUploadedFiles("batteries", fields, files, valuesForPatch);
 
       let body = buildUpdatePatchPayload("batteries", row, fields, valuesForPatch);
       if (body && (body.status === "charging" || body.status === "in_use") && placementChanged) {

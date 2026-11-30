@@ -33,7 +33,7 @@ export const fieldsFr = {
   "fields.keys.password": "New password",
   "fields.keys.batteryId": "ID batterie",
   "fields.keys.description": "Quel est le problème avec le pack ?",
-  "fields.keys.image": "Image URL",
+  "fields.keys.image": "Photo",
   "fields.keys.trackId": "ID de suivi",
   "fields.keys.title": "Titre",
   "fields.keys.reason": "Motif",

@@ -25,7 +25,7 @@ export const modalsEn = {
   "modals.profile.fields.email": "Email",
   "modals.profile.fields.phone": "Phone",
   "modals.profile.fields.address": "Address",
-  "modals.profile.fields.imageUrl": "Profile image URL",
+  "modals.profile.fields.imageUrl": "Profile photo",
   "modals.profile.fields.currentPassword": "Current password",
   "modals.profile.fields.newPassword": "New password",
   "modals.profile.placeholderImage": "https://…",
