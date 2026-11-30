@@ -1,13 +1,40 @@
-import type { FieldSpec } from "./resource-create-config";
-import { uploadIncidentPhoto } from "./upload-incident-photo";
-import { uploadStationPhoto } from "./upload-station-photo";
+import type { FieldSpec, ResourceSection } from "./resource-create-config";
+import { uploadImage, type ImageUploadKind } from "./upload-image";
 
 export function emptyFileState(fields: FieldSpec[]): Record<string, File | null> {
   const entries = fields.filter((field) => field.type === "file").map((field) => [field.name, null] as const);
   return Object.fromEntries(entries);
 }
 
+function resolveUploadKind(section: ResourceSection, field: FieldSpec): ImageUploadKind | null {
+  if (field.type !== "file") {
+    return null;
+  }
+  if (field.uploadKind) {
+    return field.uploadKind;
+  }
+  if (field.name === "photo") {
+    return "station";
+  }
+  if (field.name !== "image") {
+    return null;
+  }
+  switch (section) {
+    case "incidents":
+      return "incident";
+    case "users":
+      return "profile";
+    case "bikes":
+      return "bike";
+    case "violations":
+      return "violation";
+    default:
+      return null;
+  }
+}
+
 export async function mergeUploadedFiles(
+  section: ResourceSection,
   fields: FieldSpec[],
   files: Record<string, File | null>,
   target: Record<string, unknown>,
@@ -20,10 +47,10 @@ export async function mergeUploadedFiles(
     if (!file) {
       continue;
     }
-    if (field.name === "photo") {
-      target[field.name] = await uploadStationPhoto(file);
-    } else if (field.name === "image") {
-      target[field.name] = await uploadIncidentPhoto(file);
+    const kind = resolveUploadKind(section, field);
+    if (!kind) {
+      continue;
     }
+    target[field.name] = await uploadImage(file, kind);
   }
 }

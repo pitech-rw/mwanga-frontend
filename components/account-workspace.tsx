@@ -215,10 +215,21 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     router.push(profileHref(pathPrefix));
   }, [pathPrefix, router]);
 
-  const onProfileSaved = useCallback(() => {
+  const refreshSessionUser = useCallback(() => {
     setSessionUser(getStoredUser());
+  }, []);
+
+  const onProfileSaved = useCallback(() => {
+    refreshSessionUser();
     notify({ title: t("toast.profileUpdated"), message: t("toast.profileUpdatedMessage"), tone: "success" });
-  }, [notify, t]);
+  }, [notify, refreshSessionUser, t]);
+
+  const onProfileError = useCallback(
+    (message: string) => {
+      notify({ title: t("toast.profileError"), message, tone: "error" });
+    },
+    [notify, t],
+  );
 
   const handleForbidden = () => {
     clearSession();
@@ -396,7 +407,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
               tab={profileRoute.tab}
               pathPrefix={pathPrefix}
               onSaved={onProfileSaved}
-              onError={(message) => notify({ title: t("toast.profileError"), message, tone: "error" })}
+              onSessionRefresh={refreshSessionUser}
+              onError={onProfileError}
               onAccountErased={handleForbidden}
             />
           ) : agentSection === "topUp" ? (
@@ -579,7 +591,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             tab={profileRoute.tab}
             pathPrefix={pathPrefix}
             onSaved={onProfileSaved}
-            onError={(message) => notify({ title: t("toast.profileError"), message, tone: "error" })}
+            onSessionRefresh={refreshSessionUser}
+            onError={onProfileError}
             onAccountErased={handleForbidden}
           />
         ) : null}

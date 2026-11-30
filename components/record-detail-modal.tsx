@@ -50,6 +50,18 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
           </div>
         ) : null}
 
+        {payload.images && payload.images.length > 0 ? (
+          <div className="record-detail-images" role="region" aria-label={t("recordDetail.images")}>
+            {payload.images.map((item) => (
+              <figure key={`${item.label}-${item.url}`} className="record-detail-image-block">
+                <figcaption className="record-detail-images-label">{item.label}</figcaption>
+                {/* eslint-disable-next-line @next/next/no-img-element -- API/R2 hosted uploads */}
+                <img src={item.url} alt="" className="record-detail-image" />
+              </figure>
+            ))}
+          </div>
+        ) : null}
+
         {payload.rows.length > 0 ? (
           <>
             <p className="record-detail-fields-label">{t("recordDetail.allFields")}</p>

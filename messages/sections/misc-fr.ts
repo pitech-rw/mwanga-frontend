@@ -150,6 +150,7 @@ export const miscFr = {
   "actions.row.sendBatteryToInventory": "Renvoyer en entrepôt",
 
   "recordDetail.summary": "Résumé",
+  "recordDetail.images": "Photos",
   "recordDetail.allFields": "Tous les champs",
 
   "detail.labels.serial": "Numéro de série",

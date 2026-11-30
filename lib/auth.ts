@@ -15,6 +15,7 @@ export type AuthUser = {
   role: { id: number; name: string };
   permissions: string[];
   isActive: boolean;
+  image?: string | null;
 };
 
 export type MyProfile = AuthUser & {
@@ -74,6 +75,19 @@ export function setStoredUser(user: AuthUser): void {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
+/** Keeps the account menu avatar in sync after profile load or photo upload. */
+export function applyProfileImageToStoredUser(image: string | null | undefined): void {
+  const user = getStoredUser();
+  if (!user) {
+    return;
+  }
+  const next = image?.trim() || null;
+  if (user.image === next) {
+    return;
+  }
+  setStoredUser({ ...user, image: next });
+}
+
 function authUserFromMyProfile(profile: MyProfile): AuthUser {
   return {
     id: profile.id,
@@ -85,6 +99,7 @@ function authUserFromMyProfile(profile: MyProfile): AuthUser {
     role: profile.role,
     permissions: profile.permissions,
     isActive: profile.isActive,
+    image: profile.image ?? null,
   };
 }
 

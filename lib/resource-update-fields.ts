@@ -50,7 +50,13 @@ export function getResourceUpdateFields(
         { name: "chassisNumber", label: "Chassis number", type: "text" },
         { name: "serialNumber", label: "Serial number", type: "text" },
         { name: "model", label: "Model", type: "text" },
-        { name: "image", label: "Image URL", type: "text" },
+        {
+          name: "image",
+          label: "Bike photo",
+          type: "file",
+          accept: "image/*",
+          uploadKind: "bike",
+        },
         {
           name: "status",
           label: "Status",
@@ -150,7 +156,13 @@ export function getResourceUpdateFields(
         { name: "trackId", label: "Track ID", type: "text" },
         { name: "title", label: "Title", type: "text" },
         { name: "reason", label: "Reason", type: "textarea" },
-        { name: "image", label: "Image URL", type: "text" },
+        {
+          name: "image",
+          label: "Violation photo",
+          type: "file",
+          accept: "image/*",
+          uploadKind: "violation",
+        },
         { name: "occurredAt", label: "Occurred at", type: "datetime-local" },
         {
           name: "status",

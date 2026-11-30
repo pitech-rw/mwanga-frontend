@@ -17,6 +17,8 @@ export type ResourceDetailPayload = {
   summary: [string, string][];
   /** Remaining fields (label formatted from keys). */
   rows: [string, string][];
+  /** Image URLs to preview (not repeated as raw strings in rows). */
+  images?: { label: string; url: string }[];
   /** Original API row (same object as the table row). */
   row: Record<string, unknown>;
 };
@@ -45,6 +47,21 @@ function pickString(row: Record<string, unknown>, ...keys: string[]): string | u
   return undefined;
 }
 
+function pushDetailImage(
+  row: Record<string, unknown>,
+  fieldKey: string,
+  label: string,
+  usedKeys: Set<string>,
+  images: { label: string; url: string }[],
+): void {
+  const url = pickString(row, fieldKey);
+  if (!url) {
+    return;
+  }
+  usedKeys.add(fieldKey);
+  images.push({ label, url });
+}
+
 export function buildResourceDetailPayload(
   section: Section,
   resourceTitle: string,
@@ -58,6 +75,7 @@ export function buildResourceDetailPayload(
 
   const rawFiltered = Object.entries(row).filter(([key]) => !isRelationOrMetaKey(key));
   const usedKeys = new Set<string>();
+  const images: { label: string; url: string }[] = [];
 
   const summary: [string, string][] = [];
   let headingTitle = `${resourceTitle} · ${idStr}`;
@@ -155,6 +173,13 @@ export function buildResourceDetailPayload(
           dl(translate, "common.no" as MessageKey, "No"),
         ]);
       }
+      pushDetailImage(
+        row,
+        "image",
+        dl(translate, "fields.keys.image" as MessageKey, "Photo"),
+        usedKeys,
+        images,
+      );
       break;
     }
     case "owners": {
@@ -407,11 +432,13 @@ export function buildResourceDetailPayload(
         usedKeys.add("model");
         summary.push([dl(translate, "detail.labels.model" as MessageKey, "Model"), stationModel]);
       }
-      const photo = pickString(row, "photo");
-      if (photo) {
-        usedKeys.add("photo");
-        summary.push([dl(translate, "detail.labels.photo" as MessageKey, "Photo"), "Uploaded image"]);
-      }
+      pushDetailImage(
+        row,
+        "photo",
+        dl(translate, "detail.labels.photo" as MessageKey, "Photo"),
+        usedKeys,
+        images,
+      );
       const st = pickString(row, "status");
       if (st) {
         usedKeys.add("status");
@@ -560,6 +587,13 @@ export function buildResourceDetailPayload(
           summary.push([dl(translate, "detail.labels.station" as MessageKey, "Station"), name]);
         }
       }
+      pushDetailImage(
+        row,
+        "image",
+        dl(translate, "fields.keys.image" as MessageKey, "Photo"),
+        usedKeys,
+        images,
+      );
       break;
     }
     case "violations": {
@@ -575,6 +609,13 @@ export function buildResourceDetailPayload(
         usedKeys.add("status");
         summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), st]);
       }
+      pushDetailImage(
+        row,
+        "image",
+        dl(translate, "fields.keys.image" as MessageKey, "Photo"),
+        usedKeys,
+        images,
+      );
       break;
     }
     case "roles": {
@@ -628,6 +669,7 @@ export function buildResourceDetailPayload(
     eyebrow: resourceTitle,
     summary,
     rows,
+    images: images.length > 0 ? images : undefined,
     row: { ...row },
   };
 }

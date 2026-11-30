@@ -32,7 +32,13 @@ export function getUserUpdateFieldsForRow(row: Record<string, unknown>): FieldSp
     { name: "email", label: "Email", type: "email" },
     { name: "phone", label: "Phone", type: "text" },
     { name: "nationalId", label: "National ID", type: "text" },
-    { name: "image", label: "Image URL", type: "text" },
+    {
+      name: "image",
+      label: "Profile photo",
+      type: "file",
+      accept: "image/*",
+      uploadKind: "profile",
+    },
     {
       name: "password",
       label: inactive ? "New password" : "New password",

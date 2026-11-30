@@ -148,6 +148,7 @@ export const miscEn = {
   "actions.row.sendBatteryToInventory": "Send to inventory",
 
   "recordDetail.summary": "Summary",
+  "recordDetail.images": "Photos",
   "recordDetail.allFields": "All fields",
 
   "detail.labels.serial": "Serial",
