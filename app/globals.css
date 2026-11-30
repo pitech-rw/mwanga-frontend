@@ -2400,6 +2400,134 @@ table.data th.right {
   text-align: right;
 }
 
+.directory-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.directory-resources-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.directory-resources-section-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.directory-resources-empty {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.directory-resources-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.directory-resources-head,
+.directory-resources-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+
+.directory-resources-head {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--line) 25%, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+.directory-resources-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.directory-resources-item {
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.directory-resources-item:last-child {
+  border-bottom: 0;
+}
+
+.directory-resources-col {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.directory-resources-col--plate {
+  flex: 0 0 6.75rem;
+}
+
+.directory-resources-col--status {
+  flex: 0 0 5.75rem;
+  justify-content: flex-start;
+}
+
+.directory-resources-col--type {
+  flex: 0 0 5.5rem;
+}
+
+.directory-resources-col--rider {
+  flex: 1 1 7rem;
+  min-width: 5rem;
+}
+
+.directory-resources-col--grow {
+  flex: 1 1 8rem;
+  min-width: 4.5rem;
+}
+
+.directory-resources-col--action {
+  flex: 0 0 auto;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.directory-resources-head .directory-resources-col--action {
+  margin-left: auto;
+  text-align: right;
+}
+
+.directory-resources-primary {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.directory-resources-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.directory-resources-placeholder {
+  color: var(--text-faint);
+}
+
 .incident-review {
   margin-top: 1.25rem;
   display: flex;

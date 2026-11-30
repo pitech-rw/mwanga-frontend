@@ -105,6 +105,17 @@ export const modalsEn = {
   "modals.walletLedger.title": "Wallet ledger",
   "modals.walletLedger.description": "Immutable ledger for {label}",
 
+  "modals.directoryResources.title": "Fleet resources",
+  "modals.directoryResources.descriptionRider": "Bikes and NFC cards linked to {label}.",
+  "modals.directoryResources.descriptionOwner": "Fleet bikes, riders, and cards for {label}.",
+  "modals.directoryResources.bikesSection": "Bikes",
+  "modals.directoryResources.cardsSection": "NFC cards",
+  "modals.directoryResources.ridersSection": "Riders",
+  "modals.directoryResources.emptyBikes": "No bikes linked.",
+  "modals.directoryResources.emptyCards": "No cards linked.",
+  "modals.directoryResources.emptyRiders": "No riders linked to this owner.",
+  "modals.directoryResources.noPermission": "You need bikes or cards read access to load resources.",
+
   "modals.ledgerTx.titleRef": "Ledger · {ref}",
   "modals.ledgerTx.titleId": "Ledger transaction #{id}",
   "modals.ledgerTx.transactionId": "Transaction ID",

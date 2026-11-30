@@ -105,6 +105,17 @@ export const modalsFr = {
   "modals.walletLedger.title": "Registre portefeuille",
   "modals.walletLedger.description": "Registre immuable pour {label}",
 
+  "modals.directoryResources.title": "Ressources de flotte",
+  "modals.directoryResources.descriptionRider": "Motos et cartes NFC liées à {label}.",
+  "modals.directoryResources.descriptionOwner": "Motos, conducteurs et cartes pour {label}.",
+  "modals.directoryResources.bikesSection": "Motos",
+  "modals.directoryResources.cardsSection": "Cartes NFC",
+  "modals.directoryResources.ridersSection": "Conducteurs",
+  "modals.directoryResources.emptyBikes": "Aucune moto liée.",
+  "modals.directoryResources.emptyCards": "Aucune carte liée.",
+  "modals.directoryResources.emptyRiders": "Aucun conducteur lié à ce propriétaire.",
+  "modals.directoryResources.noPermission": "Lecture des motos ou des cartes requise pour charger les ressources.",
+
   "modals.ledgerTx.titleRef": "Registre · {ref}",
   "modals.ledgerTx.titleId": "Transaction registre n°{id}",
   "modals.ledgerTx.transactionId": "ID transaction",
