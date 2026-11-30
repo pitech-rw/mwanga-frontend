@@ -27,6 +27,7 @@ export const TABLE_ROW_ACTION_IDS = {
   resourceEdit: "resource-edit",
   resourceDelete: "resource-delete",
   rolePermissions: "role-permissions",
+  operateSwap: "operate-swap",
   issueInventoryBike: "issue-inventory-bike",
   issueInventoryBatteryStation: "issue-inventory-battery-station",
   issueInventoryBatteryBike: "issue-inventory-battery-bike",
@@ -253,7 +254,19 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
     genericEdit(PERMISSIONS.stations.write),
     genericDelete(PERMISSIONS.stations.delete),
   ],
-  swaps: [genericEdit(PERMISSIONS.swaps.write), genericDelete(PERMISSIONS.swaps.delete)],
+  swaps: [
+    {
+      id: TABLE_ROW_ACTION_IDS.operateSwap,
+      label: "Continue swap",
+      permission: PERMISSIONS.swaps.operate,
+      visibleForRow: (row) => {
+        const status = typeof row.status === "string" ? row.status : "";
+        return status === "assigned" || status === "collected" || status === "installed";
+      },
+    },
+    genericEdit(PERMISSIONS.swaps.write),
+    genericDelete(PERMISSIONS.swaps.delete),
+  ],
   users: [
     {
       id: TABLE_ROW_ACTION_IDS.assignSwapperStation,
@@ -361,6 +374,7 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.sendBatteryToInventory]: "actions.row.sendBatteryToInventory",
   [TABLE_ROW_ACTION_IDS.rolePermissions]: "actions.row.rolePermissions",
   [TABLE_ROW_ACTION_IDS.viewDirectoryResources]: "actions.row.viewDirectoryResources",
+  [TABLE_ROW_ACTION_IDS.operateSwap]: "actions.row.operateSwap",
 };
 
 export function localizeRowActions(

@@ -202,7 +202,8 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
     section: "swaps",
     apiPath: "/swaps",
     title: "Open swap",
-    description: "Starts a swap transaction at a station.",
+    description:
+      "Admin/back-office manual swap record. Operators should use **Operate swap** (POST /swaps/assign) for the live serial + SOC fee flow.",
     submitLabel: "Create swap",
     fields: [
       { name: "userId", label: "Rider user ID", type: "number", required: true },
@@ -210,7 +211,6 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "stationId", label: "Station ID", type: "number", required: true },
       { name: "cardId", label: "Card ID", type: "number", required: true },
       { name: "newBatteryId", label: "New battery ID", type: "number" },
-      { name: "fee", label: "Fee", type: "number" },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
