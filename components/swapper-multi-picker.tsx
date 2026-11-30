@@ -95,7 +95,7 @@ export function SwapperMultiPicker({
       ) : (
         <div className="field swapper-multi-picker-field" aria-labelledby="swapper-multi-picker-heading">
           <span id="swapper-multi-picker-heading">
-            {t("modals.assignSwapper.operatorsField")} ({t("modals.picker.shownCount", { count: filteredSwappers.length })}
+            {t("modals.assignSwapper.executivesField")} ({t("modals.picker.shownCount", { count: filteredSwappers.length })}
             {!search.trim() ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT }) : ""})
             {" · "}
             {t("modals.assignSwapper.selectedCount", { count: selectedIds.size })}
@@ -103,7 +103,7 @@ export function SwapperMultiPicker({
           {filteredSwappers.length === 0 ? (
             <p className="sub">{t("common.noMatches")}</p>
           ) : (
-            <ul className="swapper-multi-picker-list" role="group" aria-label={t("modals.assignSwapper.operatorsField")}>
+            <ul className="swapper-multi-picker-list" role="group" aria-label={t("modals.assignSwapper.executivesField")}>
               {filteredSwappers.map((user) => {
                 const checked = selectedIds.has(user.id);
                 const inputId = `swapper-pick-${user.id}`;
