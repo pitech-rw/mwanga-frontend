@@ -137,9 +137,12 @@ export const modalsFr = {
   "modals.assignStation.stationField": "Station",
   "modals.assignStation.errorSelect": "Choisissez une station valide.",
 
-  "modals.assignSwapper.title": "Affecter échangeur",
-  "modals.assignSwapper.description": "Choisissez l'opérateur d'échange pour {station}.",
-  "modals.assignSwapper.swapperField": "Échangeur",
+  "modals.assignSwapper.title": "Affecter les exécutifs d'échange",
+  "modals.assignSwapper.description":
+    "Choisissez les exécutifs d'échange pour {station}. Vous pouvez en sélectionner plusieurs.",
+  "modals.assignSwapper.executiveField": "Exécutif d'échange",
+  "modals.assignSwapper.executivesField": "Exécutifs d'échange",
+  "modals.assignSwapper.selectedCount": "{count} sélectionné(s)",
   "modals.assignSwapper.save": "Enregistrer l'affectation",
 
   "modals.attachBatteryBike.title": "Attacher à la moto",

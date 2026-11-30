@@ -2,27 +2,18 @@
 
 import { useT } from "./locale";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "../lib/api-errors";
 import { authFetch } from "../lib/auth";
+import { patchStationSwapperAssignments } from "../lib/patch-station-swappers";
 import { usersListPath } from "../lib/users-list-query";
-import { RECENT_PICKER_LIMIT, recentPickerOptions } from "../lib/recent-picker";
 import { Modal } from "./modal";
+import { SwapperMultiPicker, type SwapperPickerRow } from "./swapper-multi-picker";
 
 export type StationSwapperAssignTarget = {
   id: number;
   code: string;
   name: string;
-};
-
-type SwapperOption = {
-  id: number;
-  username: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone?: string | null;
-  stationId?: number | null;
 };
 
 type AssignStationSwapperModalProps = {
@@ -37,13 +28,6 @@ function stationLabel(station: StationSwapperAssignTarget): string {
   return `${station.code} — ${station.name}`;
 }
 
-function swapperOptionLine(user: SwapperOption): string {
-  const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
-  const label = name ? `${name} (@${user.username})` : `@${user.username}`;
-  const contact = user.email ?? user.phone ?? "";
-  return contact ? `${user.id} · ${label} · ${contact}` : `${user.id} · ${label}`;
-}
-
 export function AssignStationSwapperModal({
   open,
   station,
@@ -52,11 +36,10 @@ export function AssignStationSwapperModal({
   onError,
 }: AssignStationSwapperModalProps) {
   const t = useT();
-  const [swappers, setSwappers] = useState<SwapperOption[]>([]);
+  const [swappers, setSwappers] = useState<SwapperPickerRow[]>([]);
   const [loadingSwappers, setLoadingSwappers] = useState(false);
-  const [swapperSearch, setSwapperSearch] = useState("");
-  const [swapperId, setSwapperId] = useState<number | null>(null);
-  const priorAssignedIdRef = useRef<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
+  const initialSelectedIdsRef = useRef<Set<number>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,9 +49,8 @@ export function AssignStationSwapperModal({
     }
 
     setError(null);
-    setSwapperSearch("");
-    setSwapperId(null);
-    priorAssignedIdRef.current = null;
+    setSelectedIds(new Set());
+    initialSelectedIdsRef.current = new Set();
     setLoadingSwappers(true);
 
     let active = true;
@@ -89,13 +71,14 @@ export function AssignStationSwapperModal({
           return;
         }
 
-        const rows = Array.isArray(data) ? (data as SwapperOption[]) : [];
+        const rows = Array.isArray(data) ? (data as SwapperPickerRow[]) : [];
         setSwappers(rows);
 
-        const assigned = rows.find((user) => user.stationId === station.id);
-        const initialId = assigned?.id ?? null;
-        priorAssignedIdRef.current = initialId;
-        setSwapperId(initialId);
+        const assignedIds = new Set(
+          rows.filter((user) => user.stationId === station.id).map((user) => user.id),
+        );
+        initialSelectedIdsRef.current = assignedIds;
+        setSelectedIds(new Set(assignedIds));
       } catch {
         if (active) {
           setSwappers([]);
@@ -115,35 +98,6 @@ export function AssignStationSwapperModal({
     };
   }, [open, station]);
 
-  const filteredSwappers = useMemo(
-    () =>
-      recentPickerOptions(
-        swappers,
-        swapperSearch,
-        swapperId,
-        (user, needle) => {
-          const haystack = [
-            user.username,
-            user.firstName,
-            user.lastName,
-            user.email,
-            user.phone ?? "",
-            String(user.id),
-          ]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(needle);
-        },
-        true,
-      ),
-    [swapperId, swapperSearch, swappers],
-  );
-
-  const selectedSwapper = useMemo(
-    () => (swapperId != null ? swappers.find((user) => user.id === swapperId) : undefined),
-    [swapperId, swappers],
-  );
-
   if (!station) {
     return null;
   }
@@ -153,45 +107,16 @@ export function AssignStationSwapperModal({
     setSaving(true);
     setError(null);
 
-    const priorId = priorAssignedIdRef.current;
-
     try {
-      if (swapperId === null) {
-        if (priorId != null) {
-          const response = await authFetch(`/users/${priorId}`, {
-            method: "PATCH",
-            body: JSON.stringify({ stationId: null }),
-          });
-          if (!response.ok) {
-            const message = await userMessageFromResponse("create", response);
-            setError(message);
-            onError?.(message);
-            return;
-          }
-        }
-      } else {
-        if (priorId != null && priorId !== swapperId) {
-          const clearResponse = await authFetch(`/users/${priorId}`, {
-            method: "PATCH",
-            body: JSON.stringify({ stationId: null }),
-          });
-          if (!clearResponse.ok) {
-            const message = await userMessageFromResponse("create", clearResponse);
-            setError(message);
-            onError?.(message);
-            return;
-          }
-        }
-        const response = await authFetch(`/users/${swapperId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ stationId: station.id }),
-        });
-        if (!response.ok) {
-          const message = await userMessageFromResponse("create", response);
-          setError(message);
-          onError?.(message);
-          return;
-        }
+      const result = await patchStationSwapperAssignments({
+        stationId: station.id,
+        initialIds: initialSelectedIdsRef.current,
+        nextIds: selectedIds,
+      });
+      if (!result.ok) {
+        setError(result.message);
+        onError?.(result.message);
+        return;
       }
 
       onSaved?.();
@@ -237,58 +162,14 @@ export function AssignStationSwapperModal({
           </div>
         ) : null}
 
-        <label className="field">
-          <span>
-            {t("modals.picker.findSwapper")}
-            <span className="sub"> {t("modals.picker.recentSearchHint", { limit: RECENT_PICKER_LIMIT })}</span>
-          </span>
-          <input
-            type="search"
-            value={swapperSearch}
-            disabled={loadingSwappers || saving}
-            onChange={(event) => setSwapperSearch(event.target.value)}
-            placeholder={t("modals.picker.searchSwapperFull")}
-            autoComplete="off"
-            aria-label={t("modals.picker.searchSwapperFull")}
-          />
-        </label>
-
-        {loadingSwappers ? (
-          <p className="sub">{t("modals.picker.loadingSwappers")}</p>
-        ) : (
-          <label className="field">
-            <span>
-              {t("modals.assignSwapper.swapperField")} ({t("modals.picker.shownCount", { count: filteredSwappers.length })}
-              {!swapperSearch.trim() ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT }) : ""})
-            </span>
-            <select
-              value={swapperId != null ? String(swapperId) : ""}
-              disabled={saving || filteredSwappers.length === 0}
-              onChange={(event) => {
-                const value = event.target.value;
-                setSwapperId(value === "" ? null : Number(value));
-              }}
-              size={Math.min(8, Math.max(4, filteredSwappers.length || 4))}
-              className="station-picker create-wallet-user-select"
-              aria-label={t("modals.assignSwapper.swapperField")}
-            >
-              <option value="">
-                {filteredSwappers.length === 0 ? t("common.noMatches") : t("modals.picker.noSwapperAssigned")}
-              </option>
-              {filteredSwappers.map((user) => (
-                <option key={user.id} value={String(user.id)}>
-                  {swapperOptionLine(user)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-
-        {selectedSwapper ? (
-          <p className="create-wallet-selection sub" role="status">
-            {t("modals.picker.selectedPrefix")} <strong>{swapperOptionLine(selectedSwapper)}</strong>
-          </p>
-        ) : null}
+        <SwapperMultiPicker
+          key={station.id}
+          swappers={swappers}
+          selectedIds={selectedIds}
+          onSelectedIdsChange={setSelectedIds}
+          disabled={saving}
+          loading={loadingSwappers}
+        />
       </form>
     </Modal>
   );
