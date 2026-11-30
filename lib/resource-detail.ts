@@ -449,7 +449,29 @@ export function buildResourceDetailPayload(
       const transactions = row.transactions;
       if (Array.isArray(operators)) {
         usedKeys.add("operators");
-        summary.push([dl(translate, "detail.labels.operators" as MessageKey, "Operators"), String(operators.length)]);
+        const operatorLabels = operators
+          .map((op) => {
+            if (!op || typeof op !== "object") {
+              return "";
+            }
+            const record = op as Record<string, unknown>;
+            const first = typeof record.firstName === "string" ? record.firstName : "";
+            const last = typeof record.lastName === "string" ? record.lastName : "";
+            const username = typeof record.username === "string" ? record.username : "";
+            const combined = [first, last].filter(Boolean).join(" ").trim();
+            if (combined) {
+              return username ? `${combined} (@${username})` : combined;
+            }
+            return username || (typeof record.id === "number" ? `#${record.id}` : "");
+          })
+          .filter((label) => label.length > 0);
+        const operatorsCell =
+          operatorLabels.length > 0
+            ? operatorLabels.length > 4
+              ? `${operatorLabels.slice(0, 4).join(", ")} (+${operatorLabels.length - 4})`
+              : operatorLabels.join(", ")
+            : String(operators.length);
+        summary.push([dl(translate, "detail.labels.operators" as MessageKey, "Operators"), operatorsCell]);
       }
       if (Array.isArray(batteries)) {
         usedKeys.add("batteries");
