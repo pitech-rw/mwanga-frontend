@@ -37,6 +37,7 @@ export const miscFr = {
   "auth.resetExpiryNote": "Les liens expirent après une heure pour des raisons de sécurité.",
   "auth.requestFailed": "Échec de la requête.",
   "auth.emailLabel": "E-mail",
+  "auth.privacyPolicy": "Politique de confidentialité",
 
   "errors.api.create": "Impossible de créer cet enregistrement. Réessayez.",
   "errors.api.load": "Impossible de charger les enregistrements. Réessayez.",

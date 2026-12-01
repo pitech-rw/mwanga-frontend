@@ -6,6 +6,7 @@ import { miscEn } from "./sections/misc-en";
 import { modalsEn } from "./sections/modals-en";
 import { errorsServerEn } from "./sections/errors-server-en";
 import { erasureEn } from "./sections/erasure-en";
+import { legalEn } from "./sections/legal-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
@@ -38,4 +39,5 @@ export const en = {
   ...modalsEn,
   ...errorsServerEn,
   ...erasureEn,
+  ...legalEn,
 } as const;

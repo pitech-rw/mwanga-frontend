@@ -3100,6 +3100,91 @@ table.data th.right {
   text-align: center;
 }
 
+.login-form-footer-sep {
+  color: var(--text-soft);
+  font-weight: 500;
+}
+
+.landing-shell--single {
+  grid-template-columns: 1fr;
+}
+
+.landing-shell--single .landing-panel {
+  min-height: 100vh;
+  align-items: center;
+}
+
+.landing-panel-logo {
+  display: block;
+  width: min(180px, 55vw);
+  height: auto;
+  margin: 0 auto clamp(20px, 4vh, 28px);
+}
+
+.landing-panel--scroll {
+  justify-content: flex-start;
+  overflow-y: auto;
+  max-height: 100vh;
+  min-height: 0;
+}
+
+.legal-card {
+  width: min(560px, 100%);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: clamp(24px, 4vh, 48px);
+}
+
+.legal-card .login-card-head {
+  flex-shrink: 0;
+}
+
+.legal-card .legal-document {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.legal-document-section + .legal-document-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.legal-document-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.legal-document-section p,
+.legal-document-list {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.legal-document-list {
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+
+.legal-document-list li + li {
+  margin-top: 8px;
+}
+
+.legal-card .login-form-footer {
+  flex-shrink: 0;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
 .resource-error {
   margin-bottom: 12px;
   color: var(--warning);

@@ -35,6 +35,7 @@ export const miscEn = {
   "auth.resetExpiryNote": "Reset links expire after one hour for security.",
   "auth.requestFailed": "Request failed.",
   "auth.emailLabel": "Email",
+  "auth.privacyPolicy": "Privacy policy",
 
   "errors.api.create": "Unable to create this record. Please try again.",
   "errors.api.load": "Unable to load records. Please try again.",
