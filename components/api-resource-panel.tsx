@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getApiUrl } from "../lib/api";
 import { userMessageForNetwork, userMessageFromResponse } from "../lib/api-errors";
 import { authFetch, type AuthUser } from "../lib/auth";
 import type { Section } from "../lib/nav";
@@ -83,7 +84,7 @@ import {
 } from "../lib/resource-table-filters";
 import { stationDetailHref } from "../lib/nav-path";
 import { formatTableDateTime, isTableDateFieldKey } from "../lib/format-datetime";
-import { translateFieldKey, type TranslateFn } from "../lib/i18n/translate";
+import { translate, translateFieldKey, type TranslateFn } from "../lib/i18n/translate";
 import { erasedUserLabel, isErasedUser } from "../lib/user-display";
 import { localizeRowActions } from "../lib/table-row-actions";
 import { directoryResourcesTargetFromRow, type DirectoryResourcesTarget } from "../lib/directory-resources";
@@ -174,6 +175,16 @@ function addressCellDisplay(value: unknown): string {
   return text === "—" ? "" : text;
 }
 
+function resolvePublicAssetUrl(url: string): string {
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url;
+  }
+  if (url.startsWith("/")) {
+    return `${getApiUrl()}${url}`;
+  }
+  return url;
+}
+
 function buildColumns(
   rows: Row[],
   locale: import("../lib/locale-storage").LocaleCode,
@@ -204,9 +215,36 @@ function buildColumns(
       const value = row[key];
       return typeof value === "number" ? value : String(value ?? "");
     },
-    searchValue: (row) => cellValue(row[key]),
+    searchValue: (row) => {
+      if (key === "batteryPercentagePhotoUrl") {
+        const v = row[key];
+        return typeof v === "string" && v.trim() ? translate(locale, "actions.row.view") : "";
+      }
+      return cellValue(row[key]);
+    },
     render: (row) => {
       const value = row[key];
+
+      if (key === "batteryPercentagePhotoUrl") {
+        const raw = typeof value === "string" ? value.trim() : "";
+        if (!raw) {
+          return "—";
+        }
+        const href = resolvePublicAssetUrl(raw);
+        const label = translate(locale, "actions.row.view");
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="data-table-maps-link"
+            title={href}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {label}
+          </a>
+        );
+      }
 
       if (statusLike(key, value)) {
         return <Badge status={String(value)} />;

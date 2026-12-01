@@ -27,7 +27,7 @@ export const fieldsFr = {
   "fields.keys.cardId": "ID carte",
   "fields.keys.newBatteryId": "ID nouvelle batterie",
   "fields.keys.fee": "Frais",
-  "fields.keys.batteryPercentagePhotoUrl": "URL photo % batterie",
+  "fields.keys.batteryPercentagePhotoUrl": "Photo BMS",
   "fields.keys.username": "Nom d'utilisateur",
   "fields.keys.firstName": "Prénom",
   "fields.keys.lastName": "Nom",
