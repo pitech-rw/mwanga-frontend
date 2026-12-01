@@ -13,11 +13,31 @@ export type StationAvailableBattery = {
 export type SwapFeeQuote = {
   fullBatteryFee: number;
   incomingSoc: number;
-  outgoingSoc: number;
+  outgoingSoc?: number;
   incomingValue: number;
-  outgoingValue: number;
+  outgoingValue?: number;
   fee: number;
+  feeFinalized?: boolean;
   currency: string;
+};
+
+export type SwapBatteryPercentageUploadResponse = {
+  swap: SwapOperateView;
+  feeQuote: SwapFeeQuote & { feeFinalized: true };
+};
+
+export type SwapOperateView = {
+  id: number;
+  status: string;
+  paymentStatus: string;
+  fee: number;
+  batteryPercentagePhotoUrl: string;
+  walletBalanceAfter: number;
+  userId: number;
+  bikeId: number;
+  stationId: number;
+  oldBatteryId: number | null;
+  newBatteryId: number | null;
 };
 
 export type AssignBatteryResponse = {
@@ -28,7 +48,7 @@ export type AssignBatteryResponse = {
     status: string;
     [key: string]: unknown;
   };
-  swap: Record<string, unknown>;
+  swap: SwapOperateView;
 };
 
 export async function fetchStationAvailableBatteries(stationId: number): Promise<StationAvailableBattery[]> {
@@ -47,6 +67,7 @@ export async function assignSwapBattery(body: {
   bikeId: number;
   incomingBatterySerialNumber: string;
   outgoingBatterySerialNumber: string;
+  incomingSoc: number;
   notes?: string;
 }): Promise<AssignBatteryResponse> {
   const response = await authFetch("/swaps/assign", {
@@ -67,9 +88,11 @@ export async function assignSwapBattery(body: {
 export async function uploadSwapBatteryPercentagePhoto(
   swapId: number,
   file: File,
-): Promise<Record<string, unknown>> {
+  outgoingSoc: number,
+): Promise<SwapBatteryPercentageUploadResponse> {
   const form = new FormData();
   form.append("file", file);
+  form.append("outgoingSoc", String(outgoingSoc));
   const response = await authFetch(`/swaps/${swapId}/battery-percentage`, {
     method: "POST",
     body: form,
@@ -78,7 +101,7 @@ export async function uploadSwapBatteryPercentagePhoto(
     throw new Error(await userMessageFromResponse("create", response));
   }
   try {
-    return (await response.json()) as Record<string, unknown>;
+    return (await response.json()) as SwapBatteryPercentageUploadResponse;
   } catch {
     throw new Error(userMessageForNetwork("create"));
   }
@@ -90,7 +113,7 @@ export async function completeSwapStep(
   swapId: number,
   action: SwapCompleteAction,
   swapperId?: number,
-): Promise<Record<string, unknown>> {
+): Promise<SwapOperateView> {
   const response = await authFetch(`/swaps/${swapId}/complete/${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -100,7 +123,7 @@ export async function completeSwapStep(
     throw new Error(await userMessageFromResponse("create", response));
   }
   try {
-    return (await response.json()) as Record<string, unknown>;
+    return (await response.json()) as SwapOperateView;
   } catch {
     throw new Error(userMessageForNetwork("create"));
   }

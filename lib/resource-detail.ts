@@ -48,6 +48,30 @@ function pickString(row: Record<string, unknown>, ...keys: string[]): string | u
   return undefined;
 }
 
+function swapOperatorSoc(row: Record<string, unknown>, direction: "in" | "out"): number | null {
+  const readings = row.readings;
+  if (!Array.isArray(readings)) {
+    return null;
+  }
+  for (const entry of readings) {
+    if (!entry || typeof entry !== "object") {
+      continue;
+    }
+    const r = entry as { direction?: string; soc?: unknown };
+    if (r.direction !== direction) {
+      continue;
+    }
+    if (typeof r.soc === "number" && Number.isFinite(r.soc)) {
+      return r.soc;
+    }
+    const n = Number(r.soc);
+    if (Number.isFinite(n)) {
+      return n;
+    }
+  }
+  return null;
+}
+
 function resolvePublicAssetUrl(url: string): string {
   if (url.startsWith("http://") || url.startsWith("https://")) {
     return url;
@@ -497,7 +521,7 @@ export function buildResourceDetailPayload(
     case "swaps": {
       headingTitle = `Swap · #${idStr}`;
       description =
-        "Operator flow: assign with incoming/outgoing serials (SOC fee quote), verification photo, then complete steps. Fee is charged from the rider wallet on completed.";
+        "Operator flow: assign with incoming/outgoing serials and operator-read SOC (readings), verification photo, then complete steps. Fee is charged from the rider wallet on completed.";
       const st = pickString(row, "status");
       if (st) {
         usedKeys.add("status");
@@ -515,13 +539,17 @@ export function buildResourceDetailPayload(
           cellText(row.fee),
         ]);
       }
+      if (Array.isArray(row.readings)) {
+        usedKeys.add("readings");
+      }
       const oldBattery = row.oldBattery;
       if (oldBattery && typeof oldBattery === "object") {
         const ob = oldBattery as Record<string, unknown>;
         usedKeys.add("oldBattery");
         usedKeys.add("oldBatteryId");
         const serial = pickString(ob, "serialNumber");
-        const soc = ob.soc != null ? `${ob.soc}%` : "—";
+        const inSoc = swapOperatorSoc(row, "in");
+        const soc = inSoc != null ? `${inSoc}%` : "—";
         summary.push([
           dl(translate, "detail.labels.incomingPack" as MessageKey, "Incoming pack"),
           serial ? `${serial} · ${soc}` : cellText(oldBattery),
@@ -533,7 +561,8 @@ export function buildResourceDetailPayload(
         usedKeys.add("newBattery");
         usedKeys.add("newBatteryId");
         const serial = pickString(nb, "serialNumber");
-        const soc = nb.soc != null ? `${nb.soc}%` : "—";
+        const outSoc = swapOperatorSoc(row, "out");
+        const soc = outSoc != null ? `${outSoc}%` : "—";
         summary.push([
           dl(translate, "detail.labels.outgoingPack" as MessageKey, "Outgoing pack"),
           serial ? `${serial} · ${soc}` : cellText(newBattery),

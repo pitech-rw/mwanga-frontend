@@ -53,11 +53,14 @@ async function loadProfile(): Promise<MeProfile | null> {
 }
 
 function feeQuoteLines(quote: SwapFeeQuote): string {
-  return [
-    `${quote.incomingSoc}% → ${quote.incomingValue} ${quote.currency}`,
-    `${quote.outgoingSoc}% → ${quote.outgoingValue} ${quote.currency}`,
-    `Fee: ${quote.fee} ${quote.currency}`,
-  ].join(" · ");
+  const lines = [`Incoming ${quote.incomingSoc}% → ${quote.incomingValue} ${quote.currency}`];
+  if (quote.outgoingSoc != null && quote.outgoingValue != null) {
+    lines.push(`Outgoing ${quote.outgoingSoc}% → ${quote.outgoingValue} ${quote.currency}`);
+  } else if (!quote.feeFinalized) {
+    lines.push("Outgoing SOC: pending photo step");
+  }
+  lines.push(`Fee: ${quote.fee} ${quote.currency}${quote.feeFinalized ? "" : " (pending)"}`);
+  return lines.join(" · ");
 }
 
 export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: OperateSwapModalProps) {
@@ -70,6 +73,8 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
   const [bikeId, setBikeId] = useState("");
   const [incomingSerial, setIncomingSerial] = useState("");
   const [outgoingSerial, setOutgoingSerial] = useState("");
+  const [incomingSoc, setIncomingSoc] = useState("");
+  const [outgoingSocAtPhoto, setOutgoingSocAtPhoto] = useState("");
   const [notes, setNotes] = useState("");
 
   const [availableBatteries, setAvailableBatteries] = useState<StationAvailableBattery[]>([]);
@@ -98,6 +103,8 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
     setBikeId(seed?.bikeId != null ? String(seed.bikeId) : "");
     setIncomingSerial(seed?.incomingSerial ?? "");
     setOutgoingSerial(seed?.outgoingSerial ?? "");
+    setIncomingSoc("");
+    setOutgoingSocAtPhoto("");
     setNotes("");
   }, [seed, sessionUser]);
 
@@ -124,16 +131,13 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
           if (typeof row.fee !== "undefined" && row.fee != null) {
             const swapFee = Number(row.fee);
             if (Number.isFinite(swapFee)) {
-              const oldBat = row.oldBattery;
-              const newBat = row.newBattery;
+              const readings = Array.isArray(row.readings) ? row.readings : [];
               const inSoc =
-                oldBat && typeof oldBat === "object" && typeof (oldBat as { soc?: unknown }).soc === "number"
-                  ? (oldBat as { soc: number }).soc
-                  : 0;
+                readings.find((r) => r && typeof r === "object" && (r as { direction?: string }).direction === "in")
+                  ?.soc ?? 0;
               const outSoc =
-                newBat && typeof newBat === "object" && typeof (newBat as { soc?: unknown }).soc === "number"
-                  ? (newBat as { soc: number }).soc
-                  : 0;
+                readings.find((r) => r && typeof r === "object" && (r as { direction?: string }).direction === "out")
+                  ?.soc ?? 0;
               setFeeQuote({
                 fullBatteryFee: 0,
                 incomingSoc: inSoc,
@@ -221,6 +225,12 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
     setError(null);
     setBusy(true);
     try {
+      const inSoc = Number(incomingSoc);
+      if (!Number.isInteger(inSoc) || inSoc < 0 || inSoc > 100) {
+        setError(t("modals.operateSwap.errorIncomingSoc"));
+        setBusy(false);
+        return;
+      }
       const body = {
         swapperId: Number(swapperId),
         userId: Number(userId),
@@ -228,6 +238,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
         bikeId: Number(bikeId),
         incomingBatterySerialNumber: incomingSerial.trim(),
         outgoingBatterySerialNumber: outgoingSerial.trim(),
+        incomingSoc: inSoc,
         notes: notes.trim() || undefined,
       };
       const result = await assignSwapBattery(body);
@@ -250,10 +261,16 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
       setError(t("modals.operateSwap.errorPhoto"));
       return;
     }
+    const outSoc = Number(outgoingSocAtPhoto);
+    if (!Number.isInteger(outSoc) || outSoc < 0 || outSoc > 100) {
+      setError(t("modals.operateSwap.errorOutgoingSoc"));
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
-      await uploadSwapBatteryPercentagePhoto(swapId, photoFile);
+      const result = await uploadSwapBatteryPercentagePhoto(swapId, photoFile, outSoc);
+      setFeeQuote(result.feeQuote);
       setPhotoUploaded(true);
       onSaved?.();
     } catch (err) {
@@ -395,6 +412,20 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
             </div>
           </div>
           <div className="field">
+            <label htmlFor="operate-incoming-soc">{t("modals.operateSwap.incomingSoc")}</label>
+            <input
+              id="operate-incoming-soc"
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              required
+              value={incomingSoc}
+              onChange={(e) => setIncomingSoc(e.target.value)}
+              placeholder={t("modals.operateSwap.incomingSocHint")}
+            />
+          </div>
+          <div className="field">
             <label htmlFor="operate-outgoing">{t("modals.operateSwap.outgoingSerial")}</label>
             {batteryOptions.length > 0 ? (
               <select
@@ -406,7 +437,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
                 <option value="">{t("modals.operateSwap.pickOutgoing")}</option>
                 {batteryOptions.map((pack) => (
                   <option key={pack.id} value={pack.serialNumber}>
-                    {pack.serialNumber} · {pack.soc}% SOC
+                    {pack.serialNumber}
                   </option>
                 ))}
               </select>
@@ -437,6 +468,19 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
           ) : null}
 
           <div className="field">
+            <label htmlFor="operate-outgoing-soc-photo">{t("modals.operateSwap.outgoingSoc")}</label>
+            <input
+              id="operate-outgoing-soc-photo"
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              value={outgoingSocAtPhoto}
+              onChange={(e) => setOutgoingSocAtPhoto(e.target.value)}
+              placeholder={t("modals.operateSwap.outgoingSocHint")}
+            />
+          </div>
+          <div className="field">
             <label htmlFor="operate-photo">{t("modals.operateSwap.photo")}</label>
             <input
               id="operate-photo"
@@ -452,7 +496,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
               type="button"
               className="btn"
               style={{ marginTop: 8 }}
-              disabled={busy || !photoFile}
+              disabled={busy || !photoFile || outgoingSocAtPhoto.trim() === ""}
               onClick={() => void onUploadPhoto()}
             >
               {photoUploaded ? t("modals.operateSwap.photoUploaded") : t("modals.operateSwap.uploadPhoto")}
