@@ -6,6 +6,7 @@ import { miscFr } from "./sections/misc-fr";
 import { modalsFr } from "./sections/modals-fr";
 import { errorsServerFr } from "./sections/errors-server-fr";
 import { erasureFr } from "./sections/erasure-fr";
+import { legalFr } from "./sections/legal-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -38,4 +39,5 @@ export const fr = {
   ...modalsFr,
   ...errorsServerFr,
   ...erasureFr,
+  ...legalFr,
 } as const;

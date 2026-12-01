@@ -132,6 +132,17 @@ export default function HomePage() {
               <Link href="/forgot-password" className="login-inline-link">
                 {t("auth.forgotPassword")}
               </Link>
+              <span className="login-form-footer-sep" aria-hidden="true">
+                {" · "}
+              </span>
+              <Link
+                href="/legal/privacy"
+                className="login-inline-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("auth.privacyPolicy")}
+              </Link>
             </p>
           </form>
         </div>
