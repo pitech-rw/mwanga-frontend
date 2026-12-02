@@ -9,8 +9,6 @@ type Row = Record<string, unknown>;
 const SWAP_STATUS_VALUES = [
   "initiated",
   "assigned",
-  "collected",
-  "installed",
   "completed",
   "failed",
   "cancelled",

@@ -5,7 +5,6 @@ import type { TranslateFn } from "./i18n/translate";
 import type { FieldSpec } from "./resource-create-config";
 import type { ResourceSection } from "./resource-create-config";
 import { getUserUpdateFieldsForRow } from "./user-update-fields";
-import { SWAP_PAYMENT_STATUS_VALUES, SWAP_STATUS_VALUES } from "./swap-status";
 
 const VIOLATION_STATUSES = ["open", "under_review", "resolved", "dismissed"] as const;
 const VIOLATION_SEVERITIES = ["low", "medium", "high", "critical"] as const;
@@ -124,29 +123,9 @@ export function getResourceUpdateFields(
         { name: "photo", label: "Station photo", type: "file", accept: "image/*" },
       ];
     case "swaps":
+      // Status and money move through the swap workflow / ledger; only metadata is editable.
       return [
-        { name: "userId", label: "User ID", type: "number" },
-        { name: "bikeId", label: "Bike ID", type: "number" },
-        { name: "stationId", label: "Station ID", type: "number" },
-        { name: "cardId", label: "Card ID", type: "number" },
         { name: "swapperId", label: "Swapper ID", type: "number" },
-        { name: "oldBatteryId", label: "Old battery ID", type: "number" },
-        { name: "newBatteryId", label: "New battery ID", type: "number" },
-        {
-          name: "status",
-          label: "Status",
-          type: "pills",
-          options: selectOptions(SWAP_STATUS_VALUES),
-        },
-        {
-          name: "paymentStatus",
-          label: "Payment status",
-          type: "pills",
-          options: selectOptions(SWAP_PAYMENT_STATUS_VALUES),
-        },
-        { name: "fee", label: "Fee", type: "number" },
-        { name: "walletBalanceAfter", label: "Wallet balance after", type: "number" },
-        { name: "paymentReference", label: "Payment reference", type: "text" },
         { name: "notes", label: "Notes", type: "textarea" },
       ];
     case "users":

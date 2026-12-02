@@ -1,0 +1,171 @@
+@layer components {
+  /* ---------- Button base ---------- */
+  .btn,
+  .icon-button,
+  .sidebar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  /* ---------- Secondary (default) ---------- */
+  .btn {
+    height: var(--control-h-md);
+    padding: 0 var(--space-4);
+    background: var(--color-surface);
+    border-color: var(--color-border-control);
+    color: var(--color-text);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--color-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    background: var(--color-pressed);
+  }
+
+  /* ---------- Primary ---------- */
+  .btn.primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+    box-shadow: none;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .btn.primary:active:not(:disabled) {
+    background: var(--color-accent-hover);
+  }
+
+  /* ---------- Ghost ---------- */
+  .btn.ghost {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--color-text-secondary);
+  }
+
+  .btn.ghost:hover:not(:disabled) {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  /* ---------- Destructive (soft) and solid ---------- */
+  .btn.danger {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-fg);
+    box-shadow: none;
+  }
+
+  .btn.danger:hover:not(:disabled) {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger-fg);
+  }
+
+  .btn-danger {
+    background: var(--color-danger-solid);
+    border-color: var(--color-danger-solid);
+    color: var(--color-text-inverse);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-danger-solid-hover);
+    border-color: var(--color-danger-solid-hover);
+  }
+
+  /* ---------- Sizes + modifiers ---------- */
+  .btn.btn-sm {
+    height: var(--control-h-sm);
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .btn.icon-text,
+  .icon-text.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .btn.icon-only {
+    width: var(--control-h-md);
+    padding: 0;
+  }
+
+  .btn-inline {
+    width: auto;
+    min-width: 0;
+  }
+
+  .btn:disabled,
+  .icon-button:disabled,
+  .sidebar-toggle:disabled {
+    opacity: 0.5;
+  }
+
+  /* ---------- Icon-only buttons ---------- */
+  .icon-button,
+  .sidebar-toggle {
+    position: relative;
+    width: var(--control-h-md);
+    height: var(--control-h-md);
+    padding: 0;
+    flex-shrink: 0;
+    background: var(--color-surface);
+    border-color: var(--color-border-control);
+    color: var(--color-text-secondary);
+  }
+
+  .icon-button:hover:not(:disabled),
+  .sidebar-toggle:hover:not(:disabled) {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  .sidebar-toggle {
+    width: var(--control-h-sm);
+    height: var(--control-h-sm);
+    border-color: var(--color-border);
+  }
+
+  .app-shell[data-sidebar-collapsed="true"] .sidebar-toggle {
+    width: var(--control-h-md);
+    height: var(--control-h-md);
+  }
+
+  .icon-button svg {
+    display: block;
+  }
+
+  .icon-button .dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-danger-solid);
+    border: 2px solid var(--color-surface);
+    box-sizing: content-box;
+  }
+}

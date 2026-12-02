@@ -1,0 +1,180 @@
+@layer components {
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    height: 22px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-subtle);
+    color: var(--color-text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .badge.charge,
+  .badge.available,
+  .badge.completed,
+  .badge.active,
+  .badge.online {
+    background: var(--color-success-bg);
+    border-color: var(--color-success-border);
+    color: var(--color-success-fg);
+  }
+
+  .badge.assigned,
+  .badge.info,
+  .badge.installed,
+  .badge.collected {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info-fg);
+  }
+
+  .badge.warning,
+  .badge.charging,
+  .badge.pending,
+  .badge.initiated {
+    background: var(--color-warning-bg);
+    border-color: var(--color-warning-border);
+    color: var(--color-warning-fg);
+  }
+
+  .badge.danger,
+  .badge.faulty,
+  .badge.failed,
+  .badge.offline,
+  .badge.cancelled {
+    background: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+    color: var(--color-danger-fg);
+  }
+
+  /* ---------- Banner ---------- */
+  .banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-warning-border);
+    background: var(--color-warning-bg);
+    color: var(--color-text);
+  }
+
+  .resource-error {
+    margin-bottom: var(--space-3);
+    color: var(--color-warning-fg);
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+  }
+
+  /* ---------- Notification popover ---------- */
+  .notice-panel {
+    position: relative;
+  }
+
+  .notice-pop {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: var(--z-dropdown);
+    width: 320px;
+    padding: var(--space-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .notice-empty {
+    padding: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .notice-item,
+  .toast {
+    display: grid;
+    gap: var(--space-0-5);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-lg);
+    text-align: left;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-raised);
+  }
+
+  .notice-item + .notice-item,
+  .toast + .toast {
+    margin-top: var(--space-2);
+  }
+
+  .notice-item strong,
+  .toast strong {
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+  }
+
+  .notice-item p,
+  .toast p {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  /* ---------- Toasts ---------- */
+  .toast-stack {
+    position: fixed;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    z-index: var(--z-toast);
+    width: min(380px, calc(100vw - 32px));
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .toast {
+    box-shadow: var(--shadow-md);
+    border-left: 3px solid var(--color-info-fg);
+  }
+
+  .toast.success {
+    border-left-color: var(--color-success-fg);
+  }
+
+  .toast.warning {
+    border-left-color: var(--color-warning-fg);
+  }
+
+  .toast.error {
+    border-left-color: var(--color-danger-fg);
+  }
+
+  .toast header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .toast button {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .toast button:hover {
+    color: var(--color-text);
+  }
+}

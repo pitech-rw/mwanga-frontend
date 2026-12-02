@@ -1,0 +1,209 @@
+/*
+ * Design tokens — the only file allowed to contain raw color values.
+ *
+ * Layers:
+ *   1. Primitives  (--neutral-*, --mint-*, …)  never referenced by components
+ *   2. Semantic    (--color-*, --text-*, --space-*, …)  the component API
+ *
+ * Theme switching: every semantic color is declared once with light-dark().
+ * `color-scheme` on <html> picks the branch — `light dark` follows the OS,
+ * [data-theme] pins an explicit user choice.
+ */
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* ---- Primitives: neutral (cool slate, tuned toward brand navy) ---- */
+    --neutral-0: #ffffff;
+    --neutral-25: #fbfcfd;
+    --neutral-50: #f6f7f9;
+    --neutral-100: #eef0f3;
+    --neutral-150: #e6e9ed;
+    --neutral-200: #dde1e6;
+    --neutral-300: #c6ccd4;
+    --neutral-400: #8d95a0;
+    --neutral-500: #667085;
+    --neutral-600: #475467;
+    --neutral-700: #344054;
+    --neutral-750: #343a42;
+    --neutral-800: #272b32;
+    --neutral-850: #1d2127;
+    --neutral-875: #191c21;
+    --neutral-900: #14171b;
+    --neutral-925: #111317;
+    --neutral-950: #0d0f12;
+    --neutral-ink: #101828;
+
+    /* ---- Primitives: brand mint (#4ab18b = 400) ---- */
+    --mint-50: #effaf5;
+    --mint-100: #d8f2e6;
+    --mint-200: #b3e4cf;
+    --mint-300: #82cfb0;
+    --mint-400: #4ab18b;
+    --mint-500: #2f9673;
+    --mint-600: #23785d;
+    --mint-700: #1e604c;
+    --mint-800: #1b4d3e;
+    --mint-900: #173f34;
+    --mint-950: #0a231c;
+
+    /* ---- Primitives: status hues ---- */
+    --blue-50: #eff8ff;
+    --blue-200: #b2ddff;
+    --blue-300: #84caff;
+    --blue-700: #175cd3;
+    --amber-50: #fffaeb;
+    --amber-200: #fedf89;
+    --amber-400: #fdb022;
+    --amber-700: #b54708;
+    --red-50: #fef3f2;
+    --red-200: #fecdca;
+    --red-300: #fda29b;
+    --red-600: #d92d20;
+    --red-700: #b42318;
+
+    /* ---- Semantic: surfaces ---- */
+    --color-bg: light-dark(var(--neutral-50), var(--neutral-950));
+    --color-surface: light-dark(var(--neutral-0), var(--neutral-900));
+    --color-surface-subtle: light-dark(var(--neutral-50), var(--neutral-875));
+    --color-surface-raised: light-dark(var(--neutral-0), var(--neutral-850));
+    --color-sidebar: light-dark(var(--neutral-25), var(--neutral-925));
+
+    /* ---- Semantic: lines ---- */
+    --color-border: light-dark(var(--neutral-200), var(--neutral-800));
+    --color-border-strong: light-dark(var(--neutral-300), var(--neutral-750));
+    /* Interactive control boundary: ≥3:1 against surface (WCAG 1.4.11). */
+    --color-border-control: light-dark(var(--neutral-400), #646c77);
+
+    /* ---- Semantic: text ---- */
+    --color-text: light-dark(var(--neutral-ink), #e7e9ec);
+    --color-text-secondary: light-dark(var(--neutral-600), #a5acb7);
+    --color-text-tertiary: light-dark(var(--neutral-500), #858d99);
+    --color-text-on-accent: light-dark(var(--neutral-0), var(--mint-950));
+    --color-text-inverse: var(--neutral-0);
+
+    /* ---- Semantic: accent (brand) ---- */
+    --color-accent: light-dark(var(--mint-600), var(--mint-400));
+    --color-accent-hover: light-dark(var(--mint-700), var(--mint-300));
+    --color-accent-subtle: light-dark(var(--mint-50), #17302a);
+    --color-accent-text: light-dark(var(--mint-700), var(--mint-300));
+    --color-brand: var(--mint-400);
+
+    /* ---- Semantic: status ---- */
+    --color-success-fg: light-dark(var(--mint-700), var(--mint-300));
+    --color-success-bg: light-dark(var(--mint-50), rgb(74 177 139 / 0.14));
+    --color-success-border: light-dark(var(--mint-200), rgb(74 177 139 / 0.32));
+    --color-info-fg: light-dark(var(--blue-700), var(--blue-300));
+    --color-info-bg: light-dark(var(--blue-50), rgb(46 144 250 / 0.14));
+    --color-info-border: light-dark(var(--blue-200), rgb(46 144 250 / 0.32));
+    --color-warning-fg: light-dark(var(--amber-700), var(--amber-400));
+    --color-warning-bg: light-dark(var(--amber-50), rgb(247 144 9 / 0.12));
+    --color-warning-border: light-dark(var(--amber-200), rgb(247 144 9 / 0.32));
+    --color-danger-fg: light-dark(var(--red-700), var(--red-300));
+    --color-danger-bg: light-dark(var(--red-50), rgb(240 68 56 / 0.13));
+    --color-danger-border: light-dark(var(--red-200), rgb(240 68 56 / 0.32));
+    --color-danger-solid: var(--red-600);
+    --color-danger-solid-hover: var(--red-700);
+
+    /* ---- Semantic: interaction ---- */
+    --color-hover: light-dark(rgb(16 24 40 / 0.045), rgb(255 255 255 / 0.055));
+    --color-pressed: light-dark(rgb(16 24 40 / 0.08), rgb(255 255 255 / 0.09));
+    --color-selected: light-dark(var(--neutral-100), var(--neutral-850));
+    --color-focus-ring: light-dark(var(--mint-600), var(--mint-400));
+    --color-overlay: light-dark(rgb(16 24 40 / 0.48), rgb(0 0 0 / 0.62));
+    --color-track: light-dark(var(--neutral-150), var(--neutral-800));
+
+    /* ---- Fixed dark palette (auth hero is dark in both themes) ---- */
+    --color-hero-bg: var(--neutral-950);
+    --color-hero-border: var(--neutral-800);
+    --color-hero-text: #f2f4f7;
+    --color-hero-text-secondary: #a5acb7;
+
+    /* ---- Typography ---- */
+    --font-sans: var(--font-plex-sans), "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --text-2xs: 0.6875rem; /* 11px */
+    --text-xs: 0.75rem; /* 12px */
+    --text-sm: 0.8125rem; /* 13px */
+    --text-md: 0.875rem; /* 14px — body */
+    --text-lg: 1rem; /* 16px */
+    --text-xl: 1.125rem; /* 18px */
+    --text-2xl: 1.25rem; /* 20px */
+    --text-3xl: 1.5rem; /* 24px */
+    --text-4xl: 1.875rem; /* 30px */
+
+    --leading-tight: 1.25;
+    --leading-snug: 1.4;
+    --leading-normal: 1.5;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+
+    --tracking-tight: -0.01em;
+    --tracking-caps: 0.06em;
+
+    /* ---- Spacing (4px grid) ---- */
+    --space-0-5: 2px;
+    --space-1: 4px;
+    --space-1-5: 6px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* ---- Radii ---- */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-full: 9999px;
+
+    /* ---- Control sizing ---- */
+    --control-h-sm: 28px;
+    --control-h-md: 36px;
+    --control-h-lg: 40px;
+    --icon-sm: 16px;
+
+    /* ---- Elevation ---- */
+    --shadow-color: light-dark(rgb(16 24 40 / 0.08), rgb(0 0 0 / 0.45));
+    --shadow-color-soft: light-dark(rgb(16 24 40 / 0.04), rgb(0 0 0 / 0.3));
+    --shadow-xs: 0 1px 2px var(--shadow-color-soft);
+    --shadow-sm: 0 1px 3px var(--shadow-color), 0 1px 2px var(--shadow-color-soft);
+    --shadow-md: 0 8px 16px -4px var(--shadow-color), 0 2px 4px -2px var(--shadow-color-soft);
+    --shadow-lg: 0 20px 40px -12px var(--shadow-color), 0 8px 16px -8px var(--shadow-color-soft);
+    --card-shadow: light-dark(var(--shadow-xs), none);
+
+    /* ---- Layering ---- */
+    --z-sticky: 10;
+    --z-sidebar: 100;
+    --z-dropdown: 200;
+    --z-overlay: 300;
+    --z-popover: 400;
+    --z-toast: 500;
+
+    /* ---- Motion ---- */
+    --duration-fast: 120ms;
+    --duration-base: 180ms;
+    --duration-slow: 260ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* ---- Layout ---- */
+    --sidebar-width-expanded: 248px;
+    --sidebar-width-collapsed: 64px;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+}

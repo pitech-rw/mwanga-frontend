@@ -210,7 +210,6 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "bikeId", label: "Bike ID", type: "number", required: true },
       { name: "stationId", label: "Station ID", type: "number", required: true },
       { name: "cardId", label: "Card ID", type: "number", required: true },
-      { name: "newBatteryId", label: "New battery ID", type: "number" },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },

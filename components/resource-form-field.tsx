@@ -89,7 +89,6 @@ export function ResourceFormField({
               src={existingFileUrl}
               alt=""
               className="resource-form-photo-preview"
-              style={{ maxWidth: "100%", maxHeight: 160, objectFit: "cover", borderRadius: 8 }}
             />
           ) : null}
           <input

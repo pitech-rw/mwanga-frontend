@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -343,18 +342,13 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         <aside className="sidebar sidebar--agent">
           <div className="sidebar-head">
             <div className="brand">
-              <Image
-                src="/assets/logo.png"
-                alt="Mwanga"
-                width={168}
-                height={48}
-                className="brand-logo"
-                priority
-              />
-              <span className="brand-compact" aria-hidden="true">
-                <IconBatteryCharging size={20} />
+              <span className="brand-mark" aria-hidden="true">
+                <IconBatteryCharging size={18} />
               </span>
-              <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
+              <span className="brand-text">
+                <span className="brand-name">Mwanga</span>
+                <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
+              </span>
             </div>
             <button
               type="button"
@@ -475,18 +469,13 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       <aside className="sidebar">
         <div className="sidebar-head">
           <div className="brand">
-            <Image
-              src="/assets/logo.png"
-              alt="Mwanga"
-              width={168}
-              height={48}
-              className="brand-logo"
-              priority
-            />
-            <span className="brand-compact" aria-hidden="true">
-              <IconBatteryCharging size={20} />
+            <span className="brand-mark" aria-hidden="true">
+              <IconBatteryCharging size={18} />
             </span>
-            <span className="brand-tagline">{t("workspace.brandTagline")}</span>
+            <span className="brand-text">
+              <span className="brand-name">Mwanga</span>
+              <span className="brand-tagline">{t("workspace.brandTagline")}</span>
+            </span>
           </div>
           <button
             type="button"

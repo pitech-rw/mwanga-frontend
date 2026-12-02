@@ -2,8 +2,6 @@
 export const SWAP_STATUS_VALUES = [
   "initiated",
   "assigned",
-  "collected",
-  "installed",
   "completed",
   "failed",
   "cancelled",
