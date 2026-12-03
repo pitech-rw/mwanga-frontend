@@ -94,6 +94,7 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
     description: "New assets are registered here first, then issued to fleet owners, stations, or bikes.",
     submitLabel: "Receive",
     fields: [
+      { name: "warehouseId", label: "Warehouse ID", type: "number", required: true },
       {
         name: "kind",
         label: "Asset type",
@@ -196,6 +197,27 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "photo", label: "Station photo", type: "file", accept: "image/*" },
       { name: "latitude", label: "Latitude", type: "number" },
       { name: "longitude", label: "Longitude", type: "number" },
+    ],
+  },
+  warehouses: {
+    section: "warehouses",
+    apiPath: "/warehouses",
+    title: "Add warehouse",
+    description: "Registers a stock location for bikes and batteries.",
+    submitLabel: "Create warehouse",
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "address", label: "Address", type: "text" },
+      { name: "phone", label: "Phone", type: "text" },
+      { name: "latitude", label: "Latitude", type: "number" },
+      { name: "longitude", label: "Longitude", type: "number" },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        options: selectOptions(["active", "inactive"]),
+      },
+      { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
   swaps: {

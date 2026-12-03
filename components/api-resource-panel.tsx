@@ -590,6 +590,40 @@ function inventoryAssetLabel(row: Row): string {
 function buildInventoryDataColumns(): Column<Row>[] {
   return [
     {
+      key: "warehouse",
+      header: "Warehouse",
+      sortValue: (row) => {
+        const wh = row.warehouse;
+        if (wh && typeof wh === "object") {
+          const code = (wh as Record<string, unknown>).code;
+          return typeof code === "string" ? code : "";
+        }
+        return "";
+      },
+      searchValue: (row) => {
+        const wh = row.warehouse;
+        if (wh && typeof wh === "object") {
+          const o = wh as Record<string, unknown>;
+          return [o.code, o.name].filter((v) => typeof v === "string").join(" ");
+        }
+        return "";
+      },
+      render: (row) => {
+        const wh = row.warehouse;
+        if (wh && typeof wh === "object") {
+          const code = (wh as Record<string, unknown>).code;
+          const name = (wh as Record<string, unknown>).name;
+          if (typeof code === "string" && typeof name === "string") {
+            return `${code} · ${name}`;
+          }
+          if (typeof name === "string") {
+            return name;
+          }
+        }
+        return cellValue(row.warehouseId);
+      },
+    },
+    {
       key: "kind",
       header: "Kind",
       sortValue: (row) => String(row.kind ?? ""),

@@ -26,6 +26,8 @@ export function recordLabelForRow(section: ResourceSection, row: Record<string, 
       return pick("name") ?? (idStr || "Role");
     case "stations":
       return pick("name", "code") ?? (idStr || "Station");
+    case "warehouses":
+      return pick("name", "code") ?? (idStr || "Warehouse");
     case "swaps":
       return idStr ? `Swap #${idStr}` : "Swap";
     case "owners":

@@ -8,6 +8,7 @@ export type Section =
   | "cards"
   | "roles"
   | "stations"
+  | "warehouses"
   | "swaps"
   | "users"
   | "owners"
@@ -71,6 +72,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     apiPath: "/stations",
     eyebrow: "Network",
     title: "Stations",
+  },
+  warehouses: {
+    id: "warehouses",
+    label: "Warehouses",
+    apiPath: "/warehouses",
+    eyebrow: "Network",
+    title: "Warehouses",
   },
   swaps: {
     id: "swaps",
@@ -178,7 +186,11 @@ export const NAV_PRIMARY_ITEMS: MenuItem[] = [MENU_ITEM_MAP.overview];
 /** Collapsible sections — multi-item groups only (no single-link sections). */
 const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: Section[] }[] = [
   { groupKey: "network", label: "Network", sections: ["stations", "swaps"] },
-  { groupKey: "fleetInventory", label: "Fleet & inventory", sections: ["inventory", "batteries", "bikes", "agents"] },
+  {
+    groupKey: "fleetInventory",
+    label: "Fleet & inventory",
+    sections: ["warehouses", "inventory", "batteries", "bikes", "agents"],
+  },
   {
     groupKey: "peopleAccess",
     label: "People & access",

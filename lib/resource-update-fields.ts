@@ -122,6 +122,21 @@ export function getResourceUpdateFields(
         { name: "model", label: "Model", type: "text" },
         { name: "photo", label: "Station photo", type: "file", accept: "image/*" },
       ];
+    case "warehouses":
+      return [
+        { name: "name", label: "Name", type: "text" },
+        { name: "address", label: "Address", type: "text" },
+        { name: "latitude", label: "Latitude", type: "number" },
+        { name: "longitude", label: "Longitude", type: "number" },
+        { name: "phone", label: "Phone", type: "text" },
+        {
+          name: "status",
+          label: "Status",
+          type: "pills",
+          options: selectOptions(["active", "inactive"]),
+        },
+        { name: "notes", label: "Notes", type: "textarea" },
+      ];
     case "swaps":
       // Status and money move through the swap workflow / ledger; only metadata is editable.
       return [

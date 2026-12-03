@@ -84,6 +84,9 @@ export const errorsServerFr = {
   "batteries.inUseRequiresBike": "Le statut « en utilisation » exige une affectation à une moto.",
 
   "stations.uniqueCodeFailed": "Impossible d'attribuer un code station unique ; réessayez",
+
+  "warehouses.uniqueCodeFailed": "Impossible d'attribuer un code entrepôt unique ; réessayez",
+  "warehouses.hasStock": "Impossible de supprimer un entrepôt qui contient encore du stock",
   "stations.duplicateCode": "Une station avec ce code existe déjà",
   "stations.invalidUpdate": "La station n'a pas pu être mise à jour.",
 
@@ -137,6 +140,8 @@ export const errorsServerFr = {
     "La batterie est sur une moto ; terminez l'échange avant de marquer endommagée",
 
   "inventory.warehouseBikeNoBattery": "Les motos en entrepôt ne peuvent pas avoir de batterie installée",
+  "inventory.warehouseNotFound": "Entrepôt introuvable",
+  "inventory.warehouseInactive": "Entrepôt inactif — réception impossible",
   "inventory.bikeReturnRequiresStation":
     "Retournez une moto à l'entrepôt seulement après enregistrement en station (sans conducteur ni batterie)",
   "inventory.duplicateBike": "Une moto avec cette immatriculation, ce châssis ou ce numéro de série existe déjà",

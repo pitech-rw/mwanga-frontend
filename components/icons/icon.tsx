@@ -299,6 +299,7 @@ const NAV_ICON_MAP = {
   cards: IconNfc,
   roles: IconShield,
   stations: IconMapPin,
+  warehouses: IconBuilding,
   swaps: IconArrowLeftRight,
   users: IconUsers,
   owners: IconBuilding,

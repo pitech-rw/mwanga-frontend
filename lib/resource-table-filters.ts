@@ -28,6 +28,7 @@ const LEDGER_KIND_VALUES = ["float_topup", "agent_topup", "swap_fee", "adjustmen
 const SECTIONS_WITH_TABLE_FILTERS: Section[] = [
   "riders",
   "stations",
+  "warehouses",
   "swaps",
   "inventory",
   "batteries",

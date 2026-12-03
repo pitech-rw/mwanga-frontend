@@ -440,6 +440,39 @@ export function buildResourceDetailPayload(
       }
       break;
     }
+    case "warehouses": {
+      const name = pickString(row, "name") ?? idStr;
+      const code = pickString(row, "code");
+      headingTitle = `Warehouse · ${name}`;
+      description = "Stock location for bikes and batteries.";
+      if (code) {
+        usedKeys.add("code");
+        summary.push([dl(translate, "detail.labels.code" as MessageKey, "Code"), code]);
+      }
+      usedKeys.add("name");
+      summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+      const street = pickString(row, "address");
+      if (street) {
+        usedKeys.add("address");
+        summary.push([dl(translate, "detail.labels.address" as MessageKey, "Address"), street]);
+      }
+      const phone = pickString(row, "phone");
+      if (phone) {
+        usedKeys.add("phone");
+        summary.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
+      }
+      const st = pickString(row, "status");
+      if (st) {
+        usedKeys.add("status");
+        summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), st]);
+      }
+      const itemCount = row.itemCount;
+      if (itemCount != null) {
+        usedKeys.add("itemCount");
+        summary.push([dl(translate, "detail.labels.stockCount" as MessageKey, "Stock count"), String(itemCount)]);
+      }
+      break;
+    }
     case "stations": {
       const name = pickString(row, "name") ?? idStr;
       const code = pickString(row, "code");
@@ -734,6 +767,19 @@ export function buildResourceDetailPayload(
       const kind = pickString(row, "kind") ?? "item";
       usedKeys.add("kind");
       summary.push([dl(translate, "detail.labels.kind" as MessageKey, "Kind"), kind]);
+      const warehouse = row.warehouse;
+      if (warehouse && typeof warehouse === "object") {
+        const whName = pickString(warehouse as Record<string, unknown>, "name");
+        const whCode = pickString(warehouse as Record<string, unknown>, "code");
+        if (whName || whCode) {
+          usedKeys.add("warehouseId");
+          usedKeys.add("warehouse");
+          summary.push([
+            dl(translate, "detail.labels.warehouse" as MessageKey, "Warehouse"),
+            [whCode, whName].filter(Boolean).join(" · "),
+          ]);
+        }
+      }
       const bike = row.bike;
       const battery = row.battery;
       if (bike && typeof bike === "object") {
@@ -796,6 +842,7 @@ function isRelationOrMetaKey(key: string): boolean {
     "role",
     "currentBattery",
     "station",
+    "warehouse",
     "battery",
     "bike",
     "swapTransaction",

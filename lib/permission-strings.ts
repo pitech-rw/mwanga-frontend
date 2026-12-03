@@ -50,6 +50,11 @@ export const PERMISSIONS = {
     write: "stations:write",
     delete: "stations:delete",
   },
+  warehouses: {
+    read: "warehouses:read",
+    write: "warehouses:write",
+    delete: "warehouses:delete",
+  },
   wallets: {
     read: "wallets:read",
     write: "wallets:write",

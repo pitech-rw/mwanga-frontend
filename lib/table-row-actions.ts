@@ -254,6 +254,10 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
     genericEdit(PERMISSIONS.stations.write),
     genericDelete(PERMISSIONS.stations.delete),
   ],
+  warehouses: [
+    genericEdit(PERMISSIONS.warehouses.write),
+    genericDelete(PERMISSIONS.warehouses.delete),
+  ],
   swaps: [
     {
       id: TABLE_ROW_ACTION_IDS.operateSwap,
