@@ -92,6 +92,7 @@ import { directoryResourcesTargetFromRow, type DirectoryResourcesTarget } from "
 import { localizedMenuItem } from "../lib/nav-i18n";
 import { DirectoryResourcesModal } from "./directory-resources-modal";
 import { useLocale, useT } from "./locale";
+import { DEFAULT_CURRENCY } from "../lib/default-currency";
 
 type Row = Record<string, unknown>;
 
@@ -695,6 +696,219 @@ function buildBikeDataColumns(
           t("common.no")
         );
       },
+    },
+  ];
+}
+
+function swapStationName(row: Row): string {
+  const station = row.station;
+  if (station && typeof station === "object") {
+    const record = station as Record<string, unknown>;
+    const name = typeof record.name === "string" ? record.name.trim() : "";
+    if (name) {
+      return name;
+    }
+    const code = typeof record.code === "string" ? record.code.trim() : "";
+    if (code) {
+      return code;
+    }
+  }
+  return row.stationId != null ? `Station #${row.stationId}` : "";
+}
+
+function swapBikePlate(row: Row): string {
+  const bike = row.bike;
+  if (bike && typeof bike === "object") {
+    const plate = (bike as Record<string, unknown>).plateNumber;
+    if (typeof plate === "string" && plate.trim()) {
+      return plate.trim();
+    }
+  }
+  return "";
+}
+
+function buildSwapsDataColumns(
+  locale: import("../lib/locale-storage").LocaleCode,
+  t: TranslateFn,
+  onDetail: ((payload: ResourceDetailPayload) => void) | undefined,
+): Column<Row>[] {
+  const usersTitle = localizedMenuItem("users", t).title;
+
+  const renderBmsPhoto = (row: Row) => {
+    const raw =
+      typeof row.batteryPercentagePhotoUrl === "string" ? row.batteryPercentagePhotoUrl.trim() : "";
+    if (!raw) {
+      return "—";
+    }
+    const href = resolvePublicAssetUrl(raw);
+    const label = translate(locale, "actions.row.view");
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="data-table-maps-link"
+        title={href}
+        onClick={(event) => event.stopPropagation()}
+      >
+        {label}
+      </a>
+    );
+  };
+
+  return [
+    {
+      key: "station",
+      header: "Station",
+      cellClassName: "data-table-cell-ellipsis",
+      sortValue: (row) => swapStationName(row),
+      searchValue: (row) => {
+        const station = row.station;
+        const parts = [swapStationName(row)];
+        if (station && typeof station === "object") {
+          const code = (station as Record<string, unknown>).code;
+          if (typeof code === "string") {
+            parts.push(code);
+          }
+        }
+        if (row.stationId != null) {
+          parts.push(String(row.stationId));
+        }
+        return parts.join(" ");
+      },
+      render: (row) => {
+        const full = swapStationName(row);
+        if (!full) {
+          return "—";
+        }
+        const short = shortStationAddress(full);
+        return (
+          <span className="data-table-ellipsis-inner" title={full}>
+            {short || full}
+          </span>
+        );
+      },
+    },
+    {
+      key: "bikePlate",
+      header: translateFieldKey(locale, "plateNumber"),
+      sortValue: (row) => swapBikePlate(row),
+      searchValue: (row) => swapBikePlate(row),
+      render: (row) => {
+        const plate = swapBikePlate(row);
+        return plate || "—";
+      },
+    },
+    {
+      key: "swapper",
+      header: translateFieldKey(locale, "username"),
+      sortValue: (row) => {
+        const swapper = row.swapper;
+        if (swapper && typeof swapper === "object") {
+          const username = (swapper as Record<string, unknown>).username;
+          return typeof username === "string" ? username : "";
+        }
+        return "";
+      },
+      searchValue: (row) => {
+        const swapper = row.swapper;
+        if (!swapper || typeof swapper !== "object") {
+          return row.swapperId != null ? String(row.swapperId) : "";
+        }
+        const s = swapper as Record<string, unknown>;
+        const parts: string[] = [];
+        if (typeof s.username === "string") {
+          parts.push(s.username);
+        }
+        if (typeof s.id === "number") {
+          parts.push(String(s.id));
+        }
+        return parts.join(" ");
+      },
+      render: (row) => {
+        const swapper = row.swapper;
+        if (!swapper || typeof swapper !== "object") {
+          return "—";
+        }
+        const s = swapper as Record<string, unknown>;
+        const id = typeof s.id === "number" ? s.id : null;
+        if (
+          id != null &&
+          isErasedUser({
+            erasedAt: typeof s.erasedAt === "string" ? s.erasedAt : null,
+            username: typeof s.username === "string" ? s.username : null,
+          })
+        ) {
+          return erasedUserLabel(id);
+        }
+        const username = typeof s.username === "string" ? s.username.trim() : "";
+        if (!username) {
+          return "—";
+        }
+        if (!onDetail) {
+          return username;
+        }
+        return (
+          <button
+            type="button"
+            className="data-table-maps-link"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDetail(buildResourceDetailPayload("users", usersTitle, s, cellValue, t, locale));
+            }}
+          >
+            {username}
+          </button>
+        );
+      },
+    },
+    {
+      key: "fee",
+      header: translateFieldKey(locale, "fee"),
+      align: "right",
+      sortValue: (row) => Number(row.fee ?? 0),
+      searchValue: (row) =>
+        row.fee != null && row.fee !== "" ? `${row.fee} ${DEFAULT_CURRENCY}` : "",
+      render: (row) =>
+        row.fee != null && row.fee !== "" ? `${Number(row.fee).toLocaleString()} ${DEFAULT_CURRENCY}` : "—",
+    },
+    {
+      key: "status",
+      header: translateFieldKey(locale, "status"),
+      sortValue: (row) => String(row.status ?? ""),
+      searchValue: (row) => String(row.status ?? ""),
+      render: (row) => <Badge status={String(row.status ?? "—")} />,
+    },
+    {
+      key: "paymentStatus",
+      header: translateFieldKey(locale, "paymentStatus"),
+      sortValue: (row) => String(row.paymentStatus ?? ""),
+      searchValue: (row) => String(row.paymentStatus ?? ""),
+      render: (row) => <Badge status={String(row.paymentStatus ?? "—")} />,
+    },
+    {
+      key: "batteryPercentagePhotoUrl",
+      header: "BMS photo",
+      sortable: false,
+      searchValue: (row) => {
+        const v = row.batteryPercentagePhotoUrl;
+        return typeof v === "string" && v.trim() ? translate(locale, "actions.row.view") : "";
+      },
+      render: renderBmsPhoto,
+    },
+    {
+      key: "walletBalance",
+      header: "Wallet balance",
+      align: "right",
+      sortValue: (row) => Number(row.walletBalanceAfter ?? -1),
+      searchValue: (row) =>
+        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
+          ? `${row.walletBalanceAfter} ${DEFAULT_CURRENCY}`
+          : "",
+      render: (row) =>
+        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
+          ? `${Number(row.walletBalanceAfter).toLocaleString()} ${DEFAULT_CURRENCY}`
+          : "—",
     },
   ];
 }
@@ -1998,6 +2212,8 @@ export function ApiResourcePanel({
       base = buildCardDataColumns(t, locale);
     } else if (section === "stations") {
       base = buildStationDataColumns(pathPrefix, locale);
+    } else if (section === "swaps") {
+      base = buildSwapsDataColumns(locale, t, onDetail);
     } else {
       base = buildColumns(rows, locale, section);
     }

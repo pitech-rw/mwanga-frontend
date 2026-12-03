@@ -402,7 +402,7 @@ export function resourceTableDefaultSortKey(section: Section, columns: Column<Ro
   }
 
   if (section === "swaps") {
-    return columns.some((column) => column.key === "createdAt") ? "createdAt" : null;
+    return null;
   }
 
   const sortOptions = buildResourceTableSortOptions(section, columns);
