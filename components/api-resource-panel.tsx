@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getApiUrl } from "../lib/api";
@@ -173,6 +174,113 @@ function statusLike(key: string, value: unknown): boolean {
 function addressCellDisplay(value: unknown): string {
   const text = cellValue(value);
   return text === "—" ? "" : text;
+}
+
+/** Table-friendly address line (first segment before comma, or trimmed). */
+function shortStationAddress(value: unknown): string {
+  const full = addressCellDisplay(value);
+  if (!full) {
+    return "";
+  }
+  const comma = full.indexOf(",");
+  if (comma > 0) {
+    return full.slice(0, comma).trim();
+  }
+  if (full.length <= 56) {
+    return full;
+  }
+  return `${full.slice(0, 53).trimEnd()}…`;
+}
+
+function buildStationDataColumns(
+  pathPrefix: string,
+  locale: import("../lib/locale-storage").LocaleCode,
+): Column<Row>[] {
+  const renderAddress = (row: Row) => {
+    const short = shortStationAddress(row.address);
+    const full = addressCellDisplay(row.address);
+    if (!short) {
+      return "—";
+    }
+    const mapsHref = googleMapsSearchUrl(row);
+    if (!mapsHref) {
+      return (
+        <span className="data-table-ellipsis-inner" title={full || short}>
+          {short}
+        </span>
+      );
+    }
+    return (
+      <a
+        href={mapsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="data-table-ellipsis-inner data-table-maps-link"
+        title={full || short}
+        onClick={(event) => event.stopPropagation()}
+      >
+        {short}
+      </a>
+    );
+  };
+
+  const renderCountLink = (row: Row, countKey: "batteryCount" | "transactionCount", hash: string) => {
+    const id = row.id;
+    const count = Number(row[countKey] ?? 0);
+    if (typeof id !== "number") {
+      return count.toLocaleString();
+    }
+    return (
+      <Link
+        href={`${stationDetailHref(pathPrefix, id)}${hash}`}
+        className="data-table-maps-link"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {count.toLocaleString()}
+      </Link>
+    );
+  };
+
+  return [
+    {
+      key: "code",
+      header: translateFieldKey(locale, "code"),
+      sortValue: (row) => String(row.code ?? ""),
+      searchValue: (row) => String(row.code ?? ""),
+      render: (row) => cellValue(row.code),
+    },
+    {
+      key: "name",
+      header: translateFieldKey(locale, "name"),
+      sortValue: (row) => String(row.name ?? ""),
+      searchValue: (row) => String(row.name ?? ""),
+      render: (row) => cellValue(row.name),
+    },
+    {
+      key: "address",
+      header: translateFieldKey(locale, "address"),
+      cellClassName: "data-table-cell-ellipsis",
+      sortValue: (row) => shortStationAddress(row.address),
+      searchValue: (row) => addressCellDisplay(row.address),
+      render: renderAddress,
+    },
+    {
+      key: "batteryCount",
+      header: "Batteries",
+      align: "right",
+      sortValue: (row) => Number(row.batteryCount ?? 0),
+      searchValue: (row) => String(row.batteryCount ?? 0),
+      render: (row) => renderCountLink(row, "batteryCount", "#station-batteries-heading"),
+    },
+    {
+      key: "transactionCount",
+      header: "Transactions",
+      align: "right",
+      sortValue: (row) => Number(row.transactionCount ?? 0),
+      searchValue: (row) => String(row.transactionCount ?? 0),
+      render: (row) => renderCountLink(row, "transactionCount", "#station-swaps-heading"),
+    },
+  ];
 }
 
 function resolvePublicAssetUrl(url: string): string {
@@ -1888,6 +1996,8 @@ export function ApiResourcePanel({
       base = buildAgentColumns();
     } else if (section === "cards") {
       base = buildCardDataColumns(t, locale);
+    } else if (section === "stations") {
+      base = buildStationDataColumns(pathPrefix, locale);
     } else {
       base = buildColumns(rows, locale, section);
     }
@@ -1979,7 +2089,9 @@ export function ApiResourcePanel({
               ? "Search agents…"
               : section === "companyAccounts"
                 ? "Search company accounts…"
-                : undefined;
+                : section === "stations"
+                  ? "Search stations…"
+                  : undefined;
 
   return (
     <>
