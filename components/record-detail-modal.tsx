@@ -18,12 +18,17 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
     return null;
   }
 
+  const isStation = payload.section === "stations";
+  const modalDescription = payload.description.trim() ? payload.description : undefined;
+  const summaryLabel = isStation ? t("recordDetail.details") : t("recordDetail.summary");
+  const fieldsLabel = isStation ? t("recordDetail.otherFields") : t("recordDetail.allFields");
+
   return (
     <Modal
       open={open}
       variant="panel"
       title={payload.headingTitle}
-      description={payload.description}
+      description={modalDescription}
       onClose={onClose}
       footer={
         <>
@@ -37,8 +42,8 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
         {payload.eyebrow ? <p className="record-detail-eyebrow">{payload.eyebrow}</p> : null}
 
         {payload.summary.length > 0 ? (
-          <div className="record-detail-summary" role="region" aria-label={t("recordDetail.summary")}>
-            <p className="record-detail-summary-label">{t("recordDetail.summary")}</p>
+          <div className="record-detail-summary" role="region" aria-label={summaryLabel}>
+            <p className="record-detail-summary-label">{summaryLabel}</p>
             <ul className="record-detail-summary-list">
               {payload.summary.map(([label, value]) => (
                 <li key={label}>
@@ -64,7 +69,7 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
 
         {payload.rows.length > 0 ? (
           <>
-            <p className="record-detail-fields-label">{t("recordDetail.allFields")}</p>
+            <p className="record-detail-fields-label">{fieldsLabel}</p>
             <div className="record-detail-fields">
               {payload.rows.map(([label, value]) => (
                 <div key={`${label}-${value}`} className="record-detail-field-row">

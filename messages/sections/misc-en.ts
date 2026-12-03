@@ -257,4 +257,7 @@ export const miscEn = {
   "enums.owner": "Fleet Owner",
   "enums.rider": "Rider",
   "enums.viewer": "Read-only Viewer",
+
+  "recordDetail.details": "Details",
+  "recordDetail.otherFields": "Other fields",
 } as const;

@@ -443,9 +443,8 @@ export function buildResourceDetailPayload(
     case "stations": {
       const name = pickString(row, "name") ?? idStr;
       const code = pickString(row, "code");
-      headingTitle = code ? `Station · ${code}` : `Station · ${name}`;
-      description =
-        "Swap location. Open the station from the row actions menu to see batteries, assigned operators, and transactions.";
+      headingTitle = `Station · ${name}`;
+      description = "";
       if (code) {
         usedKeys.add("code");
         summary.push([dl(translate, "detail.labels.code" as MessageKey, "Code"), code]);
@@ -516,6 +515,8 @@ export function buildResourceDetailPayload(
         usedKeys.add("transactions");
         summary.push([dl(translate, "detail.labels.swaps" as MessageKey, "Swaps"), String(transactions.length)]);
       }
+      usedKeys.add("batteryCount");
+      usedKeys.add("transactionCount");
       break;
     }
     case "swaps": {
@@ -767,7 +768,7 @@ export function buildResourceDetailPayload(
     section,
     headingTitle,
     description,
-    eyebrow: resourceTitle,
+    eyebrow: section === "stations" ? undefined : resourceTitle,
     summary,
     rows,
     images: images.length > 0 ? images : undefined,

@@ -259,4 +259,7 @@ export const miscFr = {
   "enums.owner": "Propriétaire de flotte",
   "enums.rider": "Conducteur",
   "enums.viewer": "Lecture seule",
+
+  "recordDetail.details": "Détails",
+  "recordDetail.otherFields": "Autres champs",
 } as const;
