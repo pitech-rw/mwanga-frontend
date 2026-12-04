@@ -131,49 +131,41 @@ function fieldSelectFilter(
   };
 }
 
-function riderStatusLabel(row: Row): string {
-  if (row.directoryKind === "owner") {
-    return normalizeString(row.status) || "active";
-  }
+function directoryStatusFilter(
+  labelForRow: (row: Row) => string,
+): DataTableSelectFilter<Row> {
+  return {
+    id: "status",
+    label: "Status",
+    defaultValue: "",
+    options: [
+      { value: "", label: "All statuses" },
+      { value: "active", label: "Active" },
+      { value: "inactive", label: "Inactive" },
+    ],
+    match: (row, value) => {
+      if (!value) {
+        return true;
+      }
+      return labelForRow(row) === value;
+    },
+  };
+}
+
+function directoryRiderStatusLabel(row: Row): string {
   return row.isActive === false ? "inactive" : "active";
 }
 
-function buildRidersTableFilters(): DataTableSelectFilter<Row>[] {
-  return [
-    {
-      id: "kind",
-      label: "Kind",
-      defaultValue: "",
-      options: [
-        { value: "", label: "All kinds" },
-        { value: "owner", label: "Owner" },
-        { value: "rider", label: "Rider" },
-      ],
-      match: (row, value) => {
-        if (!value) {
-          return true;
-        }
-        const kind = row.directoryKind === "owner" ? "owner" : "rider";
-        return kind === value;
-      },
-    },
-    {
-      id: "status",
-      label: "Status",
-      defaultValue: "",
-      options: [
-        { value: "", label: "All statuses" },
-        { value: "active", label: "Active" },
-        { value: "inactive", label: "Inactive" },
-      ],
-      match: (row, value) => {
-        if (!value) {
-          return true;
-        }
-        return riderStatusLabel(row) === value;
-      },
-    },
-  ];
+function directoryOwnerStatusLabel(row: Row): string {
+  return normalizeString(row.status) || "active";
+}
+
+export function buildDirectoryRiderTableFilters(): DataTableSelectFilter<Row>[] {
+  return [directoryStatusFilter(directoryRiderStatusLabel)];
+}
+
+export function buildDirectoryOwnerTableFilters(): DataTableSelectFilter<Row>[] {
+  return [directoryStatusFilter(directoryOwnerStatusLabel)];
 }
 
 function buildWalletsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
@@ -334,7 +326,9 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
     case "users":
       return buildUsersTableFilters(rows);
     case "riders":
-      return buildRidersTableFilters();
+      return buildDirectoryRiderTableFilters();
+    case "owners":
+      return buildDirectoryOwnerTableFilters();
     case "batteries":
       return [
         enumSelectFilter("status", "Status", "All statuses", BATTERY_STATUS_VALUES, rows, (row) =>

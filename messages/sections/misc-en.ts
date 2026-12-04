@@ -177,6 +177,8 @@ export const miscEn = {
   "detail.labels.fleetOwner": "Fleet owner",
   "detail.labels.nationalId": "National ID",
   "detail.labels.lastLogin": "Last login",
+  "detail.labels.created": "Created",
+  "detail.labels.updated": "Updated",
   "detail.labels.code": "Code",
   "detail.labels.address": "Address",
   "detail.labels.chargingCapacity": "Charging capacity",

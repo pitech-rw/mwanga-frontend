@@ -75,12 +75,6 @@ export function userCanAccessSection(
     }
   }
 
-  if (section === "riders") {
-    return (
-      userMayUsePermission(permissions, PERMISSIONS.riders.read) ||
-      userMayUsePermission(permissions, PERMISSIONS.owners.read)
-    );
-  }
   const required = SECTION_READ_PERMISSION[section];
   if (required === null) {
     return true;

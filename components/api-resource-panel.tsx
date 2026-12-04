@@ -1152,33 +1152,32 @@ function topUpDirectoryName(row: Row): string {
   return userDisplayName(row);
 }
 
-function topUpDirectoryKind(row: Row): string {
-  return row.directoryKind === "owner" ? "owner" : "rider";
+function directoryRiderWallet(row: Row): Record<string, unknown> | null {
+  const riderWallet = row.riderWallet ?? row.wallet;
+  return riderWallet && typeof riderWallet === "object" ? (riderWallet as Record<string, unknown>) : null;
 }
 
-function buildAgentTopUpDirectoryColumns(t: TranslateFn): Column<Row>[] {
+function directoryOwnerWallet(row: Row): Record<string, unknown> | null {
+  const wallet = row.wallet;
+  return wallet && typeof wallet === "object" ? (wallet as Record<string, unknown>) : null;
+}
+
+function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
   const unassigned = t("tables.headers.unassigned");
   const fleetOwnerHeader = t("detail.labels.fleetOwner" as import("../lib/i18n/translate").MessageKey);
 
   return [
     {
-      key: "kind",
-      header: "Kind",
-      sortValue: (row) => topUpDirectoryKind(row),
-      searchValue: (row) => topUpDirectoryKind(row),
-      render: (row) => <Badge status={topUpDirectoryKind(row)} />,
-    },
-    {
       key: "name",
       header: "Name",
-      sortValue: (row) => topUpDirectoryName(row),
+      sortValue: (row) => userDisplayName(row),
       searchValue: (row) => {
-        const parts = [topUpDirectoryName(row), row.phone, row.email, row.username].map((value) =>
+        const parts = [userDisplayName(row), row.phone, row.email, row.username].map((value) =>
           cellValue(value),
         );
         return parts.join(" ");
       },
-      render: (row) => topUpDirectoryName(row),
+      render: (row) => userDisplayName(row),
     },
     {
       key: "fleetOwner",
@@ -1190,9 +1189,6 @@ function buildAgentTopUpDirectoryColumns(t: TranslateFn): Column<Row>[] {
         return parts.filter(Boolean).join(" ") || unassigned;
       },
       render: (row) => {
-        if (row.directoryKind === "owner") {
-          return "—";
-        }
         const label = directoryFleetOwnerLabel(row);
         return label || unassigned;
       },
@@ -1215,18 +1211,18 @@ function buildAgentTopUpDirectoryColumns(t: TranslateFn): Column<Row>[] {
       key: "wallet",
       header: "Wallet",
       sortValue: (row) => {
-        const wallet = topUpDirectoryWallet(row);
+        const wallet = directoryRiderWallet(row);
         return wallet ? walletBalanceNumber(wallet) : -1;
       },
       searchValue: (row) => {
-        const wallet = topUpDirectoryWallet(row);
+        const wallet = directoryRiderWallet(row);
         if (!wallet) {
           return "no wallet";
         }
         return `${walletBalanceNumber(wallet)} ${walletCurrency(wallet)}`;
       },
       render: (row) => {
-        const wallet = topUpDirectoryWallet(row);
+        const wallet = directoryRiderWallet(row);
         if (!wallet) {
           return "—";
         }
@@ -1236,24 +1232,67 @@ function buildAgentTopUpDirectoryColumns(t: TranslateFn): Column<Row>[] {
     {
       key: "status",
       header: "Status",
+      sortValue: (row) => (row.isActive === false ? "inactive" : "active"),
+      searchValue: (row) => (row.isActive === false ? "inactive" : "active"),
+      render: (row) => <Badge status={row.isActive === false ? "inactive" : "active"} />,
+    },
+  ];
+}
+
+function buildDirectoryOwnerColumns(): Column<Row>[] {
+  return [
+    {
+      key: "name",
+      header: "Name",
+      sortValue: (row) => cellValue(row.name),
+      searchValue: (row) => {
+        const parts = [row.name, row.phone, row.email].map((value) => cellValue(value));
+        return parts.join(" ");
+      },
+      render: (row) => cellValue(row.name),
+    },
+    {
+      key: "phone",
+      header: "Phone",
+      sortValue: (row) => String(row.phone ?? ""),
+      searchValue: (row) => String(row.phone ?? ""),
+      render: (row) => cellValue(row.phone),
+    },
+    {
+      key: "email",
+      header: "Email",
+      sortValue: (row) => String(row.email ?? ""),
+      searchValue: (row) => String(row.email ?? ""),
+      render: (row) => cellValue(row.email),
+    },
+    {
+      key: "wallet",
+      header: "Wallet",
       sortValue: (row) => {
-        if (row.directoryKind === "owner") {
-          return String(row.status ?? "");
-        }
-        return row.isActive === false ? "inactive" : "active";
+        const wallet = directoryOwnerWallet(row);
+        return wallet ? walletBalanceNumber(wallet) : -1;
       },
       searchValue: (row) => {
-        if (row.directoryKind === "owner") {
-          return String(row.status ?? "");
+        const wallet = directoryOwnerWallet(row);
+        if (!wallet) {
+          return "no wallet";
         }
-        return row.isActive === false ? "inactive" : "active";
+        return `${walletBalanceNumber(wallet)} ${walletCurrency(wallet)}`;
       },
       render: (row) => {
-        if (row.directoryKind === "owner") {
-          return <Badge status={String(row.status ?? "—")} />;
+        const wallet = directoryOwnerWallet(row);
+        if (!wallet) {
+          return "—";
         }
-        return <Badge status={row.isActive === false ? "inactive" : "active"} />;
+        return `${walletBalanceNumber(wallet).toLocaleString()} ${walletCurrency(wallet)}`;
       },
+    },
+    {
+      key: "status",
+      header: "Status",
+      sortValue: (row) => String(row.status ?? ""),
+      searchValue: (row) => String(row.status ?? ""),
+      render: (row) => <Badge status={String(row.status ?? "—")} />,
     },
   ];
 }
@@ -1492,8 +1531,10 @@ function buildRowActionMenuItems(
     }
 
     if (def.id === TABLE_ROW_ACTION_IDS.walletTopUp) {
-      if (section === "riders") {
-        const target = agentDirectoryTopUpTargetFromRow(row);
+      if (section === "riders" || section === "owners") {
+        const target = agentDirectoryTopUpTargetFromRow(
+          section === "owners" ? { ...row, directoryKind: "owner" } : row,
+        );
         if (!target) {
           continue;
         }
@@ -1541,7 +1582,11 @@ function buildRowActionMenuItems(
 
     if (def.id === TABLE_ROW_ACTION_IDS.walletLedger) {
       const target =
-        section === "riders" ? agentDirectoryLedgerTargetFromRow(row) : walletLedgerTargetFromRow(row);
+        section === "riders" || section === "owners"
+          ? agentDirectoryLedgerTargetFromRow(
+              section === "owners" ? { ...row, directoryKind: "owner" } : row,
+            )
+          : walletLedgerTargetFromRow(row);
       if (!target) {
         continue;
       }
@@ -1678,7 +1723,7 @@ function buildRowActionMenuItems(
     }
 
     if (def.id === TABLE_ROW_ACTION_IDS.viewDirectoryResources) {
-      if (section !== "riders" || !openDirectoryResources) {
+      if ((section !== "riders" && section !== "owners") || !openDirectoryResources) {
         continue;
       }
       const directoryTarget = directoryResourcesTargetFromRow(row);
@@ -1701,8 +1746,7 @@ function buildRowActionMenuItems(
       if (typeof id !== "number") {
         continue;
       }
-      const editSection: ResourceSection =
-        section === "riders" && row.directoryKind === "owner" ? "owners" : section;
+      const editSection: ResourceSection = section;
       const fields = translate
         ? getLocalizedResourceUpdateFields(editSection, translate, row)
         : editSection === "users"
@@ -1727,8 +1771,7 @@ function buildRowActionMenuItems(
       if (typeof id !== "number") {
         continue;
       }
-      const deleteSection: ResourceSection =
-        section === "riders" && row.directoryKind === "owner" ? "owners" : section;
+      const deleteSection: ResourceSection = section;
       items.push({
         id: def.id,
         label: def.label,
@@ -2068,7 +2111,11 @@ export function ApiResourcePanel({
 
         const nextRows = Array.isArray(data) ? (data as Row[]) : [];
         setRows(nextRows);
-        onRecordsChangeRef.current?.(nextRows.length);
+        const visibleCount =
+          section === "riders"
+            ? nextRows.filter((row) => row.directoryKind !== "owner").length
+            : nextRows.length;
+        onRecordsChangeRef.current?.(visibleCount);
       } catch {
         if (!active) {
           return;
@@ -2089,7 +2136,7 @@ export function ApiResourcePanel({
     return () => {
       active = false;
     };
-  }, [apiPath, reloadKey, reloadToken]);
+  }, [apiPath, reloadKey, reloadToken, section]);
 
   const openAssign = useCallback((user: SwapperAssignTarget) => {
     setAssignUser(user);
@@ -2220,16 +2267,90 @@ export function ApiResourcePanel({
     [section, sessionPermissions, t],
   );
 
+  const tableRows = useMemo(() => {
+    if (section !== "riders") {
+      return rows;
+    }
+    return rows.filter((row) => row.directoryKind !== "owner");
+  }, [rows, section]);
+
   const openOperateSwap = useCallback((seed: OperateSwapSeed) => {
     setOperateSwapSeed(seed);
     setOperateSwapOpen(true);
   }, []);
 
+  const wrapColumnsWithActions = useCallback(
+    (base: Column<Row>[], available: TableRowActionDef[]) =>
+      appendActionsColumn(
+        base,
+        available,
+        onDetail,
+        section,
+        title,
+        openAssign,
+        openAssignStationSwapper,
+        openAssignRiderFleetOwner,
+        openAssociateOwnerRider,
+        openBatteryStationAttach,
+        openBatteryBikeAttach,
+        openBikeRiderAttach,
+        openBikeBatteryAttach,
+        openCardRiderAssign,
+        openWalletTopUpModal,
+        openAgentWalletTopUpModal,
+        openWalletLedgerModal,
+        navigateToCompanyAccountTransactions,
+        navigateToStationDetail,
+        pathPrefix,
+        openWalletDeleteModal,
+        openResourceEditModal,
+        openResourceDeleteModal,
+        openRolePermissionsModal,
+        setInventoryIssue,
+        returnBatteryToInventory,
+        openDirectoryResourcesModal,
+        openOperateSwap,
+        t,
+        locale,
+      ),
+    [
+      onDetail,
+      section,
+      title,
+      openAssign,
+      openAssignStationSwapper,
+      openAssignRiderFleetOwner,
+      openAssociateOwnerRider,
+      openBikeRiderAttach,
+      openBikeBatteryAttach,
+      openCardRiderAssign,
+      openBatteryBikeAttach,
+      openBatteryStationAttach,
+      openWalletTopUpModal,
+      openAgentWalletTopUpModal,
+      openWalletLedgerModal,
+      navigateToCompanyAccountTransactions,
+      navigateToStationDetail,
+      pathPrefix,
+      openWalletDeleteModal,
+      openResourceEditModal,
+      openResourceDeleteModal,
+      openRolePermissionsModal,
+      returnBatteryToInventory,
+      openDirectoryResourcesModal,
+      openOperateSwap,
+      t,
+      locale,
+    ],
+  );
+
   const columns = useMemo(() => {
     let base: Column<Row>[];
 
     if (section === "riders") {
-      base = buildAgentTopUpDirectoryColumns(t);
+      base = buildDirectoryRiderColumns(t);
+    } else if (section === "owners") {
+      base = buildDirectoryOwnerColumns();
     } else if (section === "users") {
       base = buildUserColumns();
     } else if (section === "batteries") {
@@ -2252,39 +2373,9 @@ export function ApiResourcePanel({
       base = buildColumns(rows, locale, section);
     }
 
-    return appendActionsColumn(
-      base,
-      allRowActionsForSection,
-      onDetail,
-      section,
-      title,
-      openAssign,
-      openAssignStationSwapper,
-      openAssignRiderFleetOwner,
-      openAssociateOwnerRider,
-      openBatteryStationAttach,
-      openBatteryBikeAttach,
-      openBikeRiderAttach,
-      openBikeBatteryAttach,
-      openCardRiderAssign,
-      openWalletTopUpModal,
-      openAgentWalletTopUpModal,
-      openWalletLedgerModal,
-      navigateToCompanyAccountTransactions,
-      navigateToStationDetail,
-      pathPrefix,
-      openWalletDeleteModal,
-      openResourceEditModal,
-      openResourceDeleteModal,
-      openRolePermissionsModal,
-      setInventoryIssue,
-      returnBatteryToInventory,
-      openDirectoryResourcesModal,
-      openOperateSwap,
-      t,
-      locale,
-    );
+    return wrapColumnsWithActions(base, allRowActionsForSection);
   }, [
+    wrapColumnsWithActions,
     allRowActionsForSection,
     onDetail,
     openAssign,
@@ -2316,7 +2407,10 @@ export function ApiResourcePanel({
     locale,
   ]);
 
-  const tableSelectFilters = useMemo(() => buildResourceTableFilters(section, rows), [rows, section]);
+  const tableSelectFilters = useMemo(
+    () => buildResourceTableFilters(section, section === "riders" ? tableRows : rows),
+    [rows, section, tableRows],
+  );
 
   const tableSortOptions = useMemo(() => buildResourceTableSortOptions(section, columns), [columns, section]);
 
@@ -2326,8 +2420,10 @@ export function ApiResourcePanel({
     section === "users"
       ? "Search users…"
       : section === "riders"
-        ? "Search riders and owners…"
-        : section === "batteries"
+        ? "Search riders…"
+        : section === "owners"
+          ? "Search owners…"
+          : section === "batteries"
         ? "Search batteries…"
         : section === "inventory"
           ? "Search warehouse stock…"
@@ -2343,60 +2439,61 @@ export function ApiResourcePanel({
                   ? "Search stations…"
                   : undefined;
 
+  const recordCountLabel = (count: number) =>
+    loading && count > 0 ? "Refreshing…" : loading ? "Loading…" : error ? "Unavailable" : `${count} records`;
+
   return (
     <>
       <article className="card panel">
-      <div className="panel-head">
-        <h2>{title}</h2>
-        <div className="panel-head-actions">
-          <span>
-            {loading && rows.length > 0 ? "Refreshing…" : loading ? "Loading…" : error ? "Unavailable" : `${rows.length} records`}
-          </span>
-          {section === "swaps" && userMayUsePermission(sessionPermissions, PERMISSIONS.swaps.operate) ? (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                setOperateSwapSeed(null);
-                setOperateSwapOpen(true);
+        <div className="panel-head">
+          <h2>{title}</h2>
+          <div className="panel-head-actions">
+            <span>{recordCountLabel(tableRows.length)}</span>
+            {section === "swaps" && userMayUsePermission(sessionPermissions, PERMISSIONS.swaps.operate) ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setOperateSwapSeed(null);
+                  setOperateSwapOpen(true);
+                }}
+              >
+                {t("modals.operateSwap.title")}
+              </button>
+            ) : null}
+            <CreateResourceButton
+              section={section}
+              permissions={sessionPermissions}
+              onCreated={() => {
+                reload();
+                onCreateSuccess?.();
               }}
-            >
-              {t("modals.operateSwap.title")}
-            </button>
-          ) : null}
-          <CreateResourceButton
-            section={section}
-            permissions={sessionPermissions}
-            onCreated={() => {
-              reload();
-              onCreateSuccess?.();
-            }}
-            onError={onCreateError}
-          />
+              onError={onCreateError}
+            />
+          </div>
         </div>
-      </div>
-      {error ? <p className="resource-error">{error}</p> : null}
-      <DataTable
-        key={section}
-        className="data-table-panel"
-        columns={columns}
-        rows={rows}
-        loading={loading}
-        rowKey={(row) => String(row.id ?? JSON.stringify(row))}
-        empty={error ? t("table.emptyLoadError") : t("table.noRecordsYet")}
-        searchPlaceholder={searchPlaceholderFromSection}
-        selectFilters={tableSelectFilters}
-        sortOptions={tableSortOptions}
-        defaultSortKey={tableDefaultSortKey}
-        defaultSortDirection={section === "swaps" ? "desc" : "asc"}
-        onRowClick={
-          section === "stations"
-            ? openStationFromRow
-            : onDetail
-              ? (row) => onDetail(buildResourceDetailPayload(section, title, row, cellValue, t, locale))
-              : undefined
-        }
-      />
+        {error ? <p className="resource-error">{error}</p> : null}
+        <DataTable
+          key={section}
+          className="data-table-panel"
+          columns={columns}
+          rows={tableRows}
+          loading={loading}
+          rowKey={(row) => String(row.id ?? JSON.stringify(row))}
+          empty={error ? t("table.emptyLoadError") : t("table.noRecordsYet")}
+          searchPlaceholder={searchPlaceholderFromSection}
+          selectFilters={tableSelectFilters}
+          sortOptions={tableSortOptions}
+          defaultSortKey={tableDefaultSortKey}
+          defaultSortDirection={section === "swaps" ? "desc" : "asc"}
+          onRowClick={
+            section === "stations"
+              ? openStationFromRow
+              : onDetail
+                ? (row) => onDetail(buildResourceDetailPayload(section, title, row, cellValue, t, locale))
+                : undefined
+          }
+        />
       </article>
 
       <AssignSwapperStationModal

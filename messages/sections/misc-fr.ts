@@ -179,6 +179,8 @@ export const miscFr = {
   "detail.labels.fleetOwner": "Propriétaire de flotte",
   "detail.labels.nationalId": "N° national",
   "detail.labels.lastLogin": "Dernière connexion",
+  "detail.labels.created": "Créé le",
+  "detail.labels.updated": "Mis à jour le",
   "detail.labels.code": "Code",
   "detail.labels.address": "Adresse",
   "detail.labels.chargingCapacity": "Capacité de charge",

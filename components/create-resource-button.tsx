@@ -26,7 +26,6 @@ export function CreateResourceButton({ section, permissions = [], onCreated, onE
   if (section === "riders") {
     const allowed =
       userMayUsePermission(permissions, PERMISSIONS.riders.write) ||
-      userMayUsePermission(permissions, PERMISSIONS.owners.write) ||
       userMayUsePermission(permissions, PERMISSIONS.users.write);
     if (!allowed) {
       return null;

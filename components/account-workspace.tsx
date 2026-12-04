@@ -258,9 +258,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const breadcrumbLeaf = pageTitle;
   const isAgent = sessionReady && sessionUser?.type === "agent";
   const isOwner = sessionReady && sessionUser?.type === "owner";
-  type AgentSection = "topUp" | "agentTransactions" | "riders";
+  type AgentSection = "topUp" | "agentTransactions" | "riders" | "owners";
   const agentSection: AgentSection =
-    section === "riders" ? "riders" : section === "agentTransactions" ? "agentTransactions" : "topUp";
+    section === "owners"
+      ? "owners"
+      : section === "riders"
+        ? "riders"
+        : section === "agentTransactions"
+          ? "agentTransactions"
+          : "topUp";
 
   useEffect(() => {
     if (!sessionReady) {
@@ -432,15 +438,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             <AgentTopUpPanel />
           ) : agentSection === "agentTransactions" ? (
             <AgentTransactionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
-          ) : (
+          ) : agentMenu.apiPath ? (
             <ApiResourcePanel
-              section="riders"
-              apiPath="/users/riders"
+              section={agentSection}
+              apiPath={agentMenu.apiPath}
               title={agentMenu.title}
               reloadKey={resourceReloadKey}
               onForbidden={handleForbidden}
               onDetail={setDetail}
-              onRecordsChange={(count) => setCounts((current) => ({ ...current, riders: count }))}
+              onRecordsChange={(count) => setCounts((current) => ({ ...current, [agentSection]: count }))}
               onCreateError={(message) => notify({ title: t("toast.createFailed"), message, tone: "error" })}
               onWalletTopUpSuccess={() => {
                 bumpResourceReload();
@@ -450,7 +456,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
               onResourceEditError={(message) => notify({ title: t("toast.updateFailed"), message, tone: "error" })}
               onResourceDeleteError={(message) => notify({ title: t("toast.deleteFailed"), message, tone: "error" })}
             />
-          )}
+          ) : null}
         </main>
 
         <RecordDetailModal open={detail !== null} payload={detail} onClose={() => setDetail(null)} />

@@ -323,8 +323,8 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
   riders: {
     section: "riders",
     apiPath: "/owners",
-    title: "Add to directory",
-    description: "Register a fleet owner or link a rider to a fleet for agent top-up.",
+    title: "Add rider",
+    description: "Link a rider to a fleet for swaps and agent top-up.",
     submitLabel: "Save",
     fields: [],
   },

@@ -55,6 +55,25 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
           </div>
         ) : null}
 
+        {payload.groups?.map((group) => (
+          <div
+            key={group.title}
+            className="record-detail-summary record-detail-group"
+            role="region"
+            aria-label={group.title}
+          >
+            <p className="record-detail-summary-label">{group.title}</p>
+            <ul className="record-detail-summary-list">
+              {group.rows.map(([label, value]) => (
+                <li key={`${group.title}-${label}`}>
+                  <span>{label}</span>
+                  <strong>{value}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+
         {payload.images && payload.images.length > 0 ? (
           <div className="record-detail-images" role="region" aria-label={t("recordDetail.images")}>
             {payload.images.map((item) => (

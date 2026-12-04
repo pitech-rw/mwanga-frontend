@@ -2,7 +2,11 @@ import { batteryMayBeAssigned } from "./battery-status";
 import { PERMISSIONS } from "./permission-strings";
 import type { ResourceSection } from "./resource-create-config";
 import type { Section } from "./nav";
-import { agentDirectoryTopUpTargetFromRow, agentFloatTopUpTargetFromRow } from "./wallet-row-helpers";
+import {
+  agentDirectoryLedgerTargetFromRow,
+  agentDirectoryTopUpTargetFromRow,
+  agentFloatTopUpTargetFromRow,
+} from "./wallet-row-helpers";
 import type { MessageKey, TranslateFn } from "./i18n/translate";
 
 /**
@@ -153,9 +157,28 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
   ],
   owners: [
     {
+      id: TABLE_ROW_ACTION_IDS.walletTopUp,
+      label: "Top up",
+      permission: PERMISSIONS.wallets.agentTopup,
+      visibleForRow: (row) =>
+        agentDirectoryTopUpTargetFromRow({ ...row, directoryKind: "owner" }) != null,
+    },
+    {
+      id: TABLE_ROW_ACTION_IDS.walletLedger,
+      label: "Ledger",
+      permission: PERMISSIONS.wallets.read,
+      visibleForRow: (row) =>
+        agentDirectoryLedgerTargetFromRow({ ...row, directoryKind: "owner" }) != null,
+    },
+    {
       id: TABLE_ROW_ACTION_IDS.associateOwnerRider,
       label: "Associate rider",
       permission: PERMISSIONS.users.write,
+    },
+    {
+      id: TABLE_ROW_ACTION_IDS.viewDirectoryResources,
+      label: "View resources",
+      permission: PERMISSIONS.bikes.read,
     },
     genericEdit(PERMISSIONS.owners.write),
     genericDelete(PERMISSIONS.owners.delete),
@@ -171,25 +194,7 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       id: TABLE_ROW_ACTION_IDS.walletLedger,
       label: "Ledger",
       permission: PERMISSIONS.wallets.read,
-      visibleForRow: (row) => {
-        const walletRaw =
-          row.directoryKind === "owner" ? row.wallet : (row.riderWallet ?? row.wallet);
-        return walletRaw != null && typeof walletRaw === "object" && typeof (walletRaw as Record<string, unknown>).id === "number";
-      },
-    },
-    {
-      id: TABLE_ROW_ACTION_IDS.associateOwnerRider,
-      label: "Associate rider",
-      permission: PERMISSIONS.users.write,
-      visibleForRow: (row) => row.directoryKind === "owner",
-    },
-    {
-      ...genericEdit(PERMISSIONS.owners.write),
-      visibleForRow: (row) => row.directoryKind === "owner",
-    },
-    {
-      ...genericDelete(PERMISSIONS.owners.delete),
-      visibleForRow: (row) => row.directoryKind === "owner",
+      visibleForRow: (row) => agentDirectoryLedgerTargetFromRow(row) != null,
     },
     {
       id: TABLE_ROW_ACTION_IDS.viewDirectoryResources,

@@ -7,7 +7,16 @@ export type DirectoryResourcesTarget =
 export function directoryResourcesTargetFromRow(
   row: Record<string, unknown>,
 ): DirectoryResourcesTarget | null {
-  if (row.directoryKind === "owner") {
+  const kind =
+    row.directoryKind === "owner" || row.directoryKind === "rider"
+      ? row.directoryKind
+      : row.username == null && row.firstName == null && typeof row.name === "string"
+        ? ("owner" as const)
+        : row.username != null || row.firstName != null || row.lastName != null
+          ? ("rider" as const)
+          : null;
+
+  if (kind === "owner") {
     const id = row.id;
     if (typeof id !== "number") {
       return null;
@@ -17,7 +26,7 @@ export function directoryResourcesTargetFromRow(
     return { kind: "owner", ownerId: id, label };
   }
 
-  if (row.directoryKind === "rider") {
+  if (kind === "rider") {
     const id = row.id;
     if (typeof id !== "number") {
       return null;

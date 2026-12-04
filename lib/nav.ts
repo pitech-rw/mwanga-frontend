@@ -61,10 +61,10 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
   },
   riders: {
     id: "riders",
-    label: "Riders & owners",
+    label: "Riders",
     apiPath: "/users/riders",
     eyebrow: "People",
-    title: "Riders & owners",
+    title: "Riders",
   },
   stations: {
     id: "stations",
@@ -112,7 +112,7 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     id: "owners",
     label: "Owners",
     apiPath: "/owners",
-    eyebrow: "Fleet",
+    eyebrow: "People",
     title: "Fleet owners",
   },
   agents: {
@@ -194,7 +194,7 @@ const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: 
   {
     groupKey: "peopleAccess",
     label: "People & access",
-    sections: ["users", "riders", "erasureRequests", "roles", "cards"],
+    sections: ["users", "riders", "owners", "erasureRequests", "roles", "cards"],
   },
   { groupKey: "finance", label: "Finance", sections: ["wallets", "companyAccounts"] },
 ];
@@ -225,6 +225,7 @@ export const AGENT_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.topUp,
   MENU_ITEM_MAP.agentTransactions,
   MENU_ITEM_MAP.riders,
+  MENU_ITEM_MAP.owners,
 ];
 
 export const AGENT_API_MENU_ITEMS = AGENT_NAV_ITEMS.filter(
