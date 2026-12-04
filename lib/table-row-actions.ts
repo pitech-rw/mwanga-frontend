@@ -261,7 +261,7 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       permission: PERMISSIONS.swaps.operate,
       visibleForRow: (row) => {
         const status = typeof row.status === "string" ? row.status : "";
-        return status === "assigned" || status === "collected" || status === "installed";
+        return status === "assigned";
       },
     },
     genericEdit(PERMISSIONS.swaps.write),

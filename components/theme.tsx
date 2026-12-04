@@ -11,24 +11,54 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function systemTheme(): ThemeName {
+  if (typeof window === "undefined") {
+    return "light";
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function storedTheme(): ThemeName | null {
+  try {
+    const value = localStorage.getItem("mwanga-theme");
+    return value === "light" || value === "dark" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function readTheme(): ThemeName {
   if (typeof document === "undefined") {
-    return "dark";
+    return "light";
   }
-
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const pinned = document.documentElement.dataset.theme;
+  if (pinned === "light" || pinned === "dark") {
+    return pinned;
+  }
+  return systemTheme();
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeName>(readTheme);
 
+  // Until the user picks a theme explicitly, follow the OS setting live.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("mwanga-theme", theme);
-  }, [theme]);
+    if (storedTheme()) {
+      return;
+    }
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => setTheme(query.matches ? "dark" : "light");
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   const toggleTheme = () => {
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
+    const next: ThemeName = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("mwanga-theme", next);
+    } catch {}
+    setTheme(next);
   };
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>;

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -100,7 +99,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   useEffect(() => {
     queueMicrotask(() => {
       try {
-        if (localStorage.getItem("mwanga-sidebar-collapsed") === "true") {
+        const stored = localStorage.getItem("mwanga-sidebar-collapsed");
+        if (stored === "true") {
+          setSidebarCollapsed(true);
+          return;
+        }
+        if (stored !== "false" && window.matchMedia("(max-width: 980px)").matches) {
           setSidebarCollapsed(true);
         }
       } catch {
@@ -328,20 +332,33 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     const agentBreadcrumb = agentMenu.label;
 
     return (
-      <div className="app-shell" data-sidebar-collapsed="false">
+      <div className="app-shell" data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}>
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label={t("aria.collapseSidebar")}
+          onClick={() => setSidebarCollapsed(true)}
+        />
         <aside className="sidebar sidebar--agent">
           <div className="sidebar-head">
             <div className="brand">
-              <Image
-                src="/assets/logo.png"
-                alt="Mwanga"
-                width={168}
-                height={48}
-                className="brand-logo"
-                priority
-              />
-              <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
+              <span className="brand-mark" aria-hidden="true">
+                <IconBatteryCharging size={18} />
+              </span>
+              <span className="brand-text">
+                <span className="brand-name">Mwanga</span>
+                <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
+              </span>
             </div>
+            <button
+              type="button"
+              className="sidebar-toggle"
+              onClick={() => setSidebarCollapsed((value) => !value)}
+              aria-label={sidebarCollapsed ? t("aria.expandSidebar") : t("aria.collapseSidebar")}
+              aria-expanded={!sidebarCollapsed}
+            >
+              {sidebarCollapsed ? <IconChevronRight size={18} /> : <IconChevronLeft size={18} />}
+            </button>
           </div>
           <AgentSidebarNav section={agentSection} pathPrefix={pathPrefix} permissions={sessionPermissions} />
           <div className="sidebar-foot">
@@ -443,21 +460,22 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
   return (
     <div className="app-shell" data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}>
+      <button
+        type="button"
+        className="sidebar-backdrop"
+        aria-label={t("aria.collapseSidebar")}
+        onClick={() => setSidebarCollapsed(true)}
+      />
       <aside className="sidebar">
         <div className="sidebar-head">
           <div className="brand">
-            <Image
-              src="/assets/logo.png"
-              alt="Mwanga"
-              width={168}
-              height={48}
-              className="brand-logo"
-              priority
-            />
-            <span className="brand-compact" aria-hidden="true">
-              <IconBatteryCharging size={20} />
+            <span className="brand-mark" aria-hidden="true">
+              <IconBatteryCharging size={18} />
             </span>
-            <span className="brand-tagline">{t("workspace.brandTagline")}</span>
+            <span className="brand-text">
+              <span className="brand-name">Mwanga</span>
+              <span className="brand-tagline">{t("workspace.brandTagline")}</span>
+            </span>
           </div>
           <button
             type="button"

@@ -226,7 +226,7 @@ export function IncidentReviewPanel({ incidentId, listStatus, onChanged }: Incid
             disabled={busy}
             placeholder={canAsk ? "Clarifying question…" : "Reply to the office…"}
           />
-          <button type="button" className="btn btn-primary" disabled={busy || !draft.trim()} onClick={() => void postMessage()}>
+          <button type="button" className="btn primary" disabled={busy || !draft.trim()} onClick={() => void postMessage()}>
             Send
           </button>
         </div>

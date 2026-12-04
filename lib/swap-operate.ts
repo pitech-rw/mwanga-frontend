@@ -107,7 +107,7 @@ export async function uploadSwapBatteryPercentagePhoto(
   }
 }
 
-export type SwapCompleteAction = "collected" | "installed" | "completed" | "failed" | "cancelled";
+export type SwapCompleteAction = "completed" | "failed" | "cancelled";
 
 export async function completeSwapStep(
   swapId: number,

@@ -1986,7 +1986,7 @@ export function ApiResourcePanel({
       <article className="card panel">
       <div className="panel-head">
         <h2>{title}</h2>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="panel-head-actions">
           <span>
             {loading && rows.length > 0 ? "Refreshing…" : loading ? "Loading…" : error ? "Unavailable" : `${rows.length} records`}
           </span>

@@ -286,7 +286,6 @@ export function StationDetailPanel({ stationId, pathPrefix, onForbidden }: Stati
               src={station.photo}
               alt=""
               className="station-detail-photo"
-              style={{ maxWidth: 240, maxHeight: 140, objectFit: "cover", borderRadius: 8, marginBottom: 12 }}
             />
           ) : null}
           <h2>{title}</h2>

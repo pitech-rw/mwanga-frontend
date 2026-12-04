@@ -379,7 +379,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
               onChange={(e) => setStationId(e.target.value)}
             />
           </div>
-          <div className="field" style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
+          <div className="field field-row">
             <button type="button" className="btn" onClick={() => void loadAvailable()} disabled={loadingBatteries}>
               {loadingBatteries ? "Loading…" : t("modals.operateSwap.loadAvailable")}
             </button>
@@ -397,7 +397,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
           </div>
           <div className="field">
             <label htmlFor="operate-incoming">{t("modals.operateSwap.incomingSerial")}</label>
-            <div className="field-row" style={{ display: "flex", gap: 8 }}>
+            <div className="field-row">
               <input
                 id="operate-incoming"
                 type="text"
@@ -495,7 +495,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
             <button
               type="button"
               className="btn"
-              style={{ marginTop: 8 }}
+
               disabled={busy || !photoFile || outgoingSocAtPhoto.trim() === ""}
               onClick={() => void onUploadPhoto()}
             >
@@ -503,8 +503,8 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
             </button>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {(["collected", "installed", "completed"] as const).map((action) => (
+          <div className="table-inline-actions">
+            {(["completed"] as const).map((action) => (
               <button
                 key={action}
                 type="button"
@@ -528,7 +528,7 @@ export function OperateSwapModal({ open, seed, onClose, onSaved, onError }: Oper
             ))}
           </div>
           {!canCompleteForward ? (
-            <p style={{ opacity: 0.85, fontSize: "0.9rem" }}>{t("modals.operateSwap.photoRequiredBeforeComplete")}</p>
+            <p className="muted">{t("modals.operateSwap.photoRequiredBeforeComplete")}</p>
           ) : null}
         </div>
       )}
