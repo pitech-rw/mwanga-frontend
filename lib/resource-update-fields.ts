@@ -93,16 +93,15 @@ export function getResourceUpdateFields(
       ];
     case "cards":
       return [
-        { name: "token", label: "Token", type: "text" },
-        { name: "serialNumber", label: "Serial number", type: "text" },
-        { name: "type", label: "Type", type: "text", placeholder: "nfc" },
+        { name: "token", label: "Token", type: "text", readOnly: true },
+        { name: "serialNumber", label: "Serial number", type: "text", readOnly: true },
+        { name: "type", label: "Type", type: "text", placeholder: "nfc", readOnly: true },
         {
           name: "status",
           label: "Status",
           type: "pills",
           options: selectOptions(ENTITY_STATUS_VALUES),
         },
-        { name: "userId", label: "User ID", type: "number" },
       ];
     case "roles":
       return [{ name: "name", label: "Role name", type: "text" }];

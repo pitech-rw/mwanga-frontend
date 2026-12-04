@@ -133,6 +133,7 @@ export const miscEn = {
   "actions.row.attachBikeBattery": "Attach battery",
   "actions.row.attachBikeRider": "Assign rider",
   "actions.row.assignCardRider": "Assign rider",
+  "actions.row.reassignCardRider": "Re-assign",
   "actions.row.associateOwnerRider": "Associate rider",
   "actions.row.walletTopUp": "Top up",
   "actions.row.addFloat": "Add float",
@@ -175,6 +176,7 @@ export const miscEn = {
   "detail.labels.signInInactive": "Deactivated",
   "detail.labels.role": "Role",
   "detail.labels.fleetOwner": "Fleet owner",
+  "detail.labels.portalAccount": "Portal account",
   "detail.labels.nationalId": "National ID",
   "detail.labels.lastLogin": "Last login",
   "detail.labels.created": "Created",
@@ -211,6 +213,7 @@ export const miscEn = {
   "actions.row.view": "View",
   "actions.row.viewDirectoryResources": "View resources",
   "tables.headers.unassigned": "Unassigned",
+  "tables.headers.walletBalance": "Wallet balance",
   "tables.stationUnassigned": "Unassigned",
 
   "enums.bike": "Bike",

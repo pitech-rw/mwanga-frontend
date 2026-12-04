@@ -232,6 +232,13 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       id: TABLE_ROW_ACTION_IDS.assignCardRider,
       label: "Assign rider",
       permission: PERMISSIONS.cards.write,
+      visibleForRow: (row) => row.userId == null,
+    },
+    {
+      id: TABLE_ROW_ACTION_IDS.assignCardRider,
+      label: "Re-assign",
+      permission: PERMISSIONS.cards.write,
+      visibleForRow: (row) => typeof row.userId === "number",
     },
     genericEdit(PERMISSIONS.cards.write),
     genericDelete(PERMISSIONS.cards.delete),
@@ -395,6 +402,9 @@ export function localizeRowActions(
     let key = ROW_ACTION_MESSAGE_KEYS[def.id];
     if (def.id === TABLE_ROW_ACTION_IDS.walletTopUp && def.label === "Add float") {
       key = "actions.row.addFloat";
+    }
+    if (def.id === TABLE_ROW_ACTION_IDS.assignCardRider && def.label === "Re-assign") {
+      key = "actions.row.reassignCardRider";
     }
     if (def.id === TABLE_ROW_ACTION_IDS.resourceDelete && section === "users" && def.label === "Deactivate") {
       key = "actions.row.deactivate";

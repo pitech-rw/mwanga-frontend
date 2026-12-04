@@ -361,6 +361,12 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
       return buildWalletsTableFilters(rows);
     case "agentTransactions":
       return buildLedgerTransactionFilters(rows);
+    case "cards": {
+      const statusFilter = fieldSelectFilter("status", "Status", "All statuses", rows, (row) =>
+        normalizeString(row.status),
+      );
+      return statusFilter ? [statusFilter] : undefined;
+    }
     default: {
       const filters = buildGenericStatusAndTypeFilters(rows);
       return filters.length > 0 ? filters : undefined;

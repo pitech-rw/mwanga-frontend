@@ -122,7 +122,7 @@ export function ResourceFormField({
           type={field.type === "number" ? "number" : field.type === "datetime-local" ? "datetime-local" : field.type}
           value={value}
           placeholder={field.placeholder}
-          disabled={disabled}
+          disabled={disabled || field.readOnly}
           readOnly={field.readOnly}
           onChange={(event) => {
             if (!field.readOnly) {

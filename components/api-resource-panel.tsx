@@ -438,23 +438,32 @@ function userDisplayName(row: Row): string {
   return combined || cellValue(row.username);
 }
 
-function cardRiderUsernameCell(row: Row, unassignedLabel: string): string {
-  const user = row.user;
-  if (user && typeof user === "object") {
-    const u = user as Record<string, unknown>;
+function cardRiderRecord(row: Row): Record<string, unknown> | null {
+  const rider = row.rider;
+  return rider && typeof rider === "object" ? (rider as Record<string, unknown>) : null;
+}
+
+function cardRiderNameCell(row: Row, unassignedLabel: string): string {
+  const rider = cardRiderRecord(row);
+  if (rider) {
     const id =
-      typeof u.id === "number" ? u.id : typeof row.userId === "number" ? row.userId : null;
-    if (id != null) {
-      if (
-        isErasedUser({
-          erasedAt: typeof u.erasedAt === "string" ? u.erasedAt : null,
-          username: typeof u.username === "string" ? u.username : null,
-        })
-      ) {
-        return erasedUserLabel(id);
-      }
+      typeof rider.id === "number" ? rider.id : typeof row.userId === "number" ? row.userId : null;
+    if (
+      id != null &&
+      isErasedUser({
+        erasedAt: typeof rider.erasedAt === "string" ? rider.erasedAt : null,
+        username: typeof rider.username === "string" ? rider.username : null,
+      })
+    ) {
+      return erasedUserLabel(id);
     }
-    const username = typeof u.username === "string" ? u.username.trim() : "";
+    const first = typeof rider.firstName === "string" ? rider.firstName : "";
+    const last = typeof rider.lastName === "string" ? rider.lastName : "";
+    const name = [first, last].filter(Boolean).join(" ").trim();
+    if (name) {
+      return name;
+    }
+    const username = typeof rider.username === "string" ? rider.username.trim() : "";
     if (username) {
       return username;
     }
@@ -465,23 +474,32 @@ function cardRiderUsernameCell(row: Row, unassignedLabel: string): string {
   return "—";
 }
 
+function cardRiderWallet(row: Row): Record<string, unknown> | null {
+  const rider = cardRiderRecord(row);
+  const wallet = rider?.wallet;
+  return wallet && typeof wallet === "object" ? (wallet as Record<string, unknown>) : null;
+}
+
 function cardRiderSearchHaystack(row: Row): string {
   const parts: string[] = [];
-  const user = row.user;
-  if (user && typeof user === "object") {
-    const u = user as Record<string, unknown>;
+  const rider = cardRiderRecord(row);
+  if (rider) {
     for (const key of ["username", "firstName", "lastName", "email"] as const) {
-      const value = u[key];
+      const value = rider[key];
       if (typeof value === "string" && value.trim()) {
         parts.push(value.trim());
       }
     }
-    if (typeof u.id === "number") {
-      parts.push(String(u.id));
+    if (typeof rider.id === "number") {
+      parts.push(String(rider.id));
     }
   }
   if (row.userId != null) {
     parts.push(String(row.userId));
+  }
+  const wallet = cardRiderWallet(row);
+  if (wallet) {
+    parts.push(`${walletBalanceNumber(wallet)} ${walletCurrency(wallet)}`);
   }
   return parts.join(" ");
 }
@@ -518,25 +536,34 @@ function buildCardDataColumns(
       },
     },
     {
-      key: "type",
-      header: translateFieldKey(locale, "type"),
-      sortValue: (row) => String(row.type ?? ""),
-      searchValue: (row) => cellValue(row.type),
-      render: (row) => cellValue(row.type),
-    },
-    {
-      key: "status",
-      header: translateFieldKey(locale, "status"),
-      sortValue: (row) => String(row.status ?? ""),
-      searchValue: (row) => cellValue(row.status),
-      render: (row) => <Badge status={String(row.status ?? "—")} />,
-    },
-    {
-      key: "username",
-      header: translateFieldKey(locale, "username"),
-      sortValue: (row) => cardRiderUsernameCell(row, unassigned),
+      key: "name",
+      header: translateFieldKey(locale, "name"),
+      sortValue: (row) => cardRiderNameCell(row, unassigned),
       searchValue: (row) => cardRiderSearchHaystack(row),
-      render: (row) => cardRiderUsernameCell(row, unassigned),
+      render: (row) => cardRiderNameCell(row, unassigned),
+    },
+    {
+      key: "walletBalance",
+      header: t("tables.headers.walletBalance"),
+      align: "right",
+      sortValue: (row) => {
+        const wallet = cardRiderWallet(row);
+        return wallet ? walletBalanceNumber(wallet) : -1;
+      },
+      searchValue: (row) => {
+        const wallet = cardRiderWallet(row);
+        if (!wallet) {
+          return "";
+        }
+        return `${walletBalanceNumber(wallet)} ${walletCurrency(wallet)}`;
+      },
+      render: (row) => {
+        const wallet = cardRiderWallet(row);
+        if (!wallet) {
+          return "—";
+        }
+        return `${walletBalanceNumber(wallet).toLocaleString()} ${walletCurrency(wallet)}`;
+      },
     },
   ];
 }

@@ -123,6 +123,14 @@
     opacity: 0.5;
   }
 
+  .create-action-disabled {
+    display: inline-flex;
+  }
+
+  .create-action-disabled .btn:disabled {
+    pointer-events: none;
+  }
+
   /* ---------- Icon-only buttons ---------- */
   .icon-button,
   .sidebar-toggle {

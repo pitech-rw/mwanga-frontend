@@ -18,6 +18,7 @@ export const createFr = {
   "create.cards.title": "Émettre une carte NFC",
   "create.cards.description": "Enregistre un jeton carte pour les conducteurs.",
   "create.cards.submitLabel": "Créer la carte",
+  "create.cards.disabledHint": "Émettez les cartes NFC depuis l'application.",
   "create.roles.title": "Créer un rôle",
   "create.roles.description": "Ajoute un rôle nommé (permissions gérées à part).",
   "create.roles.submitLabel": "Créer le rôle",

@@ -135,6 +135,7 @@ export const miscFr = {
   "actions.row.attachBikeBattery": "Attacher une batterie",
   "actions.row.attachBikeRider": "Affecter un conducteur",
   "actions.row.assignCardRider": "Affecter un conducteur",
+  "actions.row.reassignCardRider": "Réaffecter",
   "actions.row.associateOwnerRider": "Associer un conducteur",
   "actions.row.walletTopUp": "Recharger",
   "actions.row.addFloat": "Ajouter du flottant",
@@ -177,6 +178,7 @@ export const miscFr = {
   "detail.labels.signInInactive": "Désactivé",
   "detail.labels.role": "Rôle",
   "detail.labels.fleetOwner": "Propriétaire de flotte",
+  "detail.labels.portalAccount": "Compte portail",
   "detail.labels.nationalId": "N° national",
   "detail.labels.lastLogin": "Dernière connexion",
   "detail.labels.created": "Créé le",
@@ -213,6 +215,7 @@ export const miscFr = {
   "actions.row.view": "Voir",
   "actions.row.viewDirectoryResources": "Voir les ressources",
   "tables.headers.unassigned": "Non assigné",
+  "tables.headers.walletBalance": "Solde du portefeuille",
   "tables.stationUnassigned": "Non assigné",
 
   "enums.bike": "Moto",

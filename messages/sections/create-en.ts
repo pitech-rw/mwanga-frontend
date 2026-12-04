@@ -18,6 +18,7 @@ export const createEn = {
   "create.cards.title": "Issue NFC card",
   "create.cards.description": "Registers a card token for rider access.",
   "create.cards.submitLabel": "Create card",
+  "create.cards.disabledHint": "Issue NFC cards using the app.",
   "create.roles.title": "Create role",
   "create.roles.description": "Adds a named role (permissions are seeded separately).",
   "create.roles.submitLabel": "Create role",
