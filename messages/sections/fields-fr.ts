@@ -59,5 +59,11 @@ export const fieldsFr = {
   "fields.keys.isActive": "Active account",
   "fields.keys.id": "ID",
   "fields.placeholders.password": "8 caractères minimum",
-  "fields.keys.owner": "Propriétaire"
+  "fields.keys.owner": "Propriétaire",
+  "fields.keys.portalUser": "Utilisateur portail",
+  "fields.keys.rider": "Conducteur",
+  "fields.keys.swapper": "Opérateur d'échange",
+  "fields.keys.station": "Station",
+  "fields.keys.reporter": "Rapporteur",
+  "fields.keys.offender": "Contrevenant",
 } as const;

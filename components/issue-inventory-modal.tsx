@@ -5,6 +5,8 @@ import { useT } from "./locale";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "../lib/api-errors";
 import { authFetch } from "../lib/auth";
+import { usersListPath } from "../lib/users-list-query";
+import { walletUserLabel } from "../lib/wallet-row-helpers";
 import { Modal } from "./modal";
 
 export type InventoryIssueTarget = {
@@ -14,6 +16,7 @@ export type InventoryIssueTarget = {
 };
 
 type OwnerOption = { id: number; name: string };
+type RiderOption = { id: number; label: string };
 type StationOption = { id: number; code: string; name: string };
 type BikeOption = { id: number; plateNumber: string; serialNumber?: string };
 
@@ -34,10 +37,11 @@ export function IssueInventoryModal({
 }: IssueInventoryModalProps) {
   const t = useT();
   const [owners, setOwners] = useState<OwnerOption[]>([]);
+  const [riders, setRiders] = useState<RiderOption[]>([]);
   const [stations, setStations] = useState<StationOption[]>([]);
   const [bikes, setBikes] = useState<BikeOption[]>([]);
   const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
-  const [riderUserId, setRiderUserId] = useState("");
+  const [selectedRiderId, setSelectedRiderId] = useState<number | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
   const [selectedBikeId, setSelectedBikeId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +68,7 @@ export function IssueInventoryModal({
 
     setError(null);
     setSelectedOwnerId(null);
-    setRiderUserId("");
+    setSelectedRiderId(null);
     setSelectedStationId(null);
     setSelectedBikeId(null);
     setLoading(true);
@@ -74,19 +78,37 @@ export function IssueInventoryModal({
     const load = async () => {
       try {
         if (target.mode === "bike") {
-          const response = await authFetch("/owners");
-          if (!response.ok) {
-            throw new Error(await userMessageFromResponse("load", response));
+          const [ownersResponse, ridersResponse] = await Promise.all([
+            authFetch("/owners"),
+            authFetch(usersListPath("rider")),
+          ]);
+          if (!ownersResponse.ok) {
+            throw new Error(await userMessageFromResponse("load", ownersResponse));
           }
-          const data = (await response.json()) as unknown;
-          if (active && Array.isArray(data)) {
+          if (!ridersResponse.ok) {
+            throw new Error(await userMessageFromResponse("load", ridersResponse));
+          }
+          const ownersData = (await ownersResponse.json()) as unknown;
+          const ridersData = (await ridersResponse.json()) as unknown;
+          if (active && Array.isArray(ownersData)) {
             setOwners(
-              data
+              ownersData
                 .map((row) => row as Record<string, unknown>)
                 .filter((row) => typeof row.id === "number")
                 .map((row) => ({
                   id: row.id as number,
-                  name: typeof row.name === "string" ? row.name : `Owner #${row.id}`,
+                  name: typeof row.name === "string" && row.name.trim() ? row.name.trim() : "—",
+                })),
+            );
+          }
+          if (active && Array.isArray(ridersData)) {
+            setRiders(
+              ridersData
+                .map((row) => row as Record<string, unknown>)
+                .filter((row) => typeof row.id === "number")
+                .map((row) => ({
+                  id: row.id as number,
+                  label: walletUserLabel(row),
                 })),
             );
           }
@@ -166,9 +188,8 @@ export function IssueInventoryModal({
         }
         path = `/inventory/${target.inventoryId}/issue/bike`;
         body = { ownerId: selectedOwnerId };
-        const riderRaw = riderUserId.trim();
-        if (riderRaw) {
-          body.userId = Number(riderRaw);
+        if (selectedRiderId != null) {
+          body.userId = selectedRiderId;
         }
       } else if (target.mode === "battery-station") {
         if (selectedStationId === null) {
@@ -252,19 +273,24 @@ export function IssueInventoryModal({
                 <option value="">Select owner…</option>
                 {owners.map((owner) => (
                   <option key={owner.id} value={owner.id}>
-                    {owner.id} · {owner.name}
+                    {owner.name}
                   </option>
                 ))}
               </select>
             </label>
             <label className="field">
-              <span>Rider user ID (optional)</span>
-              <input
-                type="number"
-                value={riderUserId}
-                onChange={(e) => setRiderUserId(e.target.value)}
-                placeholder="Leave empty to assign owner only"
-              />
+              <span>Rider (optional)</span>
+              <select
+                value={selectedRiderId ?? ""}
+                onChange={(e) => setSelectedRiderId(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">No rider</option>
+                {riders.map((rider) => (
+                  <option key={rider.id} value={rider.id}>
+                    {rider.label}
+                  </option>
+                ))}
+              </select>
             </label>
           </>
         ) : null}
@@ -280,7 +306,7 @@ export function IssueInventoryModal({
               <option value="">Select station…</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
-                  {station.id} · {station.code} — {station.name}
+                  {station.code ? `${station.code} — ${station.name}` : station.name}
                 </option>
               ))}
             </select>
@@ -298,7 +324,7 @@ export function IssueInventoryModal({
               <option value="">Select bike…</option>
               {bikes.map((bike) => (
                 <option key={bike.id} value={bike.id}>
-                  {bike.id} · {bike.plateNumber}
+                  {bike.plateNumber}
                   {bike.serialNumber ? ` (${bike.serialNumber})` : ""}
                 </option>
               ))}

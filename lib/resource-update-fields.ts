@@ -5,12 +5,67 @@ import type { TranslateFn } from "./i18n/translate";
 import type { FieldSpec } from "./resource-create-config";
 import type { ResourceSection } from "./resource-create-config";
 import { getUserUpdateFieldsForRow } from "./user-update-fields";
+import { walletUserLabel } from "./wallet-row-helpers";
 
 const VIOLATION_STATUSES = ["open", "under_review", "resolved", "dismissed"] as const;
 const VIOLATION_SEVERITIES = ["low", "medium", "high", "critical"] as const;
 
 function selectOptions(values: readonly string[]) {
   return values.map((value) => ({ value, label: value.replace(/_/g, " ") }));
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  return value as Record<string, unknown>;
+}
+
+function personLabel(value: unknown): string {
+  const record = asRecord(value);
+  if (!record) {
+    return "—";
+  }
+  const label = walletUserLabel(record);
+  return label === "—" ? "—" : label;
+}
+
+function ownerLabel(value: unknown): string {
+  const record = asRecord(value);
+  if (!record) {
+    return "—";
+  }
+  const name = typeof record.name === "string" ? record.name.trim() : "";
+  if (name) {
+    return name;
+  }
+  const email = typeof record.email === "string" ? record.email.trim() : "";
+  return email || "—";
+}
+
+function stationLabel(value: unknown): string {
+  const record = asRecord(value);
+  if (!record) {
+    return "—";
+  }
+  const code = typeof record.code === "string" ? record.code.trim() : "";
+  const name = typeof record.name === "string" ? record.name.trim() : "";
+  if (code && name) {
+    return `${code} — ${name}`;
+  }
+  return name || code || "—";
+}
+
+/** Read-only name in place of a foreign-key id on edit forms. */
+function linkedName(name: string, label: string, value: string): FieldSpec {
+  return {
+    name,
+    label,
+    type: "text",
+    readOnly: true,
+    displayOnly: true,
+    defaultValue: value.trim() || "—",
+  };
 }
 
 /**
@@ -62,8 +117,8 @@ export function getResourceUpdateFields(
           type: "pills",
           options: selectOptions(ENTITY_STATUS_VALUES),
         },
-        { name: "ownerId", label: "Owner ID", type: "number" },
-        { name: "userId", label: "Rider user ID", type: "number" },
+        linkedName("owner", "Owner", ownerLabel(row?.owner)),
+        linkedName("rider", "Rider", personLabel(row?.rider)),
       ];
     case "owners":
       return [
@@ -76,7 +131,7 @@ export function getResourceUpdateFields(
           type: "pills",
           options: selectOptions(ENTITY_STATUS_VALUES),
         },
-        { name: "userId", label: "Portal user ID", type: "number" },
+        linkedName("portalUser", "Portal user", personLabel(row?.portalUser)),
       ];
     case "agents":
       return [
@@ -89,7 +144,7 @@ export function getResourceUpdateFields(
           type: "pills",
           options: selectOptions(ENTITY_STATUS_VALUES),
         },
-        { name: "userId", label: "Portal user ID", type: "number" },
+        linkedName("portalUser", "Portal user", personLabel(row?.portalUser)),
       ];
     case "cards":
       return [
@@ -139,7 +194,7 @@ export function getResourceUpdateFields(
     case "swaps":
       // Status and money move through the swap workflow / ledger; only metadata is editable.
       return [
-        { name: "swapperId", label: "Swapper ID", type: "number" },
+        linkedName("swapper", "Swapper", personLabel(row?.swapper)),
         { name: "notes", label: "Notes", type: "textarea" },
       ];
     case "users":
@@ -169,9 +224,9 @@ export function getResourceUpdateFields(
           type: "pills",
           options: selectOptions(VIOLATION_SEVERITIES),
         },
-        { name: "stationId", label: "Station ID", type: "number" },
-        { name: "reporterId", label: "Reporter user ID", type: "number" },
-        { name: "offenderId", label: "Offender user ID", type: "number" },
+        linkedName("station", "Station", stationLabel(row?.station)),
+        linkedName("reporter", "Reporter", personLabel(row?.reporter)),
+        linkedName("offender", "Offender", personLabel(row?.offender)),
       ];
     case "wallets":
       return null;

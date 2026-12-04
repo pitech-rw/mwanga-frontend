@@ -34,6 +34,11 @@ export function initialValuesForUpdate(
   const values: Record<string, string> = {};
 
   for (const field of fields) {
+    if (field.displayOnly) {
+      values[field.name] = field.defaultValue ?? "";
+      continue;
+    }
+
     if (field.type === "checkbox") {
       const v = row[field.name];
       values[field.name] = v === true || v === 1 || v === "true" ? "true" : "false";
@@ -87,6 +92,10 @@ export function buildUpdatePatchPayload(
   };
 
   for (const field of fields) {
+    if (field.displayOnly) {
+      continue;
+    }
+
     if (field.type === "file") {
       const raw = values[field.name] ?? "";
       const trimmed = raw.trim();

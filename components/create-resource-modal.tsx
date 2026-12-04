@@ -174,7 +174,7 @@ function agentUserOptionLine(user: AgentUserRow): string {
   const name = userDisplayName(user);
   const label = name.startsWith("Erased user #") ? name : name ? `${name} (@${user.username})` : `@${user.username}`;
   const contact = user.email ?? user.phone ?? "";
-  return contact ? `${user.id} · ${label} · ${contact}` : `${user.id} · ${label}`;
+  return contact ? `${label} · ${contact}` : label;
 }
 
 function ownerCreateBodyFromPortalUser(user: AgentUserRow): Record<string, unknown> {

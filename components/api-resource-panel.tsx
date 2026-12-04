@@ -1783,7 +1783,7 @@ function buildRowActionMenuItems(
         ? getLocalizedResourceUpdateFields(editSection, translate, row)
         : editSection === "users"
           ? getUserUpdateFieldsForRow(row)
-          : getResourceUpdateFields(editSection);
+          : getResourceUpdateFields(editSection, row);
       if (!fields?.length) {
         continue;
       }

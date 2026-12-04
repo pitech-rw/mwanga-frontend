@@ -42,6 +42,8 @@ export type FieldSpec = {
   options?: { value: string; label: string }[];
   /** Fixed-value fields (e.g. platform currency). */
   readOnly?: boolean;
+  /** Shown in edit forms but omitted from the PATCH body. */
+  displayOnly?: boolean;
   /** Required for `image` file fields when section alone is not enough. */
   uploadKind?: ImageUploadKind;
 };
