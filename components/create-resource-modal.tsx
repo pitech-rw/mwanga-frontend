@@ -212,7 +212,8 @@ function bikeEligibleForFleetAttach(bike: BikeCreateListRow): boolean {
 }
 
 function bikeCreateOptionLine(bike: BikeCreateListRow): string {
-  const status = bike.status && bike.status !== "active" ? ` · ${bike.status}` : "";
+  const status =
+    bike.status && bike.status !== "available" ? ` · ${bike.status.replace(/_/g, " ")}` : "";
   return `${bike.id} · ${bike.plateNumber} — ${bike.model} · ${bike.serialNumber}${status}`;
 }
 

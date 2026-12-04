@@ -1,4 +1,5 @@
 import { batteryStatusOptionsForEdit } from "./battery-status";
+import { bikeStatusSelectOptions } from "./bike-status";
 import { ENTITY_STATUS_VALUES } from "./entity-status";
 import { localizeField } from "./i18n/localize";
 import type { TranslateFn } from "./i18n/translate";
@@ -114,8 +115,8 @@ export function getResourceUpdateFields(
         {
           name: "status",
           label: "Status",
-          type: "pills",
-          options: selectOptions(ENTITY_STATUS_VALUES),
+          type: "select",
+          options: bikeStatusSelectOptions(),
         },
         linkedName("owner", "Owner", ownerLabel(row?.owner)),
         linkedName("rider", "Rider", personLabel(row?.rider)),

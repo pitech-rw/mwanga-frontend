@@ -1,6 +1,7 @@
 import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
 import type { Section } from "./nav";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
+import { BIKE_STATUS_VALUES } from "./bike-status";
 import { walletHolderCell } from "./wallet-row-helpers";
 import { buildUsersTableFilters, USERS_TABLE_SORT_OPTIONS } from "./users-table-filters";
 
@@ -335,6 +336,12 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
           normalizeString(row.status),
         ),
         buildBatteryPlacementFilter(),
+      ];
+    case "bikes":
+      return [
+        enumSelectFilter("status", "Status", "All statuses", BIKE_STATUS_VALUES, rows, (row) =>
+          normalizeString(row.status),
+        ),
       ];
     case "inventory":
       return [

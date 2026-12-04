@@ -1,4 +1,5 @@
 import { BATTERY_STATUS_VALUES_CREATABLE } from "./battery-status";
+import { bikeStatusSelectOptions } from "./bike-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
 import type { ImageUploadKind } from "./upload-image";
@@ -135,6 +136,13 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
         type: "file",
         accept: "image/*",
         uploadKind: "bike",
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        defaultValue: "available",
+        options: bikeStatusSelectOptions(),
       },
     ],
   },
