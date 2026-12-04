@@ -18,6 +18,7 @@ import {
   getCreateConfig,
   isResourceSection,
   type CreateResourceConfig,
+  type FieldSpec,
 } from "../lib/resource-create-config";
 import { localizeCreateConfig } from "../lib/i18n/localize";
 import { emptyFileState, mergeUploadedFiles } from "../lib/resource-form-files";
@@ -217,6 +218,47 @@ function bikeCreateOptionLine(bike: BikeCreateListRow): string {
   return `${bike.id} · ${bike.plateNumber} — ${bike.model} · ${bike.serialNumber}${status}`;
 }
 
+type InventoryReceiveKind = "bike" | "battery";
+
+type WarehouseListRow = {
+  id: number;
+  name: string;
+  code?: string;
+  status?: string;
+};
+
+const INVENTORY_BIKE_ONLY_FIELDS = new Set(["plateNumber", "chassisNumber"]);
+const INVENTORY_BATTERY_ONLY_FIELDS = new Set(["manufacturer", "batteryType", "capacity", "soc"]);
+
+function inventoryReceiveKind(values: Record<string, string>): InventoryReceiveKind {
+  return values.kind?.trim() === "battery" ? "battery" : "bike";
+}
+
+function inventoryFieldVisible(fieldName: string, kind: InventoryReceiveKind): boolean {
+  if (fieldName === "kind") {
+    return false;
+  }
+  if (INVENTORY_BIKE_ONLY_FIELDS.has(fieldName)) {
+    return kind === "bike";
+  }
+  if (INVENTORY_BATTERY_ONLY_FIELDS.has(fieldName)) {
+    return kind === "battery";
+  }
+  return true;
+}
+
+function inventoryFieldForRender(field: FieldSpec, kind: InventoryReceiveKind): FieldSpec {
+  if (kind === "battery" && field.name === "model") {
+    return { ...field, required: false };
+  }
+  return field;
+}
+
+function warehouseOptionLine(warehouse: WarehouseListRow): string {
+  const base = warehouse.code ? `${warehouse.code} — ${warehouse.name}` : warehouse.name;
+  return warehouse.status && warehouse.status !== "active" ? `${base} (${warehouse.status})` : base;
+}
+
 function bikeCreateSearchHaystack(bike: BikeCreateListRow): string {
   return [
     String(bike.id),
@@ -317,6 +359,9 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [batteryCreateBikeSearch, setBatteryCreateBikeSearch] = useState("");
   const [batteryCreateBikes, setBatteryCreateBikes] = useState<BikeCreateListRow[]>([]);
   const [loadingBatteryCreateBikes, setLoadingBatteryCreateBikes] = useState(false);
+  const [inventoryWarehouseId, setInventoryWarehouseId] = useState<number | null>(null);
+  const [inventoryWarehouses, setInventoryWarehouses] = useState<WarehouseListRow[]>([]);
+  const [loadingInventoryWarehouses, setLoadingInventoryWarehouses] = useState(false);
   const [drawerTab, setDrawerTab] = useState("details");
 
   const drawerTabs = useMemo((): SlideOverDrawerTab[] => {
@@ -427,6 +472,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       setBatteryCreateStationSearch("");
       setBatteryCreateBikeId(null);
       setBatteryCreateBikeSearch("");
+      setInventoryWarehouseId(null);
+      setInventoryWarehouses([]);
       setDrawerTab("details");
     }
   }, [open, section]);
@@ -883,6 +930,58 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       } finally {
         if (active) {
           setLoadingIncidentSwaps(false);
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [open, section]);
+
+  useEffect(() => {
+    if (!open || section !== "inventory") {
+      return;
+    }
+
+    let active = true;
+    setLoadingInventoryWarehouses(true);
+
+    const load = async () => {
+      try {
+        const response = await authFetch("/warehouses");
+        if (!response.ok) {
+          if (active) {
+            setInventoryWarehouses([]);
+            setError(await userMessageFromResponse("load", response));
+          }
+          return;
+        }
+        const data = (await response.json()) as unknown;
+        if (!active) {
+          return;
+        }
+        const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
+        const warehouses = rows
+          .filter((row) => typeof row.id === "number")
+          .map((row) => ({
+            id: row.id as number,
+            name: typeof row.name === "string" && row.name.trim() ? row.name.trim() : `#${row.id}`,
+            code: typeof row.code === "string" ? row.code : undefined,
+            status: typeof row.status === "string" ? row.status : undefined,
+          }))
+          .filter((row) => row.status !== "inactive");
+        setInventoryWarehouses(warehouses);
+        setError(null);
+      } catch {
+        if (active) {
+          setInventoryWarehouses([]);
+          setError(userMessageForNetwork("load"));
+        }
+      } finally {
+        if (active) {
+          setLoadingInventoryWarehouses(false);
         }
       }
     };
@@ -1351,16 +1450,35 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           body.userId = bikeRiderId;
         }
       } else if (config.section === "inventory") {
-        const kind = values.kind?.trim() === "battery" ? "battery" : "bike";
+        const kind = inventoryReceiveKind(values);
+        if (inventoryWarehouseId === null) {
+          setError(t("create.inventory.chooseWarehouse"));
+          setSaving(false);
+          return;
+        }
         body = buildCreatePayload(config, values);
+        body.warehouseId = inventoryWarehouseId;
         if (kind === "bike") {
           if (!String(body.plateNumber ?? "").trim() || !String(body.model ?? "").trim()) {
             setError(t("create.error.bikePlateModel"));
             setSaving(false);
             return;
           }
+        } else if (!String(body.serialNumber ?? "").trim()) {
+          setError(t("create.error.batterySerial"));
+          setSaving(false);
+          return;
         }
         delete body.kind;
+        if (kind === "bike") {
+          for (const name of INVENTORY_BATTERY_ONLY_FIELDS) {
+            delete body[name];
+          }
+        } else {
+          for (const name of INVENTORY_BIKE_ONLY_FIELDS) {
+            delete body[name];
+          }
+        }
       } else if (config.section === "agents") {
         body = { userId: agentUserId };
         body.currency = DEFAULT_CURRENCY;
@@ -1517,14 +1635,21 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     config.section === "users"
       ? stationDetailFields.filter((field) => field.name !== "type")
       : stationDetailFields;
+  const inventoryKind = config.section === "inventory" ? inventoryReceiveKind(values) : "bike";
+  const inventoryKindField =
+    config.section === "inventory" ? formFields.find((field) => field.name === "kind") : undefined;
   const createDetailFields =
     config.section === "users"
       ? userCreateDetailFields
-      : config.section === "owners" ||
-          (config.section === "riders" &&
-            (directoryRegisterKind === "owner" || directoryRegisterKind === "rider"))
-        ? []
-        : stationDetailFields;
+      : config.section === "inventory"
+        ? formFields.filter(
+            (field) => field.name !== "kind" && inventoryFieldVisible(field.name, inventoryKind),
+          )
+        : config.section === "owners" ||
+            (config.section === "riders" &&
+              (directoryRegisterKind === "owner" || directoryRegisterKind === "rider"))
+          ? []
+          : stationDetailFields;
 
   return (
     <SlideOverDrawer
@@ -2237,12 +2362,73 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           </>
         ) : null}
 
+        {config.section === "inventory" && showDrawerPanel("details") && inventoryKindField ? (
+          <>
+            <ResourceFormField
+              field={inventoryKindField}
+              value={values.kind ?? inventoryKindField.defaultValue ?? "bike"}
+              disabled={saving}
+              onValueChange={(next) => {
+                const nextKind: InventoryReceiveKind = next.trim() === "battery" ? "battery" : "bike";
+                const cleared = { ...values, kind: next };
+                const hideFields =
+                  nextKind === "bike" ? INVENTORY_BATTERY_ONLY_FIELDS : INVENTORY_BIKE_ONLY_FIELDS;
+                for (const name of hideFields) {
+                  cleared[name] = "";
+                }
+                setValues(cleared);
+              }}
+              file={null}
+              onFileChange={() => {}}
+            />
+            <label className="field">
+              <span>
+                {t("fields.keys.warehouseId")}
+                <span className="col-required" aria-hidden="true">
+                  {" "}
+                  *
+                </span>
+                <span className="sr-only"> {t("common.requiredSr")}</span>
+              </span>
+              {loadingInventoryWarehouses ? (
+                <p className="sub">{t("create.inventory.loadingWarehouses")}</p>
+              ) : (
+                <select
+                  value={inventoryWarehouseId != null ? String(inventoryWarehouseId) : ""}
+                  disabled={saving || inventoryWarehouses.length === 0}
+                  required
+                  onChange={(event) => {
+                    const v = event.target.value;
+                    setInventoryWarehouseId(v === "" ? null : Number(v));
+                  }}
+                  aria-label={t("fields.keys.warehouseId")}
+                >
+                  <option value="">
+                    {inventoryWarehouses.length === 0
+                      ? t("common.noMatches")
+                      : t("create.inventory.chooseWarehouse")}
+                  </option>
+                  {inventoryWarehouses.map((warehouse) => (
+                    <option key={warehouse.id} value={String(warehouse.id)}>
+                      {warehouseOptionLine(warehouse)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </label>
+          </>
+        ) : null}
+
         {(!useDrawerTabs || showDrawerPanel("details")) &&
         !(config.section === "riders" && directoryRegisterKind === "rider")
           ? createDetailFields.map((field) => (
               <ResourceFormField
                 key={field.name}
-                field={field}
+                field={
+                  config.section === "inventory"
+                    ? inventoryFieldForRender(field, inventoryKind)
+                    : field
+                }
                 value={values[field.name] ?? ""}
                 disabled={saving || (config.section === "users" && !userCreateAccountTypeChosen)}
                 onValueChange={(next) => setValues({ ...values, [field.name]: next })}

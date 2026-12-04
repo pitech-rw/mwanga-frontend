@@ -5,6 +5,8 @@ export const createEn = {
   "create.inventory.description":
     "New assets are registered here first, then issued to fleet owners, stations, or bikes. Received batteries are stored as status warehouse.",
   "create.inventory.submitLabel": "Receive",
+  "create.inventory.chooseWarehouse": "Select warehouse…",
+  "create.inventory.loadingWarehouses": "Loading warehouses…",
   "create.bikes.title": "Register bike",
   "create.bikes.description": "Links a plate and serial. Leave fleet owner empty to register in warehouse inventory instead.",
   "create.bikes.submitLabel": "Create bike",
@@ -102,6 +104,7 @@ export const createEn = {
   "create.error.fleetBikeFields": "Each fleet bike needs a plate number, serial number, and model.",
   "create.error.fleetBikeMin": "Add at least one fleet bike, or turn off fleet registration.",
   "create.error.bikePlateModel": "Bikes need a plate number and model.",
+  "create.error.batterySerial": "Batteries need a serial number.",
 
   "create.agents.intro":
     "Create the sign-in account under Users first (role type agent), then link it here to open float.",

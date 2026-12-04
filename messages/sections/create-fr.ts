@@ -5,6 +5,8 @@ export const createFr = {
   "create.inventory.description":
     "Les actifs sont enregistrés ici avant affectation. Les batteries reçues passent au statut entrepôt.",
   "create.inventory.submitLabel": "Réceptionner",
+  "create.inventory.chooseWarehouse": "Choisir un entrepôt…",
+  "create.inventory.loadingWarehouses": "Chargement des entrepôts…",
   "create.bikes.title": "Enregistrer une moto",
   "create.bikes.description": "Associe immatriculation et série. Laissez le propriétaire vide pour l'entrepôt.",
   "create.bikes.submitLabel": "Créer la moto",
@@ -102,6 +104,7 @@ export const createFr = {
   "create.error.fleetBikeFields": "Chaque moto doit avoir immatriculation, numéro de série et modèle.",
   "create.error.fleetBikeMin": "Ajoutez au moins une moto, ou désactivez l'enregistrement de flotte.",
   "create.error.bikePlateModel": "Les motos nécessitent une immatriculation et un modèle.",
+  "create.error.batterySerial": "Les batteries nécessitent un numéro de série.",
 
   "create.agents.intro":
     "Créez d'abord le compte dans Utilisateurs (type agent), puis associez-le ici pour ouvrir le flottant.",
