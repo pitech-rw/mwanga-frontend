@@ -2374,7 +2374,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                 const hideFields =
                   nextKind === "bike" ? INVENTORY_BATTERY_ONLY_FIELDS : INVENTORY_BIKE_ONLY_FIELDS;
                 for (const name of hideFields) {
-                  cleared[name] = "";
+                  cleared[name as keyof typeof cleared] = "";
                 }
                 setValues(cleared);
               }}
