@@ -9,6 +9,7 @@ export const revenueFr = {
   "revenue.col.vat": "TVA",
   "revenue.col.refunded": "Remboursé",
   "revenue.col.net": "Net",
+  "revenue.overviewPeriod": "Ce mois",
   "revenue.netFees": "Frais d'échange nets",
   "revenue.vat": "TVA collectée",
   "revenue.swaps": "Échanges",

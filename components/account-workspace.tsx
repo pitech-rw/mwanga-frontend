@@ -13,7 +13,7 @@ import { SidebarNav } from "./sidebar-nav";
 import { IconBatteryCharging, IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
 import { RecordDetailModal } from "./record-detail-modal";
 import { LocaleSwitch } from "./locale-switch";
-import { useT } from "./locale";
+import { useLocale, useT } from "./locale";
 import { localizedMenuItem } from "../lib/nav-i18n";
 import { useTheme } from "./theme";
 import { useToast } from "./toast";
@@ -47,6 +47,11 @@ import {
   sectionHref,
   stationDetailSubRoute,
 } from "../lib/nav-path";
+import {
+  formatSwapRevenueMoney,
+  parseSwapRevenueTotals,
+  swapRevenueRangeSearch,
+} from "../lib/swap-revenue";
 import { CompanyAccountTransactionsPanel } from "./company-account-transactions-panel";
 import { StationDetailPanel } from "./station-detail-panel";
 import type { ResourceDetailPayload } from "../lib/resource-detail";
@@ -67,6 +72,7 @@ type AccountWorkspaceProps = {
 
 export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const t = useT();
+  const { locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
@@ -81,6 +87,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const [resourceReloadKey, setResourceReloadKey] = useState(0);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [overviewMonthNetRevenue, setOverviewMonthNetRevenue] = useState<number | null>(null);
   const section = sectionFromPathname(pathname, pathPrefix);
   const companyAccountTx = companyAccountTransactionsSubRoute(pathname, pathPrefix);
   const stationDetail = stationDetailSubRoute(pathname, pathPrefix);
@@ -192,6 +199,22 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         );
 
         setCounts(Object.fromEntries(countResults) as Partial<Record<Section, number>>);
+
+        if (userCanAccessSection("revenue", permissions, countPortalType)) {
+          const revenueResponse = await authFetch(
+            `/reconciliation/swap-revenue${swapRevenueRangeSearch("month")}`,
+          );
+          if (revenueResponse.ok) {
+            const totals = parseSwapRevenueTotals(await revenueResponse.json());
+            if (active) {
+              setOverviewMonthNetRevenue(totals.netRevenue);
+            }
+          } else if (active) {
+            setOverviewMonthNetRevenue(null);
+          }
+        } else if (active) {
+          setOverviewMonthNetRevenue(null);
+        }
 
         setApiError(null);
       } catch (error) {
@@ -659,6 +682,21 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
                 <span>Stations</span>
                 <strong>{counts.stations != null ? counts.stations.toLocaleString() : "—"}</strong>
               </article>
+            ) : null}
+            {userCanAccessSection("revenue", sessionPermissions, portalUserType) ? (
+              <Link
+                className="card stat stat-link"
+                href={sectionHref(pathPrefix, "revenue")}
+                aria-label={localizedMenuItem("revenue", t).title}
+              >
+                <span>{t("revenue.netFees")}</span>
+                <strong>
+                  {overviewMonthNetRevenue != null
+                    ? formatSwapRevenueMoney(overviewMonthNetRevenue, locale)
+                    : "—"}
+                </strong>
+                <em>{t("revenue.overviewPeriod")}</em>
+              </Link>
             ) : null}
           </section>
         ) : null}

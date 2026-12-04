@@ -93,6 +93,19 @@
     font-size: var(--text-sm);
   }
 
+  a.stat-link {
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  a.stat-link:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
   /* ---------- Bars ---------- */
   .bars {
     display: grid;

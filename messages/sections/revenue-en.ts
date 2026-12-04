@@ -3,6 +3,7 @@ export const revenueEn = {
   "revenue.presets.month": "This month",
   "revenue.presets.days": "Last 30 days",
   "revenue.presets.all": "All time",
+  "revenue.overviewPeriod": "This month",
   "revenue.netFees": "Net swap fees",
   "revenue.vat": "VAT collected",
   "revenue.swaps": "Swaps",

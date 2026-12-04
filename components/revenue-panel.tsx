@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { authFetch } from "../lib/auth";
 import { userMessageForNetwork, userMessageFromResponse } from "../lib/api-errors";
-import { DEFAULT_CURRENCY } from "../lib/default-currency";
+import {
+  formatSwapRevenueMoney,
+  swapRevenueRangeSearch,
+  type SwapRevenuePreset,
+} from "../lib/swap-revenue";
 import { DataTable, type Column } from "./data-table";
 import { useLocale, useT } from "./locale";
 
-type RevenuePreset = "month" | "days" | "all";
+type RevenuePreset = SwapRevenuePreset;
 
 type DailyRow = {
   date: string;
@@ -33,35 +37,9 @@ type RevenuePanelProps = {
 
 const PRESETS: RevenuePreset[] = ["month", "days", "all"];
 
-function rangeSearch(preset: RevenuePreset): string {
-  if (preset === "all") {
-    return "";
-  }
-
-  const now = new Date();
-  const from =
-    preset === "month"
-      ? new Date(now.getFullYear(), now.getMonth(), 1)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
-  const to =
-    preset === "month"
-      ? new Date(now.getFullYear(), now.getMonth() + 1, 1)
-      : new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-
-  const params = new URLSearchParams({
-    from: from.toISOString(),
-    to: to.toISOString(),
-  });
-  return `?${params.toString()}`;
-}
-
 function asNumber(value: unknown): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
-}
-
-function formatMoney(amount: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: DEFAULT_CURRENCY }).format(amount);
 }
 
 function formatDay(isoDate: string, locale: string): string {
@@ -90,7 +68,7 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
     setLoading(true);
     setError(null);
     try {
-      const response = await authFetch(`/reconciliation/swap-revenue${rangeSearch(preset)}`);
+      const response = await authFetch(`/reconciliation/swap-revenue${swapRevenueRangeSearch(preset)}`);
       if (response.status === 401 || response.status === 403) {
         onForbidden?.();
         return;
@@ -153,7 +131,7 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         align: "right",
         sortable: true,
         sortValue: (row) => row.feeRevenue,
-        render: (row) => formatMoney(row.feeRevenue, locale),
+        render: (row) => formatSwapRevenueMoney(row.feeRevenue, locale),
       },
       {
         key: "vat",
@@ -161,7 +139,7 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         align: "right",
         sortable: true,
         sortValue: (row) => row.vat,
-        render: (row) => formatMoney(row.vat, locale),
+        render: (row) => formatSwapRevenueMoney(row.vat, locale),
       },
       {
         key: "refunded",
@@ -169,7 +147,7 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         align: "right",
         sortable: true,
         sortValue: (row) => row.refundedRevenue,
-        render: (row) => formatMoney(row.refundedRevenue, locale),
+        render: (row) => formatSwapRevenueMoney(row.refundedRevenue, locale),
       },
       {
         key: "net",
@@ -177,7 +155,7 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         align: "right",
         sortable: true,
         sortValue: (row) => row.netRevenue,
-        render: (row) => formatMoney(row.netRevenue, locale),
+        render: (row) => formatSwapRevenueMoney(row.netRevenue, locale),
       },
     ];
   }, [locale, t]);
@@ -207,11 +185,11 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
       <section className="stats">
         <article className="card stat">
           <span>{t("revenue.netFees")}</span>
-          <strong>{figuresPending ? "—" : formatMoney(netRevenue, locale)}</strong>
+          <strong>{figuresPending ? "—" : formatSwapRevenueMoney(netRevenue, locale)}</strong>
         </article>
         <article className="card stat">
           <span>{t("revenue.vat")}</span>
-          <strong>{figuresPending ? "—" : formatMoney(netVat, locale)}</strong>
+          <strong>{figuresPending ? "—" : formatSwapRevenueMoney(netVat, locale)}</strong>
         </article>
         <article className="card stat">
           <span>{t("revenue.swaps")}</span>
