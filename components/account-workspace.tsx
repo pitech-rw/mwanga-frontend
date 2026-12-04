@@ -77,14 +77,16 @@ function SidebarBrandLink({ pathPrefix }: { pathPrefix: string }) {
 
   return (
     <Link className="brand brand--logo" href={overviewHref} aria-label={t("workspace.breadcrumbOverview")}>
-      <Image
-        src="/assets/logo.png"
-        alt=""
-        width={140}
-        height={40}
-        className="sidebar-logo"
-        priority
-      />
+      <span className="sidebar-logo-shell">
+        <Image
+          src="/assets/logo.png"
+          alt=""
+          fill
+          className="sidebar-logo"
+          sizes="(max-width: 768px) 240px, 280px"
+          priority
+        />
+      </span>
     </Link>
   );
 }
