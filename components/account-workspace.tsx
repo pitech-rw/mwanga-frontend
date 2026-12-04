@@ -21,6 +21,7 @@ import { getApiUrl } from "../lib/api";
 import { authFetch, clearSession, getAccessToken, getStoredUser, type AuthUser } from "../lib/auth";
 import { ProfilePanel } from "./profile-panel";
 import { ErasureRequestsPanel } from "./erasure-requests-panel";
+import { RevenuePanel } from "./revenue-panel";
 import {
   AGENT_API_MENU_ITEMS,
   API_MENU_ITEMS,
@@ -680,6 +681,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "erasureRequests" ? (
           <ErasureRequestsPanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "revenue" ? (
+          <RevenuePanel onForbidden={handleForbidden} />
         ) : null}
 
         {!onProfilePage &&

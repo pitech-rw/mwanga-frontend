@@ -347,7 +347,8 @@ export function getAvailableRowActions(section: Section, permissions: readonly s
     section === "overview" ||
     section === "topUp" ||
     section === "agentTransactions" ||
-    section === "erasureRequests"
+    section === "erasureRequests" ||
+    section === "revenue"
   ) {
     return [];
   }

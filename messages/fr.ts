@@ -7,6 +7,7 @@ import { modalsFr } from "./sections/modals-fr";
 import { errorsServerFr } from "./sections/errors-server-fr";
 import { erasureFr } from "./sections/erasure-fr";
 import { legalFr } from "./sections/legal-fr";
+import { revenueFr } from "./sections/revenue-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -27,6 +28,7 @@ const frNavData = {
   cards: { label: "Cartes", eyebrow: "Accès", title: "Cartes NFC" },
   wallets: { label: "Portefeuilles", eyebrow: "Finance", title: "Portefeuilles" },
   companyAccounts: { label: "Comptes société", eyebrow: "Finance", title: "Comptes société" },
+  revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };
@@ -41,4 +43,5 @@ export const fr = {
   ...errorsServerFr,
   ...erasureFr,
   ...legalFr,
+  ...revenueFr,
 } as const;

@@ -66,6 +66,9 @@ export const PERMISSIONS = {
     read: "company-accounts:read",
     write: "company-accounts:write",
   },
+  reconciliation: {
+    read: "reconciliation:read",
+  },
   swaps: {
     read: "swaps:read",
     operate: "swaps:operate",

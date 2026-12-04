@@ -33,6 +33,7 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   cards: PERMISSIONS.cards.read,
   wallets: PERMISSIONS.wallets.read,
   companyAccounts: PERMISSIONS.companyAccounts.read,
+  revenue: PERMISSIONS.reconciliation.read,
   violations: PERMISSIONS.violations.read,
   incidents: PERMISSIONS.incidents.read,
   erasureRequests: PERMISSIONS.system.admin,
