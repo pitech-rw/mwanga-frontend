@@ -27,6 +27,9 @@ export const createEn = {
   "create.stations.title": "Add station",
   "create.stations.description": "Registers a swap station on the network.",
   "create.stations.submitLabel": "Create station",
+  "create.warehouses.title": "Add warehouse",
+  "create.warehouses.description": "Registers a stock location for bikes and batteries.",
+  "create.warehouses.submitLabel": "Create warehouse",
   "create.swaps.title": "Open swap",
   "create.swaps.description":
     "Manual admin swap record. For station operators use Operate swap (serials, SOC fee quote, verification photo).",

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { AgentSidebarNav } from "./agent-sidebar-nav";
 import { OwnerSidebarNav } from "./owner-sidebar-nav";
 import { AccountMenu } from "./account-menu";
 import { SidebarNav } from "./sidebar-nav";
-import { IconBatteryCharging, IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
+import { IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
 import { RecordDetailModal } from "./record-detail-modal";
 import { LocaleSwitch } from "./locale-switch";
 import { useLocale, useT } from "./locale";
@@ -69,6 +70,24 @@ type AccountWorkspaceProps = {
   /** e.g. `/account` — used for links and breadcrumbs */
   pathPrefix: string;
 };
+
+function SidebarBrandLink({ pathPrefix }: { pathPrefix: string }) {
+  const t = useT();
+  const overviewHref = sectionHref(pathPrefix, "overview");
+
+  return (
+    <Link className="brand brand--logo" href={overviewHref} aria-label={t("workspace.breadcrumbOverview")}>
+      <Image
+        src="/assets/logo.png"
+        alt=""
+        width={140}
+        height={40}
+        className="sidebar-logo"
+        priority
+      />
+    </Link>
+  );
+}
 
 export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const t = useT();
@@ -371,15 +390,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         />
         <aside className="sidebar sidebar--agent">
           <div className="sidebar-head">
-            <div className="brand">
-              <span className="brand-mark" aria-hidden="true">
-                <IconBatteryCharging size={18} />
-              </span>
-              <span className="brand-text">
-                <span className="brand-name">Mwanga</span>
-                <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
-              </span>
-            </div>
+            <SidebarBrandLink pathPrefix={pathPrefix} />
             <button
               type="button"
               className="sidebar-toggle"
@@ -498,15 +509,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       />
       <aside className="sidebar">
         <div className="sidebar-head">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <IconBatteryCharging size={18} />
-            </span>
-            <span className="brand-text">
-              <span className="brand-name">Mwanga</span>
-              <span className="brand-tagline">{t("workspace.brandTagline")}</span>
-            </span>
-          </div>
+          <SidebarBrandLink pathPrefix={pathPrefix} />
           <button
             type="button"
             className="sidebar-toggle"
