@@ -76,6 +76,16 @@ export function LedgerTransactionDetailModal({
               <strong>{new Date(transaction.createdAt).toLocaleString()}</strong>
             </li>
             <li>
+              <span>Method</span>
+              <strong>{transaction.fundingMethod?.trim().replace(/_/g, " ") || "—"}</strong>
+            </li>
+            {transaction.payerPhone?.trim() ? (
+              <li>
+                <span>Number</span>
+                <strong>{transaction.payerPhone.trim()}</strong>
+              </li>
+            ) : null}
+            <li>
               <span>Reference</span>
               <strong>{ref ?? "—"}</strong>
             </li>

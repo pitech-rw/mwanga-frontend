@@ -209,6 +209,7 @@ export const miscEn = {
   "tables.headers.batteryInstalled": "Battery",
   "tables.headers.owner": "Owner",
   "tables.headers.holder": "Holder",
+  "tables.headers.type": "Type",
   "tables.headers.actions": "Actions",
   "actions.row.view": "View",
   "actions.row.viewDirectoryResources": "View resources",

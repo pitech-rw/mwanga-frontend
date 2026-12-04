@@ -211,6 +211,7 @@ export const miscFr = {
   "tables.headers.batteryInstalled": "Batterie",
   "tables.headers.owner": "Propriétaire",
   "tables.headers.holder": "Titulaire",
+  "tables.headers.type": "Type",
   "tables.headers.actions": "Actions",
   "actions.row.view": "Voir",
   "actions.row.viewDirectoryResources": "Voir les ressources",

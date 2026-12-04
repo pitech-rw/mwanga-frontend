@@ -18,10 +18,20 @@ export type LedgerTransactionRow = {
   id: number;
   kind: string;
   externalReference?: string | null;
+  fundingMethod?: string | null;
+  payerPhone?: string | null;
   description?: string | null;
   createdAt: string;
   lines?: LedgerLine[];
 };
+
+function formatFundingMethod(method?: string | null): string {
+  const trimmed = method?.trim();
+  if (!trimmed) {
+    return "—";
+  }
+  return trimmed.replace(/_/g, " ");
+}
 
 function formatAmount(value: string | number): string {
   const n = typeof value === "number" ? value : Number(value);
@@ -104,6 +114,21 @@ export function LedgerTransactionList({
         sortValue: (row) => row.kind,
         searchValue: (row) => formatKind(row.kind),
         render: (row) => <Badge status={formatKind(row.kind)} />,
+      },
+      {
+        key: "fundingMethod",
+        header: "Method",
+        cellClassName: "data-table-cell-ellipsis ledger-col-method",
+        sortValue: (row) => row.fundingMethod ?? "",
+        searchValue: (row) => [formatFundingMethod(row.fundingMethod), row.payerPhone ?? ""].join(" "),
+        render: (row) => {
+          const method = formatFundingMethod(row.fundingMethod);
+          const phone = row.payerPhone?.trim();
+          if (!phone) {
+            return ellipsisCell(method);
+          }
+          return ellipsisCell(`${method} · ${phone}`);
+        },
       },
       {
         key: "externalReference",

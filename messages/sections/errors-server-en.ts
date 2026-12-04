@@ -154,6 +154,7 @@ export const errorsServerEn = {
   "ledger.insufficientWalletBalance": "Insufficient wallet balance",
   "ledger.floatTopUpAccounts": "Float top-up must debit company account and credit wallet",
   "ledger.floatTopUpReferenceRequired": "externalReference is required for float top-up",
+  "ledger.floatTopUpPhoneRequired": "The mobile money number used is required",
   "ledger.companyFloatCreditReferenceRequired":
     "Bank transfer reference is required to credit wallet float",
   "ledger.companyFloatSourceAccountMissing":

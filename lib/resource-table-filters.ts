@@ -176,10 +176,10 @@ function buildWalletsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
   return [
     {
       id: "holder",
-      label: "Holder",
+      label: "Type",
       defaultValue: "",
       options: [
-        { value: "", label: "All holders" },
+        { value: "", label: "All types" },
         ...holderTypes.map((value) => ({ value, label: humanizeToken(value) })),
       ],
       match: (row, value) => {

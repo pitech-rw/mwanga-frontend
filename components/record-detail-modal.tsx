@@ -3,6 +3,7 @@
 import { useT } from "./locale";
 
 import type { ResourceDetailPayload } from "../lib/resource-detail";
+import { Badge, userTypeBadge } from "./badge";
 import { IncidentReviewPanel } from "./incident-review-panel";
 import { Modal } from "./modal";
 
@@ -22,6 +23,14 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
   const modalDescription = payload.description.trim() ? payload.description : undefined;
   const summaryLabel = isStation ? t("recordDetail.details") : t("recordDetail.summary");
   const fieldsLabel = isStation ? t("recordDetail.otherFields") : t("recordDetail.allFields");
+  const typeLabels = new Set([t("detail.labels.holderKind"), t("detail.labels.roleType")]);
+
+  const renderValue = (label: string, value: string) => {
+    if (typeLabels.has(label) && userTypeBadge(value)) {
+      return <Badge status={value} />;
+    }
+    return <strong>{value}</strong>;
+  };
 
   return (
     <Modal
@@ -48,7 +57,7 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
               {payload.summary.map(([label, value]) => (
                 <li key={label}>
                   <span>{label}</span>
-                  <strong>{value}</strong>
+                  {renderValue(label, value)}
                 </li>
               ))}
             </ul>

@@ -575,14 +575,19 @@ function buildWalletDataColumns(t: TranslateFn): Column<Row>[] {
       header: t("tables.headers.holder"),
       sortValue: (row) => walletHolderCell(row).label,
       searchValue: (row) => walletHolderSearchHaystack(row),
+      render: (row) => walletHolderCell(row).label,
+    },
+    {
+      key: "holderType",
+      header: t("tables.headers.type"),
+      sortValue: (row) => walletHolderCell(row).type,
+      searchValue: (row) => walletHolderCell(row).type,
       render: (row) => {
-        const { label, type } = walletHolderCell(row);
-        return (
-          <span className="wallet-owner-cell">
-            <span className="wallet-owner-name">{label}</span>
-            <Badge status={type} />
-          </span>
-        );
+        const type = walletHolderCell(row).type;
+        if (!type || type === "—") {
+          return "—";
+        }
+        return <Badge status={type} />;
       },
     },
     {

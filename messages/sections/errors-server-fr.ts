@@ -166,6 +166,7 @@ export const errorsServerFr = {
   "ledger.insufficientWalletBalance": "Solde portefeuille insuffisant",
   "ledger.floatTopUpAccounts": "Le rechargement flottant doit débiter le compte société et créditer le portefeuille",
   "ledger.floatTopUpReferenceRequired": "externalReference est requis pour le rechargement flottant",
+  "ledger.floatTopUpPhoneRequired": "Le numéro Mobile Money utilisé est requis",
   "ledger.companyFloatCreditReferenceRequired":
     "La référence de virement est requise pour créditer le flottant",
   "ledger.companyFloatSourceAccountMissing":
