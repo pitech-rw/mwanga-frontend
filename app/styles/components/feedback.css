@@ -13,6 +13,7 @@
     font-size: var(--text-xs);
     font-weight: var(--weight-medium);
     white-space: nowrap;
+    text-transform: none;
   }
 
   .badge::before {
@@ -60,6 +61,54 @@
     background: var(--color-danger-bg);
     border-color: var(--color-danger-border);
     color: var(--color-danger-fg);
+  }
+
+  .badge.type-admin {
+    background: var(--color-type-admin-bg);
+    border-color: var(--color-type-admin-border);
+    color: var(--color-type-admin-fg);
+  }
+
+  .badge.type-office {
+    background: var(--color-type-office-bg);
+    border-color: var(--color-type-office-border);
+    color: var(--color-type-office-fg);
+  }
+
+  .badge.type-manager {
+    background: var(--color-type-manager-bg);
+    border-color: var(--color-type-manager-border);
+    color: var(--color-type-manager-fg);
+  }
+
+  .badge.type-swapper {
+    background: var(--color-type-swapper-bg);
+    border-color: var(--color-type-swapper-border);
+    color: var(--color-type-swapper-fg);
+  }
+
+  .badge.type-agent {
+    background: var(--color-type-agent-bg);
+    border-color: var(--color-type-agent-border);
+    color: var(--color-type-agent-fg);
+  }
+
+  .badge.type-owner {
+    background: var(--color-type-owner-bg);
+    border-color: var(--color-type-owner-border);
+    color: var(--color-type-owner-fg);
+  }
+
+  .badge.type-rider {
+    background: var(--color-type-rider-bg);
+    border-color: var(--color-type-rider-border);
+    color: var(--color-type-rider-fg);
+  }
+
+  .badge.type-viewer {
+    background: var(--color-type-viewer-bg);
+    border-color: var(--color-type-viewer-border);
+    color: var(--color-type-viewer-fg);
   }
 
   /* ---------- Banner ---------- */

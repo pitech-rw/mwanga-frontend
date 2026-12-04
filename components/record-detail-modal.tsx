@@ -3,6 +3,7 @@
 import { useT } from "./locale";
 
 import type { ResourceDetailPayload } from "../lib/resource-detail";
+import { Badge, userTypeBadge } from "./badge";
 import { IncidentReviewPanel } from "./incident-review-panel";
 import { Modal } from "./modal";
 
@@ -18,12 +19,25 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
     return null;
   }
 
+  const isStation = payload.section === "stations";
+  const modalDescription = payload.description.trim() ? payload.description : undefined;
+  const summaryLabel = isStation ? t("recordDetail.details") : t("recordDetail.summary");
+  const fieldsLabel = isStation ? t("recordDetail.otherFields") : t("recordDetail.allFields");
+  const typeLabels = new Set([t("detail.labels.holderKind"), t("detail.labels.roleType")]);
+
+  const renderValue = (label: string, value: string) => {
+    if (typeLabels.has(label) && userTypeBadge(value)) {
+      return <Badge status={value} />;
+    }
+    return <strong>{value}</strong>;
+  };
+
   return (
     <Modal
       open={open}
       variant="panel"
       title={payload.headingTitle}
-      description={payload.description}
+      description={modalDescription}
       onClose={onClose}
       footer={
         <>
@@ -37,18 +51,37 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
         {payload.eyebrow ? <p className="record-detail-eyebrow">{payload.eyebrow}</p> : null}
 
         {payload.summary.length > 0 ? (
-          <div className="record-detail-summary" role="region" aria-label={t("recordDetail.summary")}>
-            <p className="record-detail-summary-label">{t("recordDetail.summary")}</p>
+          <div className="record-detail-summary" role="region" aria-label={summaryLabel}>
+            <p className="record-detail-summary-label">{summaryLabel}</p>
             <ul className="record-detail-summary-list">
               {payload.summary.map(([label, value]) => (
                 <li key={label}>
+                  <span>{label}</span>
+                  {renderValue(label, value)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {payload.groups?.map((group) => (
+          <div
+            key={group.title}
+            className="record-detail-summary record-detail-group"
+            role="region"
+            aria-label={group.title}
+          >
+            <p className="record-detail-summary-label">{group.title}</p>
+            <ul className="record-detail-summary-list">
+              {group.rows.map(([label, value]) => (
+                <li key={`${group.title}-${label}`}>
                   <span>{label}</span>
                   <strong>{value}</strong>
                 </li>
               ))}
             </ul>
           </div>
-        ) : null}
+        ))}
 
         {payload.images && payload.images.length > 0 ? (
           <div className="record-detail-images" role="region" aria-label={t("recordDetail.images")}>
@@ -64,7 +97,7 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
 
         {payload.rows.length > 0 ? (
           <>
-            <p className="record-detail-fields-label">{t("recordDetail.allFields")}</p>
+            <p className="record-detail-fields-label">{fieldsLabel}</p>
             <div className="record-detail-fields">
               {payload.rows.map(([label, value]) => (
                 <div key={`${label}-${value}`} className="record-detail-field-row">

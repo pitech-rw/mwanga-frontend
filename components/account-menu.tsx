@@ -13,6 +13,7 @@ import {
 import { displayName, type AuthUser } from "../lib/auth";
 import { useLocale, useT } from "./locale";
 import { roleOrUserTypeLabel } from "../lib/role-labels";
+import { Badge } from "./badge";
 
 type AccountMenuProps = {
   user: AuthUser | null;
@@ -88,7 +89,7 @@ export function AccountMenu({ user, theme, onToggleTheme, onSignOut, onOpenProfi
 
   const name = displayName(user);
   const role = user?.role?.name ? roleOrUserTypeLabel(locale, user.role.name) : t("account.member");
-  const accountType = user?.type ? roleOrUserTypeLabel(locale, user.type) : t("account.member");
+  const accountTypeFallback = t("account.member");
 
   return (
     <div className="account-menu" ref={rootRef}>
@@ -103,7 +104,7 @@ export function AccountMenu({ user, theme, onToggleTheme, onSignOut, onOpenProfi
         <AccountAvatar user={user} />
         <span className="account-trigger-copy">
           <strong>{name}</strong>
-          <span>{accountType}</span>
+          {user?.type ? <Badge status={user.type} /> : <span>{accountTypeFallback}</span>}
         </span>
         <IconChevronDown size={16} className={`account-chevron ${open ? "open" : ""}`} />
       </button>

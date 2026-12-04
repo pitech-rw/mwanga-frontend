@@ -200,15 +200,25 @@
     white-space: nowrap;
   }
 
-  a.data-table-maps-link {
+  a.data-table-maps-link,
+  button.data-table-maps-link {
     color: inherit;
     text-decoration: underline;
     text-decoration-color: var(--color-border-strong);
     text-underline-offset: 2px;
   }
 
-  a.data-table-maps-link:hover {
+  a.data-table-maps-link:hover,
+  button.data-table-maps-link:hover {
     text-decoration-color: currentColor;
+  }
+
+  button.data-table-maps-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
   }
 
   .empty {

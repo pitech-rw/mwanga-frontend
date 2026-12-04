@@ -3,7 +3,13 @@ import type { Section } from "./nav";
 import { translateFieldKey, type MessageKey, type TranslateFn } from "./i18n/translate";
 import type { LocaleCode } from "./locale-storage";
 import { DEFAULT_CURRENCY } from "./default-currency";
+import { formatDetailLocalDate, formatDetailLocalDateTime, isTableDateFieldKey } from "./format-datetime";
 import { walletCurrency, walletHolderCell } from "./wallet-row-helpers";
+
+export type ResourceDetailGroup = {
+  title: string;
+  rows: [string, string][];
+};
 
 /** Payload for the dashboard record detail dialog (structured like a confirmation panel). */
 export type ResourceDetailPayload = {
@@ -16,6 +22,8 @@ export type ResourceDetailPayload = {
   eyebrow?: string;
   /** 2–4 highlighted rows for the summary card. */
   summary: [string, string][];
+  /** Optional grouped blocks (e.g. linked fleet owner on a rider). */
+  groups?: ResourceDetailGroup[];
   /** Remaining fields (label formatted from keys). */
   rows: [string, string][];
   /** Image URLs to preview (not repeated as raw strings in rows). */
@@ -82,6 +90,150 @@ function resolvePublicAssetUrl(url: string): string {
   return url;
 }
 
+function formatDetailCellValue(
+  key: string,
+  value: unknown,
+  cellText: (value: unknown) => string,
+  options?: { dateOnly?: boolean },
+): string {
+  if (isTableDateFieldKey(key) || key === "lastLoginAt") {
+    const formatted = options?.dateOnly ? formatDetailLocalDate(value) : formatDetailLocalDateTime(value);
+    if (formatted) {
+      return formatted;
+    }
+  }
+  return cellText(value);
+}
+
+function buildFleetOwnerDetailGroup(
+  row: Record<string, unknown>,
+  translate?: TranslateFn,
+): ResourceDetailGroup | null {
+  const rows: [string, string][] = [];
+  const fleetOwner = row.fleetOwner;
+
+  if (fleetOwner && typeof fleetOwner === "object") {
+    const owner = fleetOwner as Record<string, unknown>;
+    const name = pickString(owner, "name");
+    if (name) {
+      rows.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+    }
+    const phone = pickString(owner, "phone");
+    if (phone) {
+      rows.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
+    }
+    const email = pickString(owner, "email");
+    if (email) {
+      rows.push([dl(translate, "detail.labels.email" as MessageKey, "Email"), email]);
+    }
+    const status = pickString(owner, "status");
+    if (status) {
+      rows.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), status]);
+    }
+  } else if (row.ownerId != null) {
+    rows.push([
+      dl(translate, "detail.labels.ownerId" as MessageKey, "Owner ID"),
+      String(row.ownerId),
+    ]);
+  }
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  return {
+    title: dl(translate, "detail.labels.fleetOwner" as MessageKey, "Fleet owner"),
+    rows,
+  };
+}
+
+function fillOwnerRecordDetail(
+  row: Record<string, unknown>,
+  idStr: string,
+  cellText: (value: unknown) => string,
+  translate: TranslateFn | undefined,
+  usedKeys: Set<string>,
+  summary: [string, string][],
+  images: { label: string; url: string }[],
+): string {
+  const name = pickString(row, "name") ?? idStr;
+  usedKeys.add("name");
+  summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+
+  const phone = pickString(row, "phone");
+  if (phone) {
+    usedKeys.add("phone");
+    summary.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
+  }
+
+  const email = pickString(row, "email");
+  if (email) {
+    usedKeys.add("email");
+    summary.push([dl(translate, "detail.labels.email" as MessageKey, "Email"), email]);
+  }
+
+  const status = pickString(row, "status");
+  if (status) {
+    usedKeys.add("status");
+    summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), status]);
+  }
+
+  const wallet = row.wallet;
+  if (wallet && typeof wallet === "object") {
+    usedKeys.add("wallet");
+    const w = wallet as Record<string, unknown>;
+    usedKeys.add("balance");
+    usedKeys.add("currency");
+    summary.push([
+      dl(translate, "detail.labels.balance" as MessageKey, "Balance"),
+      `${cellText(w.balance)} ${walletCurrency(w)}`.trim(),
+    ]);
+  }
+
+  const createdLabel = formatDetailLocalDate(row.createdAt);
+  if (createdLabel) {
+    usedKeys.add("createdAt");
+    summary.push([dl(translate, "detail.labels.created" as MessageKey, "Created"), createdLabel]);
+  }
+
+  const updatedLabel = formatDetailLocalDate(row.updatedAt);
+  if (updatedLabel) {
+    usedKeys.add("updatedAt");
+    summary.push([dl(translate, "detail.labels.updated" as MessageKey, "Updated"), updatedLabel]);
+  }
+
+  usedKeys.add("portalUser");
+  usedKeys.add("userId");
+  const portalUser = row.portalUser;
+  if (portalUser && typeof portalUser === "object") {
+    const portal = portalUser as Record<string, unknown>;
+    const nationalId = pickString(portal, "nationalId");
+    if (nationalId) {
+      summary.push([dl(translate, "detail.labels.nationalId" as MessageKey, "National ID"), nationalId]);
+    }
+    const lastLogin = portal.lastLoginAt;
+    if (lastLogin != null && lastLogin !== "") {
+      summary.push([
+        dl(translate, "detail.labels.lastLogin" as MessageKey, "Last login"),
+        formatDetailCellValue("lastLoginAt", lastLogin, cellText),
+      ]);
+    }
+    pushDetailImage(
+      portal,
+      "image",
+      dl(translate, "detail.labels.photo" as MessageKey, "Photo"),
+      usedKeys,
+      images,
+    );
+  }
+
+  for (const key of OWNER_DETAIL_HIDDEN_FIELD_KEYS) {
+    usedKeys.add(key);
+  }
+
+  return `Owner · ${name}`;
+}
+
 function pushDetailImage(
   row: Record<string, unknown>,
   fieldKey: string,
@@ -113,6 +265,7 @@ export function buildResourceDetailPayload(
   const images: { label: string; url: string }[] = [];
 
   const summary: [string, string][] = [];
+  const groups: ResourceDetailGroup[] = [];
   let headingTitle = `${resourceTitle} · ${idStr}`;
   let description = `Record #${idStr}. Use the actions menu (⋯) on the table row to attach, edit, or delete.`;
 
@@ -218,16 +371,8 @@ export function buildResourceDetailPayload(
       break;
     }
     case "owners": {
-      const name = pickString(row, "name") ?? idStr;
-      headingTitle = `Owner · ${name}`;
-      description = "Fleet buyer account with a shared wallet.";
-      usedKeys.add("name");
-      summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
-      const email = pickString(row, "email");
-      if (email) {
-        usedKeys.add("email");
-        summary.push([dl(translate, "detail.labels.email" as MessageKey, "Email"), email]);
-      }
+      headingTitle = fillOwnerRecordDetail(row, idStr, cellText, translate, usedKeys, summary, images);
+      description = "";
       break;
     }
     case "agents": {
@@ -250,43 +395,14 @@ export function buildResourceDetailPayload(
     }
     case "riders": {
       if (pickString(row, "directoryKind") === "owner") {
-        const ownerName = pickString(row, "name") ?? idStr;
-        headingTitle = `Owner · ${ownerName}`;
-        description = "Fleet owner wallet top-up target.";
-        usedKeys.add("name");
-        summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), ownerName]);
-        const email = pickString(row, "email");
-        if (email) {
-          usedKeys.add("email");
-          summary.push([dl(translate, "detail.labels.email" as MessageKey, "Email"), email]);
-        }
-        const phone = pickString(row, "phone");
-        if (phone) {
-          usedKeys.add("phone");
-          summary.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
-        }
-        const status = pickString(row, "status");
-        if (status) {
-          usedKeys.add("status");
-          summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), status]);
-        }
-        const ownerWallet = row.wallet;
-        if (ownerWallet && typeof ownerWallet === "object") {
-          usedKeys.add("wallet");
-          const w = ownerWallet as Record<string, unknown>;
-          usedKeys.add("balance");
-          usedKeys.add("currency");
-          summary.push([
-            dl(translate, "detail.labels.balance" as MessageKey, "Balance"),
-            `${cellText(w.balance)} ${walletCurrency(w)}`.trim(),
-          ]);
-        }
+        headingTitle = fillOwnerRecordDetail(row, idStr, cellText, translate, usedKeys, summary, images);
+        description = "";
         break;
       }
       const username = pickString(row, "username") ?? idStr;
       const name = [pickString(row, "firstName"), pickString(row, "lastName")].filter(Boolean).join(" ").trim();
       headingTitle = name ? `Rider · ${name}` : `Rider · @${username}`;
-      description = "Rider account.";
+      description = "";
       usedKeys.add("username");
       summary.push([dl(translate, "detail.labels.username" as MessageKey, "Username"), `@${username}`]);
       if (name) {
@@ -299,20 +415,30 @@ export function buildResourceDetailPayload(
         usedKeys.add("phone");
         summary.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
       }
-      const fleetOwner = row.fleetOwner;
-      if (fleetOwner && typeof fleetOwner === "object") {
-        usedKeys.add("ownerId");
-        usedKeys.add("fleetOwner");
-        const o = fleetOwner as Record<string, unknown>;
-        const ownerName = typeof o.name === "string" ? o.name : cellText(fleetOwner);
-        summary.push([dl(translate, "detail.labels.fleetOwner" as MessageKey, "Fleet owner"), ownerName]);
-      } else if (row.ownerId != null) {
-        usedKeys.add("ownerId");
-        summary.push([
-          dl(translate, "detail.labels.fleetOwner" as MessageKey, "Fleet owner"),
-          `#${String(row.ownerId)}`,
-        ]);
+      const email = pickString(row, "email");
+      if (email) {
+        usedKeys.add("email");
+        summary.push([dl(translate, "detail.labels.email" as MessageKey, "Email"), email]);
       }
+
+      const createdLabel = formatDetailLocalDate(row.createdAt);
+      if (createdLabel) {
+        usedKeys.add("createdAt");
+        summary.push([dl(translate, "detail.labels.created" as MessageKey, "Created"), createdLabel]);
+      }
+      const updatedLabel = formatDetailLocalDate(row.updatedAt);
+      if (updatedLabel) {
+        usedKeys.add("updatedAt");
+        summary.push([dl(translate, "detail.labels.updated" as MessageKey, "Updated"), updatedLabel]);
+      }
+
+      usedKeys.add("ownerId");
+      usedKeys.add("fleetOwner");
+      const fleetOwnerGroup = buildFleetOwnerDetailGroup(row, translate);
+      if (fleetOwnerGroup) {
+        groups.push(fleetOwnerGroup);
+      }
+
       const riderWallet = row.riderWallet ?? row.wallet;
       if (riderWallet && typeof riderWallet === "object") {
         usedKeys.add("riderWallet");
@@ -326,6 +452,9 @@ export function buildResourceDetailPayload(
         ]);
       }
       usedKeys.add("directoryKind");
+      for (const key of RIDER_DETAIL_HIDDEN_FIELD_KEYS) {
+        usedKeys.add(key);
+      }
       break;
     }
     case "users": {
@@ -423,7 +552,7 @@ export function buildResourceDetailPayload(
         usedKeys.add("lastLoginAt");
         summary.push([
           dl(translate, "detail.labels.lastLogin" as MessageKey, "Last login"),
-          cellText(lastLogin),
+          formatDetailCellValue("lastLoginAt", lastLogin, cellText),
         ]);
       }
 
@@ -440,12 +569,44 @@ export function buildResourceDetailPayload(
       }
       break;
     }
+    case "warehouses": {
+      const name = pickString(row, "name") ?? idStr;
+      const code = pickString(row, "code");
+      headingTitle = `Warehouse · ${name}`;
+      description = "Stock location for bikes and batteries.";
+      if (code) {
+        usedKeys.add("code");
+        summary.push([dl(translate, "detail.labels.code" as MessageKey, "Code"), code]);
+      }
+      usedKeys.add("name");
+      summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+      const street = pickString(row, "address");
+      if (street) {
+        usedKeys.add("address");
+        summary.push([dl(translate, "detail.labels.address" as MessageKey, "Address"), street]);
+      }
+      const phone = pickString(row, "phone");
+      if (phone) {
+        usedKeys.add("phone");
+        summary.push([dl(translate, "detail.labels.phone" as MessageKey, "Phone"), phone]);
+      }
+      const st = pickString(row, "status");
+      if (st) {
+        usedKeys.add("status");
+        summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), st]);
+      }
+      const itemCount = row.itemCount;
+      if (itemCount != null) {
+        usedKeys.add("itemCount");
+        summary.push([dl(translate, "detail.labels.stockCount" as MessageKey, "Stock count"), String(itemCount)]);
+      }
+      break;
+    }
     case "stations": {
       const name = pickString(row, "name") ?? idStr;
       const code = pickString(row, "code");
-      headingTitle = code ? `Station · ${code}` : `Station · ${name}`;
-      description =
-        "Swap location. Open the station from the row actions menu to see batteries, assigned operators, and transactions.";
+      headingTitle = `Station · ${name}`;
+      description = "";
       if (code) {
         usedKeys.add("code");
         summary.push([dl(translate, "detail.labels.code" as MessageKey, "Code"), code]);
@@ -516,6 +677,8 @@ export function buildResourceDetailPayload(
         usedKeys.add("transactions");
         summary.push([dl(translate, "detail.labels.swaps" as MessageKey, "Swaps"), String(transactions.length)]);
       }
+      usedKeys.add("batteryCount");
+      usedKeys.add("transactionCount");
       break;
     }
     case "swaps": {
@@ -582,6 +745,8 @@ export function buildResourceDetailPayload(
       const sn = pickString(row, "serialNumber");
       headingTitle = sn ? `Card · ${sn}` : token ? `Card · ${token.slice(0, 10)}…` : `Card · ${idStr}`;
       description = "NFC card. Token is truncated in the title; full values are in the field list.";
+      usedKeys.add("type");
+      usedKeys.add("rider");
       if (token) {
         usedKeys.add("token");
         summary.push([dl(translate, "detail.labels.tokenPreview" as MessageKey, "Token preview"), `${token.length > 20 ? `${token.slice(0, 16)}…` : token}`]);
@@ -589,6 +754,21 @@ export function buildResourceDetailPayload(
       if (sn) {
         usedKeys.add("serialNumber");
         summary.push([dl(translate, "detail.labels.serial" as MessageKey, "Serial"), sn]);
+      }
+      const rider = row.rider;
+      if (rider && typeof rider === "object") {
+        const user = rider as Record<string, unknown>;
+        const riderFields: [string, string][] = [
+          ["username", dl(translate, "detail.labels.username" as MessageKey, "Username")],
+          ["firstName", formatFieldLabel("firstName", locale)],
+          ["lastName", formatFieldLabel("lastName", locale)],
+          ["email", dl(translate, "detail.labels.email" as MessageKey, "Email")],
+          ["phone", dl(translate, "detail.labels.phone" as MessageKey, "Phone")],
+        ];
+        for (const [key, label] of riderFields) {
+          const value = user[key];
+          summary.push([label, typeof value === "string" && value.trim() ? value.trim() : "—"]);
+        }
       }
       break;
     }
@@ -733,6 +913,19 @@ export function buildResourceDetailPayload(
       const kind = pickString(row, "kind") ?? "item";
       usedKeys.add("kind");
       summary.push([dl(translate, "detail.labels.kind" as MessageKey, "Kind"), kind]);
+      const warehouse = row.warehouse;
+      if (warehouse && typeof warehouse === "object") {
+        const whName = pickString(warehouse as Record<string, unknown>, "name");
+        const whCode = pickString(warehouse as Record<string, unknown>, "code");
+        if (whName || whCode) {
+          usedKeys.add("warehouseId");
+          usedKeys.add("warehouse");
+          summary.push([
+            dl(translate, "detail.labels.warehouse" as MessageKey, "Warehouse"),
+            [whCode, whName].filter(Boolean).join(" · "),
+          ]);
+        }
+      }
       const bike = row.bike;
       const battery = row.battery;
       if (bike && typeof bike === "object") {
@@ -760,20 +953,49 @@ export function buildResourceDetailPayload(
 
   const rows = rawFiltered
     .filter(([key]) => !usedKeys.has(key))
-    .map(([key, value]) => [formatFieldLabel(key, locale), cellText(value)] as [string, string])
+    .map(
+      ([key, value]) =>
+        [formatFieldLabel(key, locale), formatDetailCellValue(key, value, cellText)] as [string, string],
+    )
     .slice(0, 24);
 
   return {
     section,
     headingTitle,
     description,
-    eyebrow: resourceTitle,
+    eyebrow:
+      section === "stations" || section === "riders" || section === "owners" ? undefined : resourceTitle,
     summary,
+    groups: groups.length > 0 ? groups : undefined,
     rows,
     images: images.length > 0 ? images : undefined,
     row: { ...row },
   };
 }
+
+const RIDER_DETAIL_HIDDEN_FIELD_KEYS = [
+  "isActive",
+  "roleId",
+  "stationId",
+  "type",
+  "latitude",
+  "longitude",
+  "lat",
+  "lng",
+  "erasedAt",
+] as const;
+
+const OWNER_DETAIL_HIDDEN_FIELD_KEYS = [
+  ...RIDER_DETAIL_HIDDEN_FIELD_KEYS,
+  "userId",
+  "directoryKind",
+  "username",
+  "firstName",
+  "lastName",
+  "nationalId",
+  "lastLoginAt",
+  "image",
+] as const;
 
 function isRelationOrMetaKey(key: string): boolean {
   return new Set([
@@ -795,6 +1017,7 @@ function isRelationOrMetaKey(key: string): boolean {
     "role",
     "currentBattery",
     "station",
+    "warehouse",
     "battery",
     "bike",
     "swapTransaction",

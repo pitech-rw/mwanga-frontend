@@ -356,8 +356,14 @@
 
   .account-trigger-copy {
     display: grid;
-    max-width: 9rem;
+    justify-items: start;
+    max-width: 12rem;
     line-height: var(--leading-tight);
+  }
+
+  .account-trigger-copy .badge {
+    max-width: 100%;
+    text-transform: none;
   }
 
   .account-trigger-copy strong {

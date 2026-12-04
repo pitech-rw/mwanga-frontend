@@ -1,6 +1,7 @@
 import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
 import type { Section } from "./nav";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
+import { BIKE_STATUS_VALUES } from "./bike-status";
 import { walletHolderCell } from "./wallet-row-helpers";
 import { buildUsersTableFilters, USERS_TABLE_SORT_OPTIONS } from "./users-table-filters";
 
@@ -28,6 +29,7 @@ const LEDGER_KIND_VALUES = ["float_topup", "agent_topup", "swap_fee", "adjustmen
 const SECTIONS_WITH_TABLE_FILTERS: Section[] = [
   "riders",
   "stations",
+  "warehouses",
   "swaps",
   "inventory",
   "batteries",
@@ -130,49 +132,41 @@ function fieldSelectFilter(
   };
 }
 
-function riderStatusLabel(row: Row): string {
-  if (row.directoryKind === "owner") {
-    return normalizeString(row.status) || "active";
-  }
+function directoryStatusFilter(
+  labelForRow: (row: Row) => string,
+): DataTableSelectFilter<Row> {
+  return {
+    id: "status",
+    label: "Status",
+    defaultValue: "",
+    options: [
+      { value: "", label: "All statuses" },
+      { value: "active", label: "Active" },
+      { value: "inactive", label: "Inactive" },
+    ],
+    match: (row, value) => {
+      if (!value) {
+        return true;
+      }
+      return labelForRow(row) === value;
+    },
+  };
+}
+
+function directoryRiderStatusLabel(row: Row): string {
   return row.isActive === false ? "inactive" : "active";
 }
 
-function buildRidersTableFilters(): DataTableSelectFilter<Row>[] {
-  return [
-    {
-      id: "kind",
-      label: "Kind",
-      defaultValue: "",
-      options: [
-        { value: "", label: "All kinds" },
-        { value: "owner", label: "Owner" },
-        { value: "rider", label: "Rider" },
-      ],
-      match: (row, value) => {
-        if (!value) {
-          return true;
-        }
-        const kind = row.directoryKind === "owner" ? "owner" : "rider";
-        return kind === value;
-      },
-    },
-    {
-      id: "status",
-      label: "Status",
-      defaultValue: "",
-      options: [
-        { value: "", label: "All statuses" },
-        { value: "active", label: "Active" },
-        { value: "inactive", label: "Inactive" },
-      ],
-      match: (row, value) => {
-        if (!value) {
-          return true;
-        }
-        return riderStatusLabel(row) === value;
-      },
-    },
-  ];
+function directoryOwnerStatusLabel(row: Row): string {
+  return normalizeString(row.status) || "active";
+}
+
+export function buildDirectoryRiderTableFilters(): DataTableSelectFilter<Row>[] {
+  return [directoryStatusFilter(directoryRiderStatusLabel)];
+}
+
+export function buildDirectoryOwnerTableFilters(): DataTableSelectFilter<Row>[] {
+  return [directoryStatusFilter(directoryOwnerStatusLabel)];
 }
 
 function buildWalletsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
@@ -183,10 +177,10 @@ function buildWalletsTableFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
   return [
     {
       id: "holder",
-      label: "Holder",
+      label: "Type",
       defaultValue: "",
       options: [
-        { value: "", label: "All holders" },
+        { value: "", label: "All types" },
         ...holderTypes.map((value) => ({ value, label: humanizeToken(value) })),
       ],
       match: (row, value) => {
@@ -333,13 +327,21 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
     case "users":
       return buildUsersTableFilters(rows);
     case "riders":
-      return buildRidersTableFilters();
+      return buildDirectoryRiderTableFilters();
+    case "owners":
+      return buildDirectoryOwnerTableFilters();
     case "batteries":
       return [
         enumSelectFilter("status", "Status", "All statuses", BATTERY_STATUS_VALUES, rows, (row) =>
           normalizeString(row.status),
         ),
         buildBatteryPlacementFilter(),
+      ];
+    case "bikes":
+      return [
+        enumSelectFilter("status", "Status", "All statuses", BIKE_STATUS_VALUES, rows, (row) =>
+          normalizeString(row.status),
+        ),
       ];
     case "inventory":
       return [
@@ -366,6 +368,12 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
       return buildWalletsTableFilters(rows);
     case "agentTransactions":
       return buildLedgerTransactionFilters(rows);
+    case "cards": {
+      const statusFilter = fieldSelectFilter("status", "Status", "All statuses", rows, (row) =>
+        normalizeString(row.status),
+      );
+      return statusFilter ? [statusFilter] : undefined;
+    }
     default: {
       const filters = buildGenericStatusAndTypeFilters(rows);
       return filters.length > 0 ? filters : undefined;
@@ -402,7 +410,7 @@ export function resourceTableDefaultSortKey(section: Section, columns: Column<Ro
   }
 
   if (section === "swaps") {
-    return columns.some((column) => column.key === "createdAt") ? "createdAt" : null;
+    return null;
   }
 
   const sortOptions = buildResourceTableSortOptions(section, columns);

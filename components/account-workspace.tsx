@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -10,10 +11,10 @@ import { AgentSidebarNav } from "./agent-sidebar-nav";
 import { OwnerSidebarNav } from "./owner-sidebar-nav";
 import { AccountMenu } from "./account-menu";
 import { SidebarNav } from "./sidebar-nav";
-import { IconBatteryCharging, IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
+import { IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
 import { RecordDetailModal } from "./record-detail-modal";
 import { LocaleSwitch } from "./locale-switch";
-import { useT } from "./locale";
+import { useLocale, useT } from "./locale";
 import { localizedMenuItem } from "../lib/nav-i18n";
 import { useTheme } from "./theme";
 import { useToast } from "./toast";
@@ -21,6 +22,7 @@ import { getApiUrl } from "../lib/api";
 import { authFetch, clearSession, getAccessToken, getStoredUser, type AuthUser } from "../lib/auth";
 import { ProfilePanel } from "./profile-panel";
 import { ErasureRequestsPanel } from "./erasure-requests-panel";
+import { RevenuePanel } from "./revenue-panel";
 import {
   AGENT_API_MENU_ITEMS,
   API_MENU_ITEMS,
@@ -46,6 +48,11 @@ import {
   sectionHref,
   stationDetailSubRoute,
 } from "../lib/nav-path";
+import {
+  formatSwapRevenueMoney,
+  parseSwapRevenueTotals,
+  swapRevenueRangeSearch,
+} from "../lib/swap-revenue";
 import { CompanyAccountTransactionsPanel } from "./company-account-transactions-panel";
 import { StationDetailPanel } from "./station-detail-panel";
 import type { ResourceDetailPayload } from "../lib/resource-detail";
@@ -64,8 +71,29 @@ type AccountWorkspaceProps = {
   pathPrefix: string;
 };
 
+function SidebarBrandLink({ pathPrefix }: { pathPrefix: string }) {
+  const t = useT();
+  const overviewHref = sectionHref(pathPrefix, "overview");
+
+  return (
+    <Link className="brand brand--logo" href={overviewHref} aria-label={t("workspace.breadcrumbOverview")}>
+      <span className="sidebar-logo-shell">
+        <Image
+          src="/assets/logo.png"
+          alt=""
+          fill
+          className="sidebar-logo"
+          sizes="(max-width: 768px) 240px, 280px"
+          priority
+        />
+      </span>
+    </Link>
+  );
+}
+
 export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const t = useT();
+  const { locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
@@ -80,6 +108,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const [resourceReloadKey, setResourceReloadKey] = useState(0);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [overviewMonthNetRevenue, setOverviewMonthNetRevenue] = useState<number | null>(null);
   const section = sectionFromPathname(pathname, pathPrefix);
   const companyAccountTx = companyAccountTransactionsSubRoute(pathname, pathPrefix);
   const stationDetail = stationDetailSubRoute(pathname, pathPrefix);
@@ -192,6 +221,22 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         setCounts(Object.fromEntries(countResults) as Partial<Record<Section, number>>);
 
+        if (userCanAccessSection("revenue", permissions, countPortalType)) {
+          const revenueResponse = await authFetch(
+            `/reconciliation/swap-revenue${swapRevenueRangeSearch("month")}`,
+          );
+          if (revenueResponse.ok) {
+            const totals = parseSwapRevenueTotals(await revenueResponse.json());
+            if (active) {
+              setOverviewMonthNetRevenue(totals.netRevenue);
+            }
+          } else if (active) {
+            setOverviewMonthNetRevenue(null);
+          }
+        } else if (active) {
+          setOverviewMonthNetRevenue(null);
+        }
+
         setApiError(null);
       } catch (error) {
         if (!active) {
@@ -258,9 +303,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const breadcrumbLeaf = pageTitle;
   const isAgent = sessionReady && sessionUser?.type === "agent";
   const isOwner = sessionReady && sessionUser?.type === "owner";
-  type AgentSection = "topUp" | "agentTransactions" | "riders";
+  type AgentSection = "topUp" | "agentTransactions" | "riders" | "owners";
   const agentSection: AgentSection =
-    section === "riders" ? "riders" : section === "agentTransactions" ? "agentTransactions" : "topUp";
+    section === "owners"
+      ? "owners"
+      : section === "riders"
+        ? "riders"
+        : section === "agentTransactions"
+          ? "agentTransactions"
+          : "topUp";
 
   useEffect(() => {
     if (!sessionReady) {
@@ -341,15 +392,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         />
         <aside className="sidebar sidebar--agent">
           <div className="sidebar-head">
-            <div className="brand">
-              <span className="brand-mark" aria-hidden="true">
-                <IconBatteryCharging size={18} />
-              </span>
-              <span className="brand-text">
-                <span className="brand-name">Mwanga</span>
-                <span className="brand-tagline">{t("workspace.brandTaglineAgent")}</span>
-              </span>
-            </div>
+            <SidebarBrandLink pathPrefix={pathPrefix} />
             <button
               type="button"
               className="sidebar-toggle"
@@ -432,15 +475,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             <AgentTopUpPanel />
           ) : agentSection === "agentTransactions" ? (
             <AgentTransactionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
-          ) : (
+          ) : agentMenu.apiPath ? (
             <ApiResourcePanel
-              section="riders"
-              apiPath="/users/riders"
+              section={agentSection}
+              apiPath={agentMenu.apiPath}
               title={agentMenu.title}
               reloadKey={resourceReloadKey}
               onForbidden={handleForbidden}
               onDetail={setDetail}
-              onRecordsChange={(count) => setCounts((current) => ({ ...current, riders: count }))}
+              onRecordsChange={(count) => setCounts((current) => ({ ...current, [agentSection]: count }))}
               onCreateError={(message) => notify({ title: t("toast.createFailed"), message, tone: "error" })}
               onWalletTopUpSuccess={() => {
                 bumpResourceReload();
@@ -450,7 +493,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
               onResourceEditError={(message) => notify({ title: t("toast.updateFailed"), message, tone: "error" })}
               onResourceDeleteError={(message) => notify({ title: t("toast.deleteFailed"), message, tone: "error" })}
             />
-          )}
+          ) : null}
         </main>
 
         <RecordDetailModal open={detail !== null} payload={detail} onClose={() => setDetail(null)} />
@@ -468,15 +511,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       />
       <aside className="sidebar">
         <div className="sidebar-head">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <IconBatteryCharging size={18} />
-            </span>
-            <span className="brand-text">
-              <span className="brand-name">Mwanga</span>
-              <span className="brand-tagline">{t("workspace.brandTagline")}</span>
-            </span>
-          </div>
+          <SidebarBrandLink pathPrefix={pathPrefix} />
           <button
             type="button"
             className="sidebar-toggle"
@@ -653,6 +688,21 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
                 <strong>{counts.stations != null ? counts.stations.toLocaleString() : "—"}</strong>
               </article>
             ) : null}
+            {userCanAccessSection("revenue", sessionPermissions, portalUserType) ? (
+              <Link
+                className="card stat stat-link"
+                href={sectionHref(pathPrefix, "revenue")}
+                aria-label={localizedMenuItem("revenue", t).title}
+              >
+                <span>{t("revenue.netFees")}</span>
+                <strong>
+                  {overviewMonthNetRevenue != null
+                    ? formatSwapRevenueMoney(overviewMonthNetRevenue, locale)
+                    : "—"}
+                </strong>
+                <em>{t("revenue.overviewPeriod")}</em>
+              </Link>
+            ) : null}
           </section>
         ) : null}
 
@@ -674,6 +724,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "erasureRequests" ? (
           <ErasureRequestsPanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "revenue" ? (
+          <RevenuePanel onForbidden={handleForbidden} />
         ) : null}
 
         {!onProfilePage &&

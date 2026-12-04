@@ -5,6 +5,8 @@ export const createFr = {
   "create.inventory.description":
     "Les actifs sont enregistrés ici avant affectation. Les batteries reçues passent au statut entrepôt.",
   "create.inventory.submitLabel": "Réceptionner",
+  "create.inventory.chooseWarehouse": "Choisir un entrepôt…",
+  "create.inventory.loadingWarehouses": "Chargement des entrepôts…",
   "create.bikes.title": "Enregistrer une moto",
   "create.bikes.description": "Associe immatriculation et série. Laissez le propriétaire vide pour l'entrepôt.",
   "create.bikes.submitLabel": "Créer la moto",
@@ -18,12 +20,16 @@ export const createFr = {
   "create.cards.title": "Émettre une carte NFC",
   "create.cards.description": "Enregistre un jeton carte pour les conducteurs.",
   "create.cards.submitLabel": "Créer la carte",
+  "create.cards.disabledHint": "Émettez les cartes NFC depuis l'application.",
   "create.roles.title": "Créer un rôle",
   "create.roles.description": "Ajoute un rôle nommé (permissions gérées à part).",
   "create.roles.submitLabel": "Créer le rôle",
   "create.stations.title": "Ajouter une station",
   "create.stations.description": "Enregistre une station sur le réseau.",
   "create.stations.submitLabel": "Créer la station",
+  "create.warehouses.title": "Ajouter un entrepôt",
+  "create.warehouses.description": "Enregistre un lieu de stockage pour motos et batteries.",
+  "create.warehouses.submitLabel": "Créer l'entrepôt",
   "create.swaps.title": "Ouvrir un échange",
   "create.swaps.description": "Démarre une transaction à une station.",
   "create.swaps.submitLabel": "Créer l'échange",
@@ -101,6 +107,7 @@ export const createFr = {
   "create.error.fleetBikeFields": "Chaque moto doit avoir immatriculation, numéro de série et modèle.",
   "create.error.fleetBikeMin": "Ajoutez au moins une moto, ou désactivez l'enregistrement de flotte.",
   "create.error.bikePlateModel": "Les motos nécessitent une immatriculation et un modèle.",
+  "create.error.batterySerial": "Les batteries nécessitent un numéro de série.",
 
   "create.agents.intro":
     "Créez d'abord le compte dans Utilisateurs (type agent), puis associez-le ici pour ouvrir le flottant.",

@@ -7,18 +7,20 @@ import { modalsFr } from "./sections/modals-fr";
 import { errorsServerFr } from "./sections/errors-server-fr";
 import { erasureFr } from "./sections/erasure-fr";
 import { legalFr } from "./sections/legal-fr";
+import { revenueFr } from "./sections/revenue-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
   topUp: { label: "Rechargement", eyebrow: "Agent", title: "Rechargement" },
   agentTransactions: { label: "Mes transactions", eyebrow: "Agent", title: "Mes transactions" },
-  riders: { label: "Conducteurs et propriétaires", eyebrow: "Personnes", title: "Conducteurs et propriétaires" },
+  riders: { label: "Conducteurs", eyebrow: "Personnes", title: "Conducteurs" },
   stations: { label: "Stations", eyebrow: "Réseau", title: "Stations" },
+  warehouses: { label: "Entrepôts", eyebrow: "Réseau", title: "Entrepôts" },
   swaps: { label: "Échanges", eyebrow: "Registre", title: "Transactions d'échange" },
   inventory: { label: "Inventaire", eyebrow: "Entrepôt", title: "Stock entrepôt" },
   batteries: { label: "Batteries", eyebrow: "Inventaire", title: "Batteries" },
   bikes: { label: "Motos", eyebrow: "Flotte", title: "Motos" },
-  owners: { label: "Propriétaires", eyebrow: "Flotte", title: "Propriétaires de flotte" },
+  owners: { label: "Propriétaires", eyebrow: "Personnes", title: "Propriétaires de flotte" },
   agents: { label: "Agents", eyebrow: "Flotte", title: "Agents" },
   users: { label: "Utilisateurs", eyebrow: "Administration", title: "Utilisateurs" },
   erasureRequests: { label: "Demandes d'effacement", eyebrow: "Confidentialité", title: "Demandes d'effacement de compte" },
@@ -26,6 +28,7 @@ const frNavData = {
   cards: { label: "Cartes", eyebrow: "Accès", title: "Cartes NFC" },
   wallets: { label: "Portefeuilles", eyebrow: "Finance", title: "Portefeuilles" },
   companyAccounts: { label: "Comptes société", eyebrow: "Finance", title: "Comptes société" },
+  revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };
@@ -40,4 +43,5 @@ export const fr = {
   ...errorsServerFr,
   ...erasureFr,
   ...legalFr,
+  ...revenueFr,
 } as const;

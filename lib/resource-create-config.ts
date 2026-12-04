@@ -1,4 +1,5 @@
 import { BATTERY_STATUS_VALUES_CREATABLE } from "./battery-status";
+import { bikeStatusSelectOptions } from "./bike-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
 import type { ImageUploadKind } from "./upload-image";
@@ -6,7 +7,7 @@ import type { ImageUploadKind } from "./upload-image";
 /** Every dashboard section that lists API resources (excludes overview). */
 export type ResourceSection = Exclude<
   Section,
-  "overview" | "topUp" | "agentTransactions" | "erasureRequests"
+  "overview" | "topUp" | "agentTransactions" | "erasureRequests" | "revenue"
 >;
 
 export function isResourceSection(section: Section): section is ResourceSection {
@@ -14,7 +15,8 @@ export function isResourceSection(section: Section): section is ResourceSection 
     section !== "overview" &&
     section !== "topUp" &&
     section !== "agentTransactions" &&
-    section !== "erasureRequests"
+    section !== "erasureRequests" &&
+    section !== "revenue"
   );
 }
 
@@ -42,6 +44,8 @@ export type FieldSpec = {
   options?: { value: string; label: string }[];
   /** Fixed-value fields (e.g. platform currency). */
   readOnly?: boolean;
+  /** Shown in edit forms but omitted from the PATCH body. */
+  displayOnly?: boolean;
   /** Required for `image` file fields when section alone is not enough. */
   uploadKind?: ImageUploadKind;
 };
@@ -99,18 +103,20 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
         label: "Asset type",
         type: "select",
         required: true,
+        defaultValue: "bike",
         options: [
           { value: "bike", label: "Bike" },
           { value: "battery", label: "Battery" },
         ],
       },
-      { name: "plateNumber", label: "Plate number (bike)", type: "text" },
-      { name: "chassisNumber", label: "Chassis number (bike)", type: "text" },
+      { name: "plateNumber", label: "Plate number", type: "text", required: true },
+      { name: "chassisNumber", label: "Chassis number", type: "text" },
       { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text" },
-      { name: "manufacturer", label: "Manufacturer (battery)", type: "text" },
-      { name: "capacity", label: "Capacity kWh (battery)", type: "number" },
-      { name: "soc", label: "SOC % (battery)", type: "number" },
+      { name: "model", label: "Model", type: "text", required: true },
+      { name: "manufacturer", label: "Manufacturer", type: "text" },
+      { name: "batteryType", label: "Battery type", type: "text" },
+      { name: "capacity", label: "Capacity (kWh)", type: "number" },
+      { name: "soc", label: "State of charge (%)", type: "number" },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
@@ -131,6 +137,13 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
         type: "file",
         accept: "image/*",
         uploadKind: "bike",
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        defaultValue: "available",
+        options: bikeStatusSelectOptions(),
       },
     ],
   },
@@ -196,6 +209,27 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "photo", label: "Station photo", type: "file", accept: "image/*" },
       { name: "latitude", label: "Latitude", type: "number" },
       { name: "longitude", label: "Longitude", type: "number" },
+    ],
+  },
+  warehouses: {
+    section: "warehouses",
+    apiPath: "/warehouses",
+    title: "Add warehouse",
+    description: "Registers a stock location for bikes and batteries.",
+    submitLabel: "Create warehouse",
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "address", label: "Address", type: "text" },
+      { name: "phone", label: "Phone", type: "text" },
+      { name: "latitude", label: "Latitude", type: "number" },
+      { name: "longitude", label: "Longitude", type: "number" },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        options: selectOptions(["active", "inactive"]),
+      },
+      { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
   swaps: {
@@ -301,8 +335,8 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
   riders: {
     section: "riders",
     apiPath: "/owners",
-    title: "Add to directory",
-    description: "Register a fleet owner or link a rider to a fleet for agent top-up.",
+    title: "Add rider",
+    description: "Link a rider to a fleet for swaps and agent top-up.",
     submitLabel: "Save",
     fields: [],
   },
@@ -333,7 +367,8 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "overview" ||
     section === "topUp" ||
     section === "agentTransactions" ||
-    section === "erasureRequests"
+    section === "erasureRequests" ||
+    section === "revenue"
   ) {
     return null;
   }

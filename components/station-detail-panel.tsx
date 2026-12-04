@@ -222,6 +222,20 @@ export function StationDetailPanel({ stationId, pathPrefix, onForbidden }: Stati
     };
   }, [stationId, onForbidden]);
 
+  useEffect(() => {
+    if (loading || typeof window === "undefined") {
+      return;
+    }
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) {
+      return;
+    }
+    const target = document.getElementById(hash);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [loading, station]);
+
   const batteryRows = useMemo(() => {
     const packs = station?.batteries ?? [];
     return packs.map((battery) => ({

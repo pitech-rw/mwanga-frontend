@@ -7,18 +7,20 @@ import { modalsEn } from "./sections/modals-en";
 import { errorsServerEn } from "./sections/errors-server-en";
 import { erasureEn } from "./sections/erasure-en";
 import { legalEn } from "./sections/legal-en";
+import { revenueEn } from "./sections/revenue-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
   topUp: { label: "Top up", eyebrow: "Agent", title: "Top up" },
   agentTransactions: { label: "My transactions", eyebrow: "Agent", title: "My transactions" },
-  riders: { label: "Riders & owners", eyebrow: "People", title: "Riders & owners" },
+  riders: { label: "Riders", eyebrow: "People", title: "Riders" },
   stations: { label: "Stations", eyebrow: "Network", title: "Stations" },
+  warehouses: { label: "Warehouses", eyebrow: "Network", title: "Warehouses" },
   swaps: { label: "Swaps", eyebrow: "Ledger", title: "Swap transactions" },
   inventory: { label: "Inventory", eyebrow: "Warehouse", title: "Warehouse stock" },
   batteries: { label: "Batteries", eyebrow: "Inventory", title: "Batteries" },
   bikes: { label: "Bikes", eyebrow: "Fleet", title: "Bikes" },
-  owners: { label: "Owners", eyebrow: "Fleet", title: "Fleet owners" },
+  owners: { label: "Owners", eyebrow: "People", title: "Fleet owners" },
   agents: { label: "Agents", eyebrow: "Fleet", title: "Agents" },
   users: { label: "Users", eyebrow: "Administration", title: "Users" },
   erasureRequests: { label: "Erasure requests", eyebrow: "Privacy", title: "Account erasure requests" },
@@ -26,6 +28,7 @@ const enNavData = {
   cards: { label: "Cards", eyebrow: "Access", title: "NFC cards" },
   wallets: { label: "Wallets", eyebrow: "Finance", title: "Wallets" },
   companyAccounts: { label: "Company accounts", eyebrow: "Finance", title: "Company accounts" },
+  revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
 };
@@ -40,4 +43,5 @@ export const en = {
   ...errorsServerEn,
   ...erasureEn,
   ...legalEn,
+  ...revenueEn,
 } as const;

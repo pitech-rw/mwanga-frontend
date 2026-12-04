@@ -6,7 +6,8 @@ export const fieldsEn = {
   "fields.keys.batteryType": "Battery type",
   "fields.keys.status": "Status",
   "fields.keys.soc": "State of charge (%)",
-  "fields.keys.kind": "Bike",
+  "fields.keys.kind": "Asset type",
+  "fields.keys.warehouseId": "Warehouse",
   "fields.keys.plateNumber": "Plate number",
   "fields.keys.chassisNumber": "Chassis number",
   "fields.keys.notes": "Notes",
@@ -59,5 +60,11 @@ export const fieldsEn = {
   "fields.keys.isActive": "Active account",
   "fields.keys.id": "ID",
   "fields.placeholders.password": "Min. 8 characters",
-  "fields.keys.owner": "Owner"
+  "fields.keys.owner": "Owner",
+  "fields.keys.portalUser": "Portal user",
+  "fields.keys.rider": "Rider",
+  "fields.keys.swapper": "Swapper",
+  "fields.keys.station": "Station",
+  "fields.keys.reporter": "Reporter",
+  "fields.keys.offender": "Offender",
 } as const;

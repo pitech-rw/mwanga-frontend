@@ -21,6 +21,7 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   agentTransactions: PERMISSIONS.agents.read,
   riders: PERMISSIONS.riders.read,
   stations: PERMISSIONS.stations.read,
+  warehouses: PERMISSIONS.warehouses.read,
   swaps: PERMISSIONS.swaps.read,
   inventory: PERMISSIONS.inventory.read,
   batteries: PERMISSIONS.batteries.read,
@@ -32,6 +33,7 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   cards: PERMISSIONS.cards.read,
   wallets: PERMISSIONS.wallets.read,
   companyAccounts: PERMISSIONS.companyAccounts.read,
+  revenue: PERMISSIONS.reconciliation.read,
   violations: PERMISSIONS.violations.read,
   incidents: PERMISSIONS.incidents.read,
   erasureRequests: PERMISSIONS.system.admin,
@@ -48,6 +50,7 @@ export const SECTION_WRITE_PERMISSION: Record<ResourceSection, string> = {
   users: PERMISSIONS.users.write,
   roles: PERMISSIONS.roles.write,
   stations: PERMISSIONS.stations.write,
+  warehouses: PERMISSIONS.warehouses.write,
   swaps: PERMISSIONS.swaps.write,
   wallets: PERMISSIONS.wallets.write,
   companyAccounts: PERMISSIONS.companyAccounts.write,
@@ -73,12 +76,6 @@ export function userCanAccessSection(
     }
   }
 
-  if (section === "riders") {
-    return (
-      userMayUsePermission(permissions, PERMISSIONS.riders.read) ||
-      userMayUsePermission(permissions, PERMISSIONS.owners.read)
-    );
-  }
   const required = SECTION_READ_PERMISSION[section];
   if (required === null) {
     return true;

@@ -8,6 +8,7 @@ export type Section =
   | "cards"
   | "roles"
   | "stations"
+  | "warehouses"
   | "swaps"
   | "users"
   | "owners"
@@ -16,6 +17,7 @@ export type Section =
   | "incidents"
   | "wallets"
   | "companyAccounts"
+  | "revenue"
   | "inventory"
   | "erasureRequests";
 
@@ -60,10 +62,10 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
   },
   riders: {
     id: "riders",
-    label: "Riders & owners",
+    label: "Riders",
     apiPath: "/users/riders",
     eyebrow: "People",
-    title: "Riders & owners",
+    title: "Riders",
   },
   stations: {
     id: "stations",
@@ -71,6 +73,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     apiPath: "/stations",
     eyebrow: "Network",
     title: "Stations",
+  },
+  warehouses: {
+    id: "warehouses",
+    label: "Warehouses",
+    apiPath: "/warehouses",
+    eyebrow: "Network",
+    title: "Warehouses",
   },
   swaps: {
     id: "swaps",
@@ -104,7 +113,7 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     id: "owners",
     label: "Owners",
     apiPath: "/owners",
-    eyebrow: "Fleet",
+    eyebrow: "People",
     title: "Fleet owners",
   },
   agents: {
@@ -149,6 +158,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     eyebrow: "Finance",
     title: "Company accounts",
   },
+  revenue: {
+    id: "revenue",
+    label: "Revenue",
+    apiPath: null,
+    eyebrow: "Finance",
+    title: "Swap revenue",
+  },
   violations: {
     id: "violations",
     label: "Violations",
@@ -178,13 +194,17 @@ export const NAV_PRIMARY_ITEMS: MenuItem[] = [MENU_ITEM_MAP.overview];
 /** Collapsible sections — multi-item groups only (no single-link sections). */
 const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: Section[] }[] = [
   { groupKey: "network", label: "Network", sections: ["stations", "swaps"] },
-  { groupKey: "fleetInventory", label: "Fleet & inventory", sections: ["inventory", "batteries", "bikes", "agents"] },
+  {
+    groupKey: "fleetInventory",
+    label: "Fleet & inventory",
+    sections: ["warehouses", "inventory", "batteries", "bikes", "agents"],
+  },
   {
     groupKey: "peopleAccess",
     label: "People & access",
-    sections: ["users", "riders", "erasureRequests", "roles", "cards"],
+    sections: ["users", "riders", "owners", "erasureRequests", "roles", "cards"],
   },
-  { groupKey: "finance", label: "Finance", sections: ["wallets", "companyAccounts"] },
+  { groupKey: "finance", label: "Finance", sections: ["wallets", "companyAccounts", "revenue"] },
 ];
 
 export const NAV_MENU_GROUPS: NavMenuGroup[] = NAV_GROUP_SECTIONS.map(({ groupKey, label, sections }) => ({
@@ -213,6 +233,7 @@ export const AGENT_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.topUp,
   MENU_ITEM_MAP.agentTransactions,
   MENU_ITEM_MAP.riders,
+  MENU_ITEM_MAP.owners,
 ];
 
 export const AGENT_API_MENU_ITEMS = AGENT_NAV_ITEMS.filter(

@@ -47,6 +47,25 @@
     gap: var(--space-4);
   }
 
+  .revenue-screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .revenue-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .revenue-caption {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
   .stat {
     padding: var(--space-4) var(--space-5);
   }
@@ -72,6 +91,19 @@
     color: var(--color-success-fg);
     font-weight: var(--weight-medium);
     font-size: var(--text-sm);
+  }
+
+  a.stat-link {
+    text-decoration: none;
+    color: inherit;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+
+  a.stat-link:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-sm);
   }
 
   /* ---------- Bars ---------- */

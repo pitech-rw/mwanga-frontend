@@ -18,6 +18,8 @@ type CompanyAccountOption = {
   currency: string;
 };
 
+type FundingMethod = "bank_transfer" | "mobile_money" | "cash";
+
 type WalletTopUpModalProps = {
   open: boolean;
   wallet: WalletTopUpTarget | null;
@@ -39,7 +41,9 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
   const { locale } = useLocale();
   const [amount, setAmount] = useState("");
   const [companyAccountId, setCompanyAccountId] = useState("");
+  const [fundingMethod, setFundingMethod] = useState<FundingMethod>("bank_transfer");
   const [externalReference, setExternalReference] = useState("");
+  const [payerPhone, setPayerPhone] = useState("");
   const [description, setDescription] = useState("");
   const [companyAccounts, setCompanyAccounts] = useState<CompanyAccountOption[]>([]);
   const [accountsLoading, setAccountsLoading] = useState(false);
@@ -50,7 +54,9 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
     if (open && wallet) {
       setAmount("");
       setCompanyAccountId("");
+      setFundingMethod("bank_transfer");
       setExternalReference("");
+      setPayerPhone("");
       setDescription("");
       setError(null);
     }
@@ -113,9 +119,16 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
       return;
     }
 
-    const bankRef = externalReference.trim();
-    if (bankRef.length < 2) {
-      setError("Enter the bank transfer reference from the proof of payment.");
+    const needsReference = fundingMethod !== "cash";
+    const paymentRef = externalReference.trim();
+    if (needsReference && paymentRef.length < 2) {
+      setError("Enter the payment reference from the proof of payment.");
+      return;
+    }
+
+    const numberUsed = payerPhone.trim();
+    if (fundingMethod === "mobile_money" && numberUsed.length < 6) {
+      setError("Enter the mobile money number used for the payment.");
       return;
     }
 
@@ -128,7 +141,9 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
         body: JSON.stringify({
           amount: add,
           companyAccountId: accountId,
-          externalReference: bankRef,
+          fundingMethod,
+          ...(needsReference ? { externalReference: paymentRef } : {}),
+          ...(fundingMethod === "mobile_money" ? { payerPhone: numberUsed } : {}),
           description: description.trim() || undefined,
         }),
       });
@@ -156,7 +171,7 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
       open={open}
       variant="panel"
       title="Top up wallet"
-      description={`Credit float for ${wallet.ownerLabel} after verifying bank payment. Current balance: ${wallet.currentBalance.toLocaleString()} ${wallet.currency}`}
+      description={`Credit float for ${wallet.ownerLabel} after verifying the company payment. Current balance: ${wallet.currentBalance.toLocaleString()} ${wallet.currency}`}
       onClose={onClose}
       footer={
         <>
@@ -195,16 +210,46 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
         </label>
 
         <label className="field">
-          <span>Bank transfer reference</span>
-          <input
-            type="text"
-            value={externalReference}
+          <span>Payment method</span>
+          <select
+            value={fundingMethod}
             disabled={saving}
-            onChange={(event) => setExternalReference(event.target.value)}
-            placeholder="e.g. TXN-2026-00412"
-            aria-label="Bank transfer reference"
-          />
+            onChange={(event) => setFundingMethod(event.target.value as FundingMethod)}
+            aria-label="Payment method"
+          >
+            <option value="bank_transfer">Bank transfer</option>
+            <option value="mobile_money">Mobile money</option>
+            <option value="cash">Cash</option>
+          </select>
         </label>
+
+        {fundingMethod !== "cash" ? (
+          <label className="field">
+            <span>Payment reference</span>
+            <input
+              type="text"
+              value={externalReference}
+              disabled={saving}
+              onChange={(event) => setExternalReference(event.target.value)}
+              placeholder="e.g. TXN-2026-00412"
+              aria-label="Payment reference"
+            />
+          </label>
+        ) : null}
+
+        {fundingMethod === "mobile_money" ? (
+          <label className="field">
+            <span>Number used</span>
+            <input
+              type="text"
+              value={payerPhone}
+              disabled={saving}
+              onChange={(event) => setPayerPhone(event.target.value)}
+              placeholder="e.g. 243800000000"
+              aria-label="Mobile money number used"
+            />
+          </label>
+        ) : null}
 
         <label className="field">
           <span>Amount to add ({wallet.currency})</span>

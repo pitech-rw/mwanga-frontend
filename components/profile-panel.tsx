@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useT } from "./locale";
 import { roleOrUserTypeLabel } from "../lib/role-labels";
+import { Badge } from "./badge";
 
 import { FormEvent, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { userMessageForNetwork } from "../lib/api-errors";
@@ -420,7 +421,7 @@ export function ProfilePanel({
               >
                 <span className="profile-account-chip">
                   <span className="profile-account-chip-label">{t("modals.profile.fields.accountType")}</span>
-                  <span className="profile-account-chip-value">{roleOrUserTypeLabel(locale, meta.type)}</span>
+                  <Badge status={meta.type} />
                 </span>
                 <span className="profile-account-chip">
                   <span className="profile-account-chip-label">{t("modals.profile.fields.role")}</span>

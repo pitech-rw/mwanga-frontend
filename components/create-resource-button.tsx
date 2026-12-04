@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Section } from "../lib/nav";
+import { useT } from "./locale";
 import { PERMISSIONS } from "../lib/permission-strings";
 import { sectionWritePermission } from "../lib/nav-permissions";
 import { getCreateConfig } from "../lib/resource-create-config";
@@ -17,6 +18,7 @@ type CreateResourceButtonProps = {
 };
 
 export function CreateResourceButton({ section, permissions = [], onCreated, onError }: CreateResourceButtonProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const config = getCreateConfig(section);
   if (!config) {
@@ -26,7 +28,6 @@ export function CreateResourceButton({ section, permissions = [], onCreated, onE
   if (section === "riders") {
     const allowed =
       userMayUsePermission(permissions, PERMISSIONS.riders.write) ||
-      userMayUsePermission(permissions, PERMISSIONS.owners.write) ||
       userMayUsePermission(permissions, PERMISSIONS.users.write);
     if (!allowed) {
       return null;
@@ -36,6 +37,17 @@ export function CreateResourceButton({ section, permissions = [], onCreated, onE
     if (writePerm && !userMayUsePermission(permissions, writePerm)) {
       return null;
     }
+  }
+
+  if (section === "cards") {
+    const hint = t("create.cards.disabledHint");
+    return (
+      <span className="create-action-disabled" title={hint}>
+        <button type="button" className="btn icon-only primary" disabled aria-label={hint} title={hint}>
+          <IconPlus size={18} />
+        </button>
+      </span>
+    );
   }
 
   return (

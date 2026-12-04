@@ -1,6 +1,5 @@
 /** Keep in sync with `server/src/batteries/battery-status.ts`. */
 export const BATTERY_STATUS_VALUES = [
-  "warehouse",
   "offline",
   "available",
   "charging",
@@ -10,10 +9,8 @@ export const BATTERY_STATUS_VALUES = [
 
 export type BatteryStatusValue = (typeof BATTERY_STATUS_VALUES)[number];
 
-/** Register/create forms — omit warehouse; server defaults new packs to warehouse. */
-export const BATTERY_STATUS_VALUES_CREATABLE = BATTERY_STATUS_VALUES.filter(
-  (status) => status !== "warehouse",
-);
+/** Register/create forms — stock location is chosen via inventory receive, not battery status. */
+export const BATTERY_STATUS_VALUES_CREATABLE = BATTERY_STATUS_VALUES;
 
 export type BatteryCreateAttachTarget = "inventory" | "station" | "bike";
 
@@ -52,11 +49,7 @@ function selectOptions(values: readonly string[]) {
   return values.map((value) => ({ value, label: value.replace(/_/g, " ") }));
 }
 
-/** Edit form: creatable statuses plus `warehouse` when the pack is warehouse stock. */
 export function batteryStatusOptionsForEdit(row?: Record<string, unknown>) {
-  const current = typeof row?.status === "string" ? row.status : "";
-  if (current === "warehouse") {
-    return selectOptions([...BATTERY_STATUS_VALUES_CREATABLE, "warehouse"]);
-  }
+  void row;
   return selectOptions(BATTERY_STATUS_VALUES_CREATABLE);
 }

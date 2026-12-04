@@ -72,6 +72,9 @@ export const errorsServerEn = {
   "batteries.inUseRequiresBike": "In use status requires a bike assignment.",
 
   "stations.uniqueCodeFailed": "Could not assign a unique station code; try again",
+
+  "warehouses.uniqueCodeFailed": "Could not assign a unique warehouse code; try again",
+  "warehouses.hasStock": "Cannot delete a warehouse that still holds stock",
   "stations.duplicateCode": "A station with this code already exists",
   "stations.invalidUpdate": "Station could not be updated.",
 
@@ -125,6 +128,8 @@ export const errorsServerEn = {
     "Battery is mounted on a bike; complete the swap before marking damaged",
 
   "inventory.warehouseBikeNoBattery": "Warehouse bikes cannot have a battery installed",
+  "inventory.warehouseNotFound": "Warehouse not found",
+  "inventory.warehouseInactive": "Warehouse is inactive and cannot accept stock",
   "inventory.bikeReturnRequiresStation":
     "Return a bike to warehouse only after it has been checked in at a station (no rider, no battery onboard)",
   "inventory.duplicateBike": "A bike with this plate number, chassis number, or serial already exists",
@@ -149,6 +154,7 @@ export const errorsServerEn = {
   "ledger.insufficientWalletBalance": "Insufficient wallet balance",
   "ledger.floatTopUpAccounts": "Float top-up must debit company account and credit wallet",
   "ledger.floatTopUpReferenceRequired": "externalReference is required for float top-up",
+  "ledger.floatTopUpPhoneRequired": "The mobile money number used is required",
   "ledger.companyFloatCreditReferenceRequired":
     "Bank transfer reference is required to credit wallet float",
   "ledger.companyFloatSourceAccountMissing":
