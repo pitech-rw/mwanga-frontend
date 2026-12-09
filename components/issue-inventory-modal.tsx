@@ -16,7 +16,7 @@ export type InventoryIssueTarget = {
 };
 
 type OwnerOption = { id: number; name: string };
-type RiderOption = { id: number; label: string };
+type RiderOption = { id: number; label: string; ownerId: number | null | undefined };
 type StationOption = { id: number; code: string; name: string };
 type BikeOption = { id: number; plateNumber: string; serialNumber?: string };
 
@@ -109,6 +109,7 @@ export function IssueInventoryModal({
                 .map((row) => ({
                   id: row.id as number,
                   label: walletUserLabel(row),
+                  ownerId: typeof row.ownerId === "number" ? row.ownerId : null,
                 })),
             );
           }
@@ -285,7 +286,7 @@ export function IssueInventoryModal({
                 onChange={(e) => setSelectedRiderId(e.target.value ? Number(e.target.value) : null)}
               >
                 <option value="">No rider</option>
-                {riders.map((rider) => (
+                {riders.filter((rider) => rider.ownerId === selectedOwnerId).map((rider) => (
                   <option key={rider.id} value={rider.id}>
                     {rider.label}
                   </option>
