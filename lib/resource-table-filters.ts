@@ -1,4 +1,4 @@
-import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
+import type { Column, DataTableSelectFilter, DataTableSortOption } from "../app/components/table/data-table";
 import type { Section } from "./nav";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
 import { BIKE_STATUS_VALUES } from "./bike-status";

@@ -1,12 +1,12 @@
 "use client";
 
-import { useT } from "../../components/locale";
+import { useT } from "../components/misc/locale";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
-import { PasswordInput } from "../../components/password-input";
+import { PasswordInput } from "../components/form/password-input";
 import { resetPassword, userMessageFromApiCode } from "../../lib/auth";
 
 function ResetPasswordForm() {

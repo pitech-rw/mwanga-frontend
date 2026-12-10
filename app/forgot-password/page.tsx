@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "../../components/locale";
+import { useT } from "../components/misc/locale";
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useState } from "react";

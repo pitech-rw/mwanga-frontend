@@ -1,4 +1,4 @@
-import type { DataTableSelectFilter } from "../components/data-table";
+import type { DataTableSelectFilter } from "../app/components/table/data-table";
 
 export const USER_ACCOUNT_TYPES = [
   "admin",

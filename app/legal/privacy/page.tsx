@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
-import { useT } from "../../../components/locale";
+import { useT } from "../../components/misc/locale";
 import type { MessageKey } from "../../../lib/i18n/translate";
 
 const DEFINITIONS: MessageKey[] = [

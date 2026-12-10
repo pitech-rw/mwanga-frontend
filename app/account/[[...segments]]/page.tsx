@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AccountWorkspace } from "../../../components/account-workspace";
+import { AccountWorkspace } from "../../components/account-workspace";
 import { getMenuItem } from "../../../lib/nav";
 import { sectionFromPathname } from "../../../lib/nav-path";
 
