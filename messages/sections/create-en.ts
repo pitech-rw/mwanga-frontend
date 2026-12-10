@@ -21,6 +21,7 @@ export const createEn = {
   "create.cards.description": "Registers a card token for rider access.",
   "create.cards.submitLabel": "Create card",
   "create.cards.disabledHint": "Issue NFC cards using the app.",
+  "create.swaps.disabledHint": "Create swaps using the app.",
   "create.roles.title": "Create role",
   "create.roles.description": "Adds a named role (permissions are seeded separately).",
   "create.roles.submitLabel": "Create role",
@@ -30,10 +31,6 @@ export const createEn = {
   "create.warehouses.title": "Add warehouse",
   "create.warehouses.description": "Registers a stock location for bikes and batteries.",
   "create.warehouses.submitLabel": "Create warehouse",
-  "create.swaps.title": "Open swap",
-  "create.swaps.description":
-    "Manual admin swap record. For station operators use Operate swap (serials, SOC fee quote, verification photo).",
-  "create.swaps.submitLabel": "Create swap",
   "create.users.title": "Add user",
   "create.users.submitLabel": "Create user",
   "create.incidents.title": "Report battery incident",

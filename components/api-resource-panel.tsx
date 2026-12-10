@@ -68,7 +68,6 @@ import {
 import { AssignSwapperStationModal, type SwapperAssignTarget } from "./assign-swapper-station-modal";
 import { Badge } from "./badge";
 import { CreateResourceButton } from "./create-resource-button";
-import { OperateSwapModal, type OperateSwapSeed } from "./operate-swap-modal";
 import { DataTable, type Column } from "./data-table";
 import { TableRowActionsMenu, type TableRowMenuItem } from "./table-row-actions-menu";
 import { DeleteResourceModal } from "./delete-resource-modal";
@@ -1401,7 +1400,6 @@ function buildRowActionMenuItems(
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
-  openOperateSwap?: (seed: OperateSwapSeed) => void,
   translate?: TranslateFn,
   detailLocale?: import("../lib/locale-storage").LocaleCode,
 ): TableRowMenuItem[] {
@@ -1812,25 +1810,6 @@ function buildRowActionMenuItems(
       continue;
     }
 
-    if (def.id === TABLE_ROW_ACTION_IDS.operateSwap) {
-      const id = row.id;
-      if (typeof id !== "number" || !openOperateSwap) {
-        continue;
-      }
-      items.push({
-        id: def.id,
-        label: def.label,
-        onSelect: () =>
-          openOperateSwap({
-            swapId: id,
-            stationId: typeof row.stationId === "number" ? row.stationId : undefined,
-            bikeId: typeof row.bikeId === "number" ? row.bikeId : undefined,
-            userId: typeof row.userId === "number" ? row.userId : undefined,
-            status: typeof row.status === "string" ? row.status : undefined,
-          }),
-      });
-      continue;
-    }
   }
 
   return items;
@@ -1864,7 +1843,6 @@ function appendActionsColumn(
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
-  openOperateSwap?: (seed: OperateSwapSeed) => void,
   translate?: TranslateFn,
   detailLocale?: import("../lib/locale-storage").LocaleCode,
 ): Column<Row>[] {
@@ -1904,7 +1882,6 @@ function appendActionsColumn(
           openInventoryIssue,
           returnBatteryToInventory,
           openDirectoryResources,
-          openOperateSwap,
           translate,
           detailLocale,
         );
@@ -1939,7 +1916,6 @@ function appendActionsColumn(
           openInventoryIssue,
           returnBatteryToInventory,
           openDirectoryResources,
-          openOperateSwap,
           translate,
           detailLocale,
         );
@@ -2047,8 +2023,6 @@ export function ApiResourcePanel({
   const [rolePermissionsEdit, setRolePermissionsEdit] = useState<RolePermissionsTarget | null>(null);
   const [inventoryIssue, setInventoryIssue] = useState<InventoryIssueTarget | null>(null);
   const [directoryResources, setDirectoryResources] = useState<DirectoryResourcesTarget | null>(null);
-  const [operateSwapOpen, setOperateSwapOpen] = useState(false);
-  const [operateSwapSeed, setOperateSwapSeed] = useState<OperateSwapSeed | null>(null);
   const onForbiddenRef = useRef(onForbidden);
   const onRecordsChangeRef = useRef(onRecordsChange);
 
@@ -2306,10 +2280,6 @@ export function ApiResourcePanel({
     return rows.filter((row) => row.directoryKind !== "owner");
   }, [rows, section]);
 
-  const openOperateSwap = useCallback((seed: OperateSwapSeed) => {
-    setOperateSwapSeed(seed);
-    setOperateSwapOpen(true);
-  }, []);
 
   const wrapColumnsWithActions = useCallback(
     (base: Column<Row>[], available: TableRowActionDef[]) =>
@@ -2341,7 +2311,6 @@ export function ApiResourcePanel({
         setInventoryIssue,
         returnBatteryToInventory,
         openDirectoryResourcesModal,
-        openOperateSwap,
         t,
         locale,
       ),
@@ -2370,7 +2339,6 @@ export function ApiResourcePanel({
       openRolePermissionsModal,
       returnBatteryToInventory,
       openDirectoryResourcesModal,
-      openOperateSwap,
       t,
       locale,
     ],
@@ -2431,7 +2399,6 @@ export function ApiResourcePanel({
     openRolePermissionsModal,
     returnBatteryToInventory,
     openDirectoryResourcesModal,
-    openOperateSwap,
     rows,
     section,
     title,
@@ -2481,18 +2448,6 @@ export function ApiResourcePanel({
           <h2>{title}</h2>
           <div className="panel-head-actions">
             <span>{recordCountLabel(tableRows.length)}</span>
-            {section === "swaps" && userMayUsePermission(sessionPermissions, PERMISSIONS.swaps.operate) ? (
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  setOperateSwapSeed(null);
-                  setOperateSwapOpen(true);
-                }}
-              >
-                {t("modals.operateSwap.title")}
-              </button>
-            ) : null}
             <CreateResourceButton
               section={section}
               permissions={sessionPermissions}
@@ -2676,20 +2631,6 @@ export function ApiResourcePanel({
           onWalletDeleteSuccess?.();
         }}
         onError={onWalletDeleteError}
-      />
-
-      <OperateSwapModal
-        open={operateSwapOpen}
-        seed={operateSwapSeed}
-        onClose={() => {
-          setOperateSwapOpen(false);
-          setOperateSwapSeed(null);
-        }}
-        onSaved={() => {
-          reload();
-          onCreateSuccess?.();
-        }}
-        onError={onCreateError}
       />
 
       <IssueInventoryModal

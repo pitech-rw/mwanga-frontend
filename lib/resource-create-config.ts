@@ -20,6 +20,9 @@ export function isResourceSection(section: Section): section is ResourceSection 
   );
 }
 
+/** Resource sections that still have a web create form. Swaps are started in the station app. */
+export type CreatableResourceSection = Exclude<ResourceSection, "swaps">;
+
 export type FieldType =
   | "text"
   | "email"
@@ -69,8 +72,8 @@ function selectOptions(values: readonly string[]) {
   return values.map((value) => ({ value, label: value.replace(/_/g, " ") }));
 }
 
-/** One create form per resource section — TypeScript requires a key when `Section` gains a new API model. */
-const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
+/** One create form per creatable section — TypeScript requires a key when a new section can be created on the web. */
+const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
   batteries: {
     section: "batteries",
     apiPath: "/batteries",
@@ -232,21 +235,6 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
-  swaps: {
-    section: "swaps",
-    apiPath: "/swaps",
-    title: "Open swap",
-    description:
-      "Admin/back-office manual swap record. Operators should use **Operate swap** (POST /swaps/assign) for the live serial + SOC fee flow.",
-    submitLabel: "Create swap",
-    fields: [
-      { name: "userId", label: "Rider user ID", type: "number", required: true },
-      { name: "bikeId", label: "Bike ID", type: "number", required: true },
-      { name: "stationId", label: "Station ID", type: "number", required: true },
-      { name: "cardId", label: "Card ID", type: "number", required: true },
-      { name: "notes", label: "Notes", type: "textarea" },
-    ],
-  },
   users: {
     section: "users",
     apiPath: "/users",
@@ -368,7 +356,8 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "topUp" ||
     section === "agentTransactions" ||
     section === "erasureRequests" ||
-    section === "revenue"
+    section === "revenue" ||
+    section === "swaps"
   ) {
     return null;
   }

@@ -55,8 +55,8 @@ export function CreateResourceButton({ section, permissions = [], onCreated, onE
       <button
         type="button"
         className="btn icon-only primary"
-        aria-label={config.title}
-        title={config.title}
+        aria-label={config?.title ?? ""}
+        title={config?.title ?? ""}
         onClick={() => setOpen(true)}
       >
         <IconPlus size={18} />
