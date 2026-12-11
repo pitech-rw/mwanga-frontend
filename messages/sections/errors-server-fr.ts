@@ -59,6 +59,8 @@ export const errorsServerFr = {
 
   "wallets.ownerNotFound": "Propriétaire introuvable (id {ownerId})",
   "wallets.walletExists": "Un portefeuille existe déjà pour ce propriétaire",
+  "wallets.notEmptyOrHasHistory":
+    "Ce portefeuille ne peut pas être supprimé : il a encore un solde ou un historique",
 
   "bikes.assignOwnerBeforeRider": "Affectez un propriétaire de flotte avant d'attribuer un conducteur",
   "bikes.ownerNotFound": "Propriétaire introuvable (id {ownerId})",
@@ -94,35 +96,6 @@ export const errorsServerFr = {
   "warehouses.hasStock": "Impossible de supprimer un entrepôt qui contient encore du stock",
   "stations.duplicateCode": "Une station avec ce code existe déjà",
   "stations.invalidUpdate": "La station n'a pas pu être mise à jour.",
-
-  "swaps.incomingSerialRequired": "Le numéro de série de la batterie entrante est requis",
-  "swaps.incomingSerialMismatch":
-    "Ce numéro ne correspond pas à la batterie actuellement sur la moto sélectionnée",
-  "swaps.incomingSerialRequiredWhenMounted":
-    "incomingBatterySerialNumber est requis lorsque la moto a une batterie montée",
-  "swaps.userNotOnBike": "L'utilisateur sélectionné n'est pas affecté à cette moto",
-  "swaps.bikeNoFleetOwner": "Cette moto n'est pas affectée à un propriétaire de flotte",
-  "swaps.riderNoCard": "Le conducteur n'a pas de carte NFC active pour cet échange",
-  "swaps.noBatteryAtStation": "Aucune batterie disponible à la station sélectionnée",
-  "swaps.ownerWalletMissing": "Portefeuille propriétaire introuvable pour le paiement",
-  "swaps.sameBatteryReturnIssue": "Un échange ne peut pas rendre et émettre la même batterie",
-  "swaps.batteryOnAnotherBike": "La batterie émise est déjà montée sur une autre moto",
-  "swaps.invalidSwapOrPaymentStatus": "Statut d'échange ou de paiement invalide",
-  "swaps.createFailed": "Impossible de créer la transaction d'échange",
-  "swaps.invalidSwapStatus": "Statut d'échange invalide",
-  "swaps.invalidPaymentStatus": "Statut de paiement invalide",
-  "swaps.updateFailed": "Impossible de mettre à jour la transaction d'échange",
-  "swaps.operatorRequired": "Un opérateur d'échange valide est requis",
-  "swaps.riderUserRequired": "Un compte conducteur est requis",
-  "swaps.swapperRequired": "Un compte échangeur est requis",
-  "swaps.operatorInactive": "Le compte opérateur d'échange n'est pas actif",
-  "swaps.operatorNotAllowed": "Cet utilisateur n'est pas autorisé à opérer les échanges",
-  "swaps.riderAccountRequired": "L'utilisateur n'est pas un compte conducteur",
-  "swaps.riderInactive": "Le compte conducteur n'est pas actif",
-  "swaps.riderNoFleetOwnerShort": "Le conducteur n'est pas rattaché à une flotte",
-  "swaps.ownerUserNotLinked": "Le compte propriétaire n'est pas lié à un enregistrement Owner",
-  "swaps.cannotOperateSwap": "Cet utilisateur ne peut pas opérer d'échanges pour ce compte",
-  "swaps.accountInactive": "Le compte utilisateur n'est pas actif",
 
   "uploads.photoRequired": "Un fichier photo est requis",
   "uploads.photoTooLarge": "La photo doit faire 5 Mo ou moins",
@@ -194,10 +167,30 @@ export const errorsServerFr = {
   "ledger.transferInvalid": "Transfert entre portefeuilles invalide",
   "ledger.swapFeePositive": "Le montant des frais d'échange doit être positif",
   "ledger.currencyMismatchWalletRevenue": "Les devises portefeuille et revenus doivent correspondre",
+  "ledger.accountCodeMissing": "Le compte de revenus « {code} » n'est pas configuré",
+  "ledger.agentInactive": "Le compte agent n'est pas actif",
+  "ledger.amountPrecision": "Les montants peuvent avoir au plus deux décimales",
+  "ledger.floatTargetMustBeAgent":
+    "Le float de l'entreprise ne peut créditer qu'un portefeuille agent. Les propriétaires et conducteurs sont rechargés par un agent.",
+  "ledger.minTwoLines": "Les transactions comptables nécessitent au moins deux lignes",
+  "ledger.refundExceedsCapture": "Aucun prélèvement correspondant n'a été trouvé à rembourser",
+  "ledger.topUpTargetInactive": "Le compte du titulaire du portefeuille n'est pas actif",
+
+  "receipts.amountAboveMax": "Le montant doit être au plus {max}",
+  "receipts.amountBelowMin": "Le montant doit être au moins {min}",
+  "receipts.amountPositive": "Le montant doit être supérieur à zéro",
+  "receipts.amountStepInvalid": "Le montant doit être un multiple de {step}",
+  "receipts.discountInvalid": "Le code de réduction « {code} » n'est pas valide",
+  "receipts.invalidLocale": "Langue de reçu non prise en charge",
+  "receipts.receiptAccessDenied": "Vous ne pouvez réimprimer que les reçus que vous avez émis",
+  "receipts.receiptNotFound": "Reçu introuvable",
+  "receipts.riderWalletRequired": "Les recharges ne peuvent aller qu'à un portefeuille conducteur ou propriétaire",
+  "receipts.walletCreditZero": "Le crédit du portefeuille doit être supérieur à zéro",
 
   "agents.duplicateAgent": "Un agent avec ce compte portail ou portefeuille existe déjà",
   "agents.duplicatePortalUser": "Un agent avec ce compte portail existe déjà",
   "agents.searchTooShort": "Saisissez au moins 2 caractères",
+  "agents.floatNotEmpty": "Cet agent a encore du float dans son portefeuille ; videz-le avant de le désactiver",
   "agents.multipleNameMatches":
     "Plusieurs conducteurs ou propriétaires correspondent — utilisez le téléphone.",
   "agents.multipleNameMatchesNarrow":

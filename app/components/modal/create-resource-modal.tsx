@@ -752,7 +752,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   useEffect(() => {
     if (
       !open ||
-      (section !== "wallets" && !inventoryReceivesBike)
+      !inventoryReceivesBike
     ) {
       return;
     }
@@ -1211,7 +1211,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     return null;
   }
 
-  const needsOwnerPicker = config.section === "wallets";
   const bikeOwnerPicker = inventoryReceivesBike && bikeIssueToOwner;
   const directoryRiderFleetPicker = config.section === "riders";
   const userCreateAccountType = config.section === "users" ? values.type?.trim() ?? "" : "";
@@ -1221,7 +1220,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const submitDisabled =
     saving ||
     (config.section === "users" && !userCreateAccountTypeChosen) ||
-    (needsOwnerPicker && (walletOwnerId === null || loadingWalletUsers)) ||
     (bikeOwnerPicker && loadingWalletUsers) ||
     (config.section === "agents" && (agentUserId === null || loadingAgentUsers)) ||
     (config.section === "riders" &&
@@ -1299,11 +1297,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     setSaving(true);
     setError(null);
 
-    if (needsOwnerPicker && walletOwnerId === null) {
-      setError(t("create.error.selectFleetOwner"));
-      setSaving(false);
-      return;
-    }
 
     if (config.section === "agents") {
       if (agentUserId === null) {
@@ -1432,14 +1425,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         profileUser = saved.user;
       }
 
-      if (config.section === "wallets") {
-        body = { ownerId: walletOwnerId };
-        const balanceRaw = values.balance?.trim() ?? "";
-        if (balanceRaw) {
-          body.balance = Number(balanceRaw);
-        }
-        body.currency = DEFAULT_CURRENCY;
-      } else if (config.section === "inventory") {
+      if (config.section === "inventory") {
         const kind = inventoryReceiveKind(values);
         if (inventoryWarehouseId === null) {
           setError(t("create.inventory.chooseWarehouse"));
@@ -1949,14 +1935,13 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           </>
         ) : null}
 
-        {needsOwnerPicker ||
-        directoryRiderFleetPicker ||
+        {directoryRiderFleetPicker ||
         (bikeOwnerPicker && (!useDrawerTabs || showDrawerPanel("assignment"))) ? (
           <>
             <label className="field">
               <span>
                 {t("modals.picker.findOwner")}
-                {needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker ? (
+                {directoryRiderFleetPicker || bikeOwnerPicker ? (
                   <>
                     <span className="col-required" aria-hidden="true">
                       {" "}
@@ -1992,7 +1977,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                     ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT })
                     : ""}
                   )
-                  {needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker ? (
+                  {directoryRiderFleetPicker || bikeOwnerPicker ? (
                     <>
                       <span className="col-required" aria-hidden="true">
                         {" "}
@@ -2005,7 +1990,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                 <select
                   value={walletOwnerId != null ? String(walletOwnerId) : ""}
                   disabled={saving || filteredWalletOwners.length === 0}
-                  required={needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker}
+                  required={directoryRiderFleetPicker || bikeOwnerPicker}
                   onChange={(event) => {
                     const v = event.target.value;
                     setWalletOwnerId(v === "" ? null : Number(v));

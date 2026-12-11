@@ -16,7 +16,17 @@ type CompanyAccountOption = {
   bankName: string | null;
   accountNumber: string | null;
   currency: string;
+  /** Numeric column: may arrive as a string. */
+  balance: number | string | null;
 };
+
+function formatAccountBalance(account: CompanyAccountOption): string {
+  const balance = Number(account.balance ?? 0);
+  const amount = Number.isFinite(balance)
+    ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : "—";
+  return `${amount} ${account.currency}`;
+}
 
 type FundingMethod = "bank_transfer" | "mobile_money" | "cash";
 
@@ -203,7 +213,7 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
             {companyAccounts.map((account) => (
               <option key={account.id} value={account.id}>
                 {account.name}
-                {account.accountNumber ? ` · ${account.accountNumber}` : ""} ({account.currency})
+                {account.accountNumber ? ` · ${account.accountNumber}` : ""} — Balance: {formatAccountBalance(account)}
               </option>
             ))}
           </select>

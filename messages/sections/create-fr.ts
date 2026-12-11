@@ -39,9 +39,6 @@ export const createFr = {
   "create.violations.title": "Enregistrer une infraction",
   "create.violations.description": "Enregistre un incident de conformité ou sécurité.",
   "create.violations.submitLabel": "Créer l'infraction",
-  "create.wallets.title": "Créer un portefeuille",
-  "create.wallets.description": "Choisissez un propriétaire. Un portefeuille partagé par propriétaire.",
-  "create.wallets.submitLabel": "Créer un portefeuille",
   "create.riders.title": "Enregistrer un conducteur",
   "create.riders.description":
     "Enregistrer un compte conducteur : rattacher sa flotte et ouvrir son portefeuille.",
