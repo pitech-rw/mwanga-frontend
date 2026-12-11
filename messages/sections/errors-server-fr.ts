@@ -22,6 +22,7 @@ export const errorsServerFr = {
     "Un utilisateur avec cet e-mail, identifiant, téléphone ou NID existe déjà",
   "users.mustBeRider": "Seuls les comptes conducteur peuvent être enregistrés comme conducteurs",
   "users.riderAlreadyRegistered": "Ce conducteur est déjà enregistré",
+  "users.cannotChangeOwnType": "Vous ne pouvez pas modifier le type de votre propre compte ; demandez à un autre administrateur ou responsable de bureau",
   "users.adminAccountRequiresAdmin": "Seul un administrateur peut créer, promouvoir, modifier ou désactiver des comptes administrateur",
   "users.userNotFound": "Utilisateur introuvable (id {userId})",
   "users.swapperStationOnly": "Seuls les comptes échangeur peuvent être affectés à une station",

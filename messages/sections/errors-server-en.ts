@@ -17,6 +17,7 @@ export const errorsServerEn = {
   "users.duplicateIdentity": "A user with this email, username, phone, or national ID already exists",
   "users.mustBeRider": "Only rider accounts can be registered as riders",
   "users.riderAlreadyRegistered": "This rider is already registered",
+  "users.cannotChangeOwnType": "You can't change your own account type; ask another administrator or office manager",
   "users.adminAccountRequiresAdmin": "Only an administrator can create, promote, edit or deactivate administrator accounts",
   "users.userNotFound": "User with id {userId} not found",
   "users.swapperStationOnly": "Only swapper users can be assigned to a station",
