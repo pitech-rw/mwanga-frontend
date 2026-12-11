@@ -152,12 +152,8 @@ export function getResourceUpdateFields(
         { name: "token", label: "Token", type: "text", readOnly: true },
         { name: "serialNumber", label: "Serial number", type: "text", readOnly: true },
         { name: "type", label: "Type", type: "text", placeholder: "nfc", readOnly: true },
-        {
-          name: "status",
-          label: "Status",
-          type: "pills",
-          options: selectOptions(ENTITY_STATUS_VALUES),
-        },
+        // Status changes through the Block / Unblock row actions. Clear to remove the expiry.
+        { name: "expiresAt", label: "Expires", type: "datetime-local" },
       ];
     case "roles":
       return [{ name: "name", label: "Role name", type: "text" }];

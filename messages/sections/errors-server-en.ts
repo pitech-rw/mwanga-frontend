@@ -190,6 +190,8 @@ export const errorsServerEn = {
   "agents.profileExists": "This user already has an agent profile",
 
   "cards.duplicateCard": "An NFC card with this token or serial number already exists",
+  "cards.cardNotLinked": "This card is not linked to a rider",
+  "cards.expiryInPast": "The expiry date must be in the future",
 
   "roles.duplicateRole": "A role with this name already exists",
   "roles.unknownPermission": "Unknown permission: {names}",

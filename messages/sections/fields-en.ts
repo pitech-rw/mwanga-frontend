@@ -40,6 +40,7 @@ export const fieldsEn = {
   "fields.keys.title": "Title",
   "fields.keys.reason": "Reason",
   "fields.keys.occurredAt": "Occurred at",
+  "fields.keys.expiresAt": "Expires",
   "fields.keys.reporterId": "Reporter user ID",
   "fields.keys.offenderId": "Offender user ID",
   "fields.keys.severity": "Severity",

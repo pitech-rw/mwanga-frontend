@@ -45,6 +45,8 @@ const toneByStatus: Record<string, string> = {
   retired: "muted",
   warehouse: "info",
   cancelled: "danger",
+  blocked: "danger",
+  expired: "warning",
 };
 
 export function Badge({ status }: { status: string }) {

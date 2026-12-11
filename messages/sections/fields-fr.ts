@@ -40,6 +40,7 @@ export const fieldsFr = {
   "fields.keys.title": "Titre",
   "fields.keys.reason": "Motif",
   "fields.keys.occurredAt": "Date de l'événement",
+  "fields.keys.expiresAt": "Expire le",
   "fields.keys.reporterId": "ID rapporteur",
   "fields.keys.offenderId": "ID contrevenant",
   "fields.keys.severity": "Gravité",
