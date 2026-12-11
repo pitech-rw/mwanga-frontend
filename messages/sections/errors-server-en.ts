@@ -17,6 +17,7 @@ export const errorsServerEn = {
   "users.duplicateIdentity": "A user with this email, username, phone, or national ID already exists",
   "users.mustBeRider": "Only rider accounts can be registered as riders",
   "users.riderAlreadyRegistered": "This rider is already registered",
+  "users.adminAccountRequiresAdmin": "Only an administrator can create, promote, edit or deactivate administrator accounts",
   "users.userNotFound": "User with id {userId} not found",
   "users.swapperStationOnly": "Only swapper users can be assigned to a station",
   "users.stationNotFound": "Station with id {stationId} not found",
@@ -46,6 +47,7 @@ export const errorsServerEn = {
   "owners.portalUserMustNotHaveOwnerId": "Owner portal users must not have ownerId set",
   "owners.duplicatePortalUser": "An owner with this portal user already exists",
   "owners.duplicateIdentity": "An owner with this identity already exists",
+  "owners.riderNeedsAccount": "Only an owner with a sign-in account can also be a rider",
 
   "wallets.ownerNotFound": "Owner with id {ownerId} not found",
   "wallets.walletExists": "A wallet already exists for this owner",

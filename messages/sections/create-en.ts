@@ -116,6 +116,11 @@ export const createEn = {
   "create.bikes.riderOptional": "Optional rider assignment. Leave unset if the bike has no rider yet.",
   "create.incidents.swapOptional":
     "Optional — link this report to a swap if the damage was noticed during a handover.",
+  "create.owners.alsoRides": "Also rides their bike",
+  "create.owners.alsoRidesHelp":
+    "Tick if this owner rides one of their own bikes. They'll be listed under Riders with an Owner tag, can hold an NFC card and be put on one of their bikes. Their swaps are paid from the fleet wallet.",
+  "create.riders.ownerRidesHint":
+    "Rider owns their bike? Register them under Owners and tick 'Also rides their bike'.",
   "create.owners.registerFleet": "Register fleet bikes for this owner",
   "create.owners.fleetAutoLink": "Each bike is linked to the new owner automatically.",
   "create.owners.bikeLegend": "Bike {index}",

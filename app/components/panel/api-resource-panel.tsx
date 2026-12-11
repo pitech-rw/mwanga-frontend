@@ -1247,6 +1247,16 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
   const unassigned = t("tables.headers.unassigned");
   const fleetOwnerHeader = t("detail.labels.fleetOwner" as import("../../../lib/i18n/translate").MessageKey);
 
+  // Owners who ride their own fleet are listed as riders, tagged Owner, with "(own fleet)" as their fleet.
+  const ownerTag = t("modals.picker.ownerRiderTag");
+  const fleetLabel = (row: Row) => {
+    const label = directoryFleetOwnerLabel(row);
+    if (row.ownerOperator === true && label) {
+      return t("tables.riders.ownFleet", { name: label });
+    }
+    return label;
+  };
+
   return [
     {
       key: "name",
@@ -1256,21 +1266,31 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
         const parts = [userDisplayName(row), row.phone, row.email, row.username].map((value) =>
           cellValue(value),
         );
+        if (row.ownerOperator === true) {
+          parts.push(ownerTag);
+        }
         return parts.join(" ");
       },
-      render: (row) => userDisplayName(row),
+      render: (row) =>
+        row.ownerOperator === true ? (
+          <>
+            {userDisplayName(row)} <Badge status="owner" />
+          </>
+        ) : (
+          userDisplayName(row)
+        ),
     },
     {
       key: "fleetOwner",
       header: fleetOwnerHeader,
-      sortValue: (row) => directoryFleetOwnerLabel(row) || unassigned,
+      sortValue: (row) => fleetLabel(row) || unassigned,
       searchValue: (row) => {
-        const label = directoryFleetOwnerLabel(row);
+        const label = fleetLabel(row);
         const parts = [label, row.ownerId != null ? String(row.ownerId) : ""];
         return parts.filter(Boolean).join(" ") || unassigned;
       },
       render: (row) => {
-        const label = directoryFleetOwnerLabel(row);
+        const label = fleetLabel(row);
         return label || unassigned;
       },
     },
@@ -1320,7 +1340,7 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
   ];
 }
 
-function buildDirectoryOwnerColumns(): Column<Row>[] {
+function buildDirectoryOwnerColumns(t: TranslateFn): Column<Row>[] {
   return [
     {
       key: "name",
@@ -1328,9 +1348,20 @@ function buildDirectoryOwnerColumns(): Column<Row>[] {
       sortValue: (row) => cellValue(row.name),
       searchValue: (row) => {
         const parts = [row.name, row.phone, row.email].map((value) => cellValue(value));
+        if (row.isRider === true) {
+          parts.push(t("enums.rider"));
+        }
         return parts.join(" ");
       },
-      render: (row) => cellValue(row.name),
+      // Owners who also ride their own bikes carry a Rider tag (they are listed under Riders too).
+      render: (row) =>
+        row.isRider === true ? (
+          <>
+            {cellValue(row.name)} <Badge status="rider" />
+          </>
+        ) : (
+          cellValue(row.name)
+        ),
     },
     {
       key: "phone",
@@ -2461,7 +2492,7 @@ export function ApiResourcePanel({
     if (section === "riders") {
       base = buildDirectoryRiderColumns(t);
     } else if (section === "owners") {
-      base = buildDirectoryOwnerColumns();
+      base = buildDirectoryOwnerColumns(t);
     } else if (section === "users") {
       base = buildUserColumns();
     } else if (section === "batteries") {

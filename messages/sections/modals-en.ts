@@ -207,6 +207,7 @@ export const modalsEn = {
   "modals.picker.clearSelection": "Clear",
   "modals.picker.findOwner": "Find owner",
   "modals.picker.fleetOwner": "Fleet owner",
+  "modals.picker.ownerRiderTag": "Owner",
   "modals.picker.chooseOwner": "Choose an owner…",
   "modals.picker.searchOwnerContact": "Search by name, email, or phone…",
   "modals.picker.optionalWarehouse": "(optional — leave unset for warehouse",

@@ -5,7 +5,12 @@ import { useT } from "../misc/locale";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
-import { usersListPath } from "@/lib/users-list-query";
+import {
+  isOwnerRider,
+  RIDER_DIRECTORY_PATH,
+  riderDirectoryRows,
+  type RiderDirectoryFields,
+} from "@/lib/rider-list-format";
 import { Modal } from "./modal";
 
 export type CardRiderAssignTarget = {
@@ -15,7 +20,7 @@ export type CardRiderAssignTarget = {
   currentUserId?: number | null;
 };
 
-type UserListRow = {
+type UserListRow = RiderDirectoryFields & {
   id: number;
   username?: string;
   firstName?: string;
@@ -44,7 +49,8 @@ function cardHeading(card: CardRiderAssignTarget): string {
   return `Card #${card.id}`;
 }
 
-function riderOptionLabel(user: UserListRow): string {
+/** `ownerTag` marks an owner who rides their own fleet. */
+function riderOptionLabel(user: UserListRow, ownerTag?: string): string {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
   const uname = typeof user.username === "string" ? user.username : "";
   const email = typeof user.email === "string" ? user.email : "";
@@ -56,7 +62,8 @@ function riderOptionLabel(user: UserListRow): string {
   const main = name && uname ? `${name} (@${uname})` : name || (uname ? `@${uname}` : `User #${user.id}`);
   const tail = [email, active].filter(Boolean).join(" · ");
 
-  return tail ? `${main} — ${tail}${cardHint}` : `${main}${cardHint}`;
+  const owner = ownerTag && isOwnerRider(user) ? ` · ${ownerTag}` : "";
+  return tail ? `${main} — ${tail}${cardHint}${owner}` : `${main}${cardHint}${owner}`;
 }
 
 export function AssignCardRiderModal({
@@ -86,7 +93,7 @@ export function AssignCardRiderModal({
         setLoadingUsers(true);
       }
       try {
-        const response = await authFetch(usersListPath("rider", { registered: true }));
+        const response = await authFetch(RIDER_DIRECTORY_PATH);
 
         if (!response.ok) {
           if (active) {
@@ -102,7 +109,7 @@ export function AssignCardRiderModal({
           return;
         }
 
-        setUsers(Array.isArray(data) ? (data as UserListRow[]) : []);
+        setUsers(riderDirectoryRows<UserListRow>(data));
       } catch {
         if (active) {
           setUsers([]);
@@ -275,7 +282,7 @@ export function AssignCardRiderModal({
               <option value="">{filteredUsers.length === 0 ? "No matches" : "Choose…"}</option>
               {filteredUsers.map((user) => (
                 <option key={user.id} value={String(user.id)}>
-                  {user.id} · {riderOptionLabel(user)}
+                  {user.id} · {riderOptionLabel(user, t("modals.picker.ownerRiderTag"))}
                 </option>
               ))}
             </select>
@@ -284,7 +291,7 @@ export function AssignCardRiderModal({
 
         {selectedUser ? (
           <p className="sub">
-            Selected: <strong>{riderOptionLabel(selectedUser)}</strong>
+            Selected: <strong>{riderOptionLabel(selectedUser, t("modals.picker.ownerRiderTag"))}</strong>
           </p>
         ) : null}
       </form>

@@ -132,6 +132,8 @@ export function getResourceUpdateFields(
           type: "pills",
           options: selectOptions(ENTITY_STATUS_VALUES),
         },
+        // Owner also rides their own fleet's bikes; needs a portal user (the server refuses otherwise).
+        { name: "isRider", label: "Also rides their bike", type: "checkbox" },
         linkedName("portalUser", "Portal user", personLabel(row?.portalUser)),
       ];
     case "agents":

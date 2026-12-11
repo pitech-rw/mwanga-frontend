@@ -22,6 +22,7 @@ export const errorsServerFr = {
     "Un utilisateur avec cet e-mail, identifiant, téléphone ou NID existe déjà",
   "users.mustBeRider": "Seuls les comptes conducteur peuvent être enregistrés comme conducteurs",
   "users.riderAlreadyRegistered": "Ce conducteur est déjà enregistré",
+  "users.adminAccountRequiresAdmin": "Seul un administrateur peut créer, promouvoir, modifier ou désactiver des comptes administrateur",
   "users.userNotFound": "Utilisateur introuvable (id {userId})",
   "users.swapperStationOnly": "Seuls les comptes échangeur peuvent être affectés à une station",
   "users.stationNotFound": "Station introuvable (id {stationId})",
@@ -53,6 +54,7 @@ export const errorsServerFr = {
   "owners.portalUserMustNotHaveOwnerId": "Les comptes propriétaire portail ne doivent pas avoir ownerId",
   "owners.duplicatePortalUser": "Un propriétaire avec ce compte portail existe déjà",
   "owners.duplicateIdentity": "Un propriétaire avec cette identité existe déjà",
+  "owners.riderNeedsAccount": "Seul un propriétaire disposant d'un compte de connexion peut aussi être conducteur",
 
   "wallets.ownerNotFound": "Propriétaire introuvable (id {ownerId})",
   "wallets.walletExists": "Un portefeuille existe déjà pour ce propriétaire",

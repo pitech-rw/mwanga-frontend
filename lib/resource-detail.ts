@@ -178,6 +178,14 @@ function fillOwnerRecordDetail(
     summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), status]);
   }
 
+  usedKeys.add("isRider");
+  if (row.isRider === true) {
+    summary.push([
+      dl(translate, "detail.labels.alsoRides" as MessageKey, "Also rides"),
+      dl(translate, "detail.values.ownerRides" as MessageKey, "Rides one of their own bikes"),
+    ]);
+  }
+
   const wallet = row.wallet;
   if (wallet && typeof wallet === "object") {
     usedKeys.add("wallet");
@@ -409,6 +417,13 @@ export function buildResourceDetailPayload(
         usedKeys.add("firstName");
         usedKeys.add("lastName");
         summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+      }
+      usedKeys.add("ownerOperator");
+      if (row.ownerOperator === true) {
+        summary.push([
+          dl(translate, "detail.labels.alsoOwner" as MessageKey, "Also the owner"),
+          dl(translate, "detail.values.ridesOwnFleet" as MessageKey, "Rides their own fleet"),
+        ]);
       }
       const phone = pickString(row, "phone");
       if (phone) {

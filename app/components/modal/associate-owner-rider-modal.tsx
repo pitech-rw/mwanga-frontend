@@ -5,9 +5,16 @@ import { useT } from "@/app/components/misc/locale";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
-import { usersListPath } from "@/lib/users-list-query";
 import { RECENT_PICKER_LIMIT, recentPickerOptions } from "@/lib/recent-picker";
-import { riderListOptionLine, riderListSearchHaystack, type RiderListRow } from "@/lib/rider-list-format";
+import {
+  isOwnerRider,
+  RIDER_DIRECTORY_PATH,
+  riderDirectoryRows,
+  riderListOptionLine,
+  riderListSearchHaystack,
+  type RiderDirectoryFields,
+  type RiderListRow,
+} from "@/lib/rider-list-format";
 import { Modal } from "./modal";
 import { PickerSelectionStatus } from "@/app/components/misc/picker-selection-status";
 
@@ -53,7 +60,7 @@ export function AssociateOwnerRiderModal({
 
     const load = async () => {
       try {
-        const response = await authFetch(usersListPath("rider", { registered: true }));
+        const response = await authFetch(RIDER_DIRECTORY_PATH);
         if (!response.ok) {
           if (active) {
             setRiders([]);
@@ -65,7 +72,8 @@ export function AssociateOwnerRiderModal({
         if (!active) {
           return;
         }
-        setRiders(Array.isArray(data) ? (data as RiderListRow[]) : []);
+        // Owners who ride already ride for their own fleet; only rider accounts can be associated.
+        setRiders(riderDirectoryRows<RiderListRow & RiderDirectoryFields>(data).filter((row) => !isOwnerRider(row)));
       } catch {
         if (active) {
           setRiders([]);

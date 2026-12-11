@@ -332,6 +332,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [directoryRiderUsers, setDirectoryRiderUsers] = useState<DirectoryRiderUserRow[]>([]);
   const [loadingDirectoryRiderUsers, setLoadingDirectoryRiderUsers] = useState(false);
   const [registerOwnerFleet, setRegisterOwnerFleet] = useState(false);
+  /** Owner also rides their own fleet's bikes (owner-operator): listed under Riders, swaps paid by the fleet. */
+  const [ownerIsRider, setOwnerIsRider] = useState(false);
   const [ownerBikes, setOwnerBikes] = useState<OwnerBikeDraft[]>([emptyOwnerBike()]);
   const [files, setFiles] = useState<Record<string, File | null>>({});
   /**
@@ -458,6 +460,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       setAgentUserId(null);
       setAgentUserSearch("");
       setRegisterOwnerFleet(false);
+      setOwnerIsRider(false);
       setOwnerBikes([emptyOwnerBike()]);
       setBikeIssueToOwner(false);
       setUserStationId(null);
@@ -1471,6 +1474,9 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         body.currency = DEFAULT_CURRENCY;
       } else if (config.section === "owners") {
         body = ownerCreateBodyFromPortalUser(profileUser ?? selectedOwnerPortalUser!);
+        if (ownerIsRider) {
+          body.isRider = true;
+        }
         if (ownerBikesPayload?.length) {
           body.bikes = ownerBikesPayload;
         }
@@ -1722,7 +1728,10 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         ) : null}
 
         {config.section === "riders" && showDrawerPanel("details") ? (
-          <p className="sub">{t("create.riders.introRider")}</p>
+          <>
+            <p className="sub">{t("create.riders.introRider")}</p>
+            <p className="sub">{t("create.riders.ownerRidesHint")}</p>
+          </>
         ) : null}
 
         {config.section === "owners" && showDrawerPanel("details") ? (
@@ -1782,6 +1791,19 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                 {agentUserOptionLine(selectedOwnerPortalUser)}
               </PickerSelectionStatus>
             ) : null}
+            <label className="field field-checkbox">
+              <input
+                type="checkbox"
+                checked={ownerIsRider}
+                disabled={saving}
+                onChange={(event) => setOwnerIsRider(event.target.checked)}
+                aria-describedby="create-owner-is-rider-help"
+              />
+              <span>{t("create.owners.alsoRides")}</span>
+            </label>
+            <p className="sub" id="create-owner-is-rider-help">
+              {t("create.owners.alsoRidesHelp")}
+            </p>
           </>
         ) : null}
 

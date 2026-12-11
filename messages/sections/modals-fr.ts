@@ -205,6 +205,7 @@ export const modalsFr = {
   "modals.picker.clearSelection": "Effacer",
   "modals.picker.findOwner": "Rechercher un propriétaire",
   "modals.picker.fleetOwner": "Propriétaire de flotte",
+  "modals.picker.ownerRiderTag": "Propriétaire",
   "modals.picker.chooseOwner": "Choisir un propriétaire…",
   "modals.picker.searchOwnerContact": "Rechercher par nom, e-mail ou téléphone…",
   "modals.picker.optionalWarehouse": "(facultatif — laisser vide pour l'entrepôt",

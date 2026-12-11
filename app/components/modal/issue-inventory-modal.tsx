@@ -6,7 +6,13 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { bikeEligibleForFleetAttach, type BikeCreateListRow } from "@/lib/battery-attach-pickers";
-import { usersListPath } from "@/lib/users-list-query";
+import {
+  isOwnerRider,
+  RIDER_DIRECTORY_PATH,
+  riderDirectoryRows,
+  riderFleetOwnerId,
+  type RiderDirectoryFields,
+} from "@/lib/rider-list-format";
 import { walletUserLabel } from "@/lib/wallet-row-helpers";
 import { Modal } from "./modal";
 
@@ -17,7 +23,8 @@ export type InventoryIssueTarget = {
 };
 
 type OwnerOption = { id: number; name: string };
-type RiderOption = { id: number; label: string; ownerId: number | null | undefined };
+/** `ownerId` is the fleet the rider rides for; `ownerRider` marks an owner riding their own fleet. */
+type RiderOption = { id: number; label: string; ownerId: number | null | undefined; ownerRider: boolean };
 type StationOption = { id: number; code: string; name: string };
 type BikeOption = { id: number; plateNumber: string; serialNumber?: string };
 
@@ -81,7 +88,7 @@ export function IssueInventoryModal({
         if (target.mode === "bike") {
           const [ownersResponse, ridersResponse] = await Promise.all([
             authFetch("/owners"),
-            authFetch(usersListPath("rider", { registered: true })),
+            authFetch(RIDER_DIRECTORY_PATH),
           ]);
           if (!ownersResponse.ok) {
             throw new Error(await userMessageFromResponse("load", ownersResponse));
@@ -104,13 +111,13 @@ export function IssueInventoryModal({
           }
           if (active && Array.isArray(ridersData)) {
             setRiders(
-              ridersData
-                .map((row) => row as Record<string, unknown>)
+              riderDirectoryRows<Record<string, unknown> & RiderDirectoryFields>(ridersData)
                 .filter((row) => typeof row.id === "number")
                 .map((row) => ({
                   id: row.id as number,
                   label: walletUserLabel(row),
-                  ownerId: typeof row.ownerId === "number" ? row.ownerId : null,
+                  ownerId: riderFleetOwnerId(row),
+                  ownerRider: isOwnerRider(row),
                 })),
             );
           }
@@ -294,6 +301,7 @@ export function IssueInventoryModal({
                 {riders.filter((rider) => rider.ownerId === selectedOwnerId).map((rider) => (
                   <option key={rider.id} value={rider.id}>
                     {rider.label}
+                    {rider.ownerRider ? ` · ${t("modals.picker.ownerRiderTag")}` : ""}
                   </option>
                 ))}
               </select>

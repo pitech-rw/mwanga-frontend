@@ -117,6 +117,11 @@ export const createFr = {
   "create.bikes.riderOptional": "Affectation conducteur facultative. Laissez vide si la moto n'a pas encore de conducteur.",
   "create.incidents.swapOptional":
     "Facultatif — liez ce signalement à un échange si le dommage a été constaté lors d'une remise.",
+  "create.owners.alsoRides": "Conduit aussi sa moto",
+  "create.owners.alsoRidesHelp":
+    "Cochez si ce propriétaire conduit l'une de ses propres motos. Il apparaîtra dans Conducteurs avec l'étiquette Propriétaire, pourra recevoir une carte NFC et être affecté à l'une de ses motos. Ses échanges sont payés par le portefeuille de la flotte.",
+  "create.riders.ownerRidesHint":
+    "Le conducteur est propriétaire de sa moto ? Enregistrez-le dans Propriétaires et cochez « Conduit aussi sa moto ».",
   "create.owners.registerFleet": "Enregistrer les motos de flotte pour ce propriétaire",
   "create.owners.fleetAutoLink": "Chaque moto est liée automatiquement au nouveau propriétaire.",
   "create.owners.bikeLegend": "Moto {index}",
