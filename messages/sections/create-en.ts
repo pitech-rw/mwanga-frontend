@@ -75,6 +75,9 @@ export const createEn = {
   "create.inventory.attach.warehouse": "Keep in warehouse",
   "create.error.batteryReceivedIssueFailed":
     "Battery was received into warehouse stock but issuing it failed. Issue it from the Inventory list.",
+  "create.inventory.attach.fleetOwner": "Fleet owner",
+  "create.error.bikeReceivedIssueFailed":
+    "Bike was received into warehouse stock but issuing it to the fleet owner failed. Issue it from the Inventory list.",
   "create.batteries.attachIntro": "Choose where the pack goes after registration.",
   "create.batteries.attach.inventory": "Send to inventory",
   "create.batteries.attach.station": "Station",
@@ -108,7 +111,7 @@ export const createEn = {
   "create.error.fleetBikeFields": "Each fleet bike needs a plate number, serial number, and model.",
   "create.error.fleetBikeMin": "Add at least one fleet bike, or turn off fleet registration.",
   "create.error.bikePlateModel": "Bikes need a plate number and model.",
-  "create.error.batterySerial": "Batteries need a serial number.",
+  "create.error.batterySerial": "Batteries need a serial number and model.",
 
   "create.agents.intro":
     "Create the sign-in account under Users first (role type agent), then link it here to open float.",

@@ -1008,6 +1008,11 @@ function batteryBikePlate(row: Row): string {
   return "";
 }
 
+/** Deployed bikes only: issued to an owner, a rider, or carrying a pack. Warehouse stock is listed on the Inventory page. */
+function bikeIsDeployed(row: Row): boolean {
+  return row.ownerId != null || row.userId != null || row.currentBatteryId != null;
+}
+
 /** Deployed packs only: at a station or on a bike. Warehouse stock is listed on the Inventory page. */
 function batteryIsDeployed(row: Row): boolean {
   return row.stationId != null || (row.bike != null && typeof row.bike === "object");
@@ -2235,6 +2240,9 @@ export function ApiResourcePanel({
     }
     if (section === "batteries") {
       return rows.filter(batteryIsDeployed);
+    }
+    if (section === "bikes") {
+      return rows.filter(bikeIsDeployed);
     }
     return rows;
   }, [rows, section]);

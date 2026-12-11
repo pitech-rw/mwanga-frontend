@@ -1,4 +1,3 @@
-import { bikeStatusSelectOptions } from "./bike-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
 import type { ImageUploadKind } from "./upload-image";
@@ -20,8 +19,8 @@ export function isResourceSection(section: Section): section is ResourceSection 
 }
 
 /** Resource sections that still have a web create form. Swaps are started in the station app. */
-/** Batteries are not created directly: they are received through warehouse inventory. */
-export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries">;
+/** Batteries and bikes are not created directly: they are received through warehouse inventory. */
+export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries" | "bikes">;
 
 export type FieldType =
   | "text"
@@ -94,26 +93,6 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
       },
       { name: "plateNumber", label: "Plate number", type: "text", required: true },
       { name: "chassisNumber", label: "Chassis number", type: "text" },
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text", required: true },
-      { name: "manufacturer", label: "Manufacturer", type: "text" },
-      { name: "batteryType", label: "Battery type", type: "text" },
-      { name: "capacity", label: "Capacity (kWh)", type: "number" },
-      { name: "soc", label: "State of charge (%)", type: "number" },
-      { name: "notes", label: "Notes", type: "textarea" },
-    ],
-  },
-  bikes: {
-    section: "bikes",
-    apiPath: "/bikes",
-    title: "Register bike",
-    description: "Links a plate and serial. Leave fleet owner empty to register in warehouse inventory instead.",
-    submitLabel: "Create bike",
-    fields: [
-      { name: "plateNumber", label: "Plate number", type: "text", required: true },
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text", required: true },
-      { name: "chassisNumber", label: "Chassis number", type: "text" },
       {
         name: "image",
         label: "Bike photo (optional)",
@@ -121,13 +100,13 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
         accept: "image/*",
         uploadKind: "bike",
       },
-      {
-        name: "status",
-        label: "Status",
-        type: "select",
-        defaultValue: "available",
-        options: bikeStatusSelectOptions(),
-      },
+      { name: "serialNumber", label: "Serial number", type: "text", required: true },
+      { name: "model", label: "Model", type: "text", required: true },
+      { name: "manufacturer", label: "Manufacturer", type: "text" },
+      { name: "batteryType", label: "Battery type", type: "text" },
+      { name: "capacity", label: "Capacity (kWh)", type: "number" },
+      { name: "soc", label: "State of charge (%)", type: "number" },
+      { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
   owners: {
@@ -338,7 +317,8 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "erasureRequests" ||
     section === "revenue" ||
     section === "swaps" ||
-    section === "batteries"
+    section === "batteries" ||
+    section === "bikes"
   ) {
     return null;
   }

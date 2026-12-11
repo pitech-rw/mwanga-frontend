@@ -76,6 +76,9 @@ export const createFr = {
   "create.inventory.attach.warehouse": "Garder en entrepôt",
   "create.error.batteryReceivedIssueFailed":
     "La batterie a été réceptionnée en entrepôt mais son affectation a échoué. Affectez-la depuis la liste Inventaire.",
+  "create.inventory.attach.fleetOwner": "Propriétaire de flotte",
+  "create.error.bikeReceivedIssueFailed":
+    "La moto a été réceptionnée en entrepôt mais son affectation au propriétaire a échoué. Affectez-la depuis la liste Inventaire.",
   "create.batteries.attachIntro": "Choisissez où va le pack après l'enregistrement.",
   "create.batteries.attach.inventory": "Envoyer en entrepôt",
   "create.batteries.attach.station": "Station",
@@ -109,7 +112,7 @@ export const createFr = {
   "create.error.fleetBikeFields": "Chaque moto doit avoir immatriculation, numéro de série et modèle.",
   "create.error.fleetBikeMin": "Ajoutez au moins une moto, ou désactivez l'enregistrement de flotte.",
   "create.error.bikePlateModel": "Les motos nécessitent une immatriculation et un modèle.",
-  "create.error.batterySerial": "Les batteries nécessitent un numéro de série.",
+  "create.error.batterySerial": "Les batteries nécessitent un numéro de série et un modèle.",
 
   "create.agents.intro":
     "Créez d'abord le compte dans Utilisateurs (type agent), puis associez-le ici pour ouvrir le flottant.",
