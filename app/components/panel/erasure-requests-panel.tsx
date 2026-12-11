@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { authFetch } from "../../lib/auth";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { userDisplayName } from "../../lib/user-display";
-import { useLocale, useT } from "./locale";
-import { roleOrUserTypeLabel } from "../../lib/role-labels";
-import { DataTable, type Column } from "./data-table";
+import { authFetch } from "@/lib/auth";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { userDisplayName } from "@/lib/user-display";
+import { useLocale, useT } from "@/app/components/misc/locale";
+import { roleOrUserTypeLabel } from "@/lib/role-labels";
+import { DataTable, type Column } from "@/app/components/table/data-table";
 
 type ErasureRow = {
   id: number;

@@ -1,9 +1,9 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
-import { Modal } from "./modal/modal";
-import type { LedgerTransactionRow } from "./ledger-transaction-list";
+import { Modal } from "./modal";
+import type { LedgerTransactionRow } from "@/app/components/misc/ledger-transaction-list";
 
 type LedgerTransactionDetailModalProps = {
   open: boolean;

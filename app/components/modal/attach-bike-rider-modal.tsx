@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { usersListPath } from "../../lib/users-list-query";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { usersListPath } from "@/lib/users-list-query";
 import { Modal } from "./modal";
 
 export type BikeRiderAttachTarget = {

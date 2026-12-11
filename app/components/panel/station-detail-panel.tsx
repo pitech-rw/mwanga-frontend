@@ -1,21 +1,21 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { sectionHref } from "../../lib/nav-path";
-import { walletUserLabel } from "../../lib/wallet-row-helpers";
-import { Badge } from "./badge/badge";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { sectionHref } from "@/lib/nav-path";
+import { walletUserLabel } from "@/lib/wallet-row-helpers";
+import { Badge } from "@/app/components/badge/badge";
 import {
   buildStationDetailBatteryFilters,
   buildStationDetailOperatorFilters,
   buildStationDetailSwapFilters,
   sortOptionsFromColumns,
-} from "../../lib/resource-table-filters";
-import { DataTable, type Column } from "./data-table";
+} from "@/lib/resource-table-filters";
+import { DataTable, type Column } from "@/app/components/table/data-table";
 
 type StationOperator = {
   id: number;

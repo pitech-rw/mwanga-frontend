@@ -1,21 +1,21 @@
 "use client";
 
-import { useT } from "../locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../../lib/api-errors";
-import { authFetch } from "../../../lib/auth";
-import type { ResourceSection } from "../../../lib/resource-create-config";
-import type { FieldSpec } from "../../../lib/resource-create-config";
-import { getMenuItem } from "../../../lib/nav";
-import { localizedMenuItem } from "../../../lib/nav-i18n";
-import { localizeField } from "../../../lib/i18n/localize";
-import { buildUpdatePatchPayload, initialValuesForUpdate } from "../../../lib/resource-edit-payload";
-import { mergeUserEditExtras, userAccountType } from "../../../lib/user-update-fields";
-import { ownerOptionLine, type OwnerListRow } from "../../../lib/owner-list-format";
-import { emptyFileState, mergeUploadedFiles } from "../../../lib/resource-form-files";
-import { recordLabelForRow } from "../../../lib/resource-record-label";
-import { STATION_LOCATION_FIELD_NAMES } from "../../../lib/station-form-fields";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import type { ResourceSection } from "@/lib/resource-create-config";
+import type { FieldSpec } from "@/lib/resource-create-config";
+import { getMenuItem } from "@/lib/nav";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { localizeField } from "@/lib/i18n/localize";
+import { buildUpdatePatchPayload, initialValuesForUpdate } from "@/lib/resource-edit-payload";
+import { mergeUserEditExtras, userAccountType } from "@/lib/user-update-fields";
+import { ownerOptionLine, type OwnerListRow } from "@/lib/owner-list-format";
+import { emptyFileState, mergeUploadedFiles } from "@/lib/resource-form-files";
+import { recordLabelForRow } from "@/lib/resource-record-label";
+import { STATION_LOCATION_FIELD_NAMES } from "@/lib/station-form-fields";
 import { PlacesLocationPicker } from "../misc/places-location-picker";
 import { FieldPills } from "../badge/field-pills";
 import { ResourceFormField } from "../form/resource-form-field";

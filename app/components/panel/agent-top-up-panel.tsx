@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { DEFAULT_CURRENCY } from "../../lib/default-currency";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { DEFAULT_CURRENCY } from "@/lib/default-currency";
 
 type FloatWallet = {
   id: number;

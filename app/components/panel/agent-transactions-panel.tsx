@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { useEffect, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { LedgerTransactionList, type LedgerTransactionRow } from "./ledger-transaction-list";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { LedgerTransactionList, type LedgerTransactionRow } from "@/app/components/misc/ledger-transaction-list";
 
 type AgentTransactionsPanelProps = {
   reloadKey?: number;

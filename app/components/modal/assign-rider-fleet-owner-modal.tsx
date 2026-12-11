@@ -1,14 +1,14 @@
 "use client";
 
-import { useT } from "../misc/locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { ownerListSearchHaystack, ownerOptionLine, type OwnerListRow } from "../../lib/owner-list-format";
-import { RECENT_PICKER_LIMIT, recentPickerOptions } from "../../lib/recent-picker";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { ownerListSearchHaystack, ownerOptionLine, type OwnerListRow } from "@/lib/owner-list-format";
+import { RECENT_PICKER_LIMIT, recentPickerOptions } from "@/lib/recent-picker";
 import { Modal } from "./modal";
-import { PickerSelectionStatus } from "./picker-selection-status";
+import { PickerSelectionStatus } from "@/app/components/misc/picker-selection-status";
 
 export type RiderFleetOwnerAssignTarget = {
   id: number;

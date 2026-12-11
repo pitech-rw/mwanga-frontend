@@ -1,11 +1,11 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { useLocale, useT } from "./locale";
-import { roleOrUserTypeLabel } from "../../lib/role-labels";
-import { Modal } from "./modal/modal";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { useLocale, useT } from "@/app/components/misc/locale";
+import { roleOrUserTypeLabel } from "@/lib/role-labels";
+import { Modal } from "./modal";
 
 type CatalogEntry = { name: string; group: string };
 

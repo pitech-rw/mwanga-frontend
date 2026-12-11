@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import type { AgentWalletTopUpTarget } from "@/lib/wallet-row-helpers";
-import { Modal } from "../modal/modal";
+import { Modal } from "./modal";
 
 type AgentWalletTopUpModalProps = {
   open: boolean;

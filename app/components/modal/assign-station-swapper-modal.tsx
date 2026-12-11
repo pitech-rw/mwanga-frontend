@@ -1,14 +1,14 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { patchStationSwapperAssignments } from "../../lib/patch-station-swappers";
-import { usersListPath } from "../../lib/users-list-query";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { patchStationSwapperAssignments } from "@/lib/patch-station-swappers";
+import { usersListPath } from "@/lib/users-list-query";
 import { Modal } from "./modal";
-import { SwapperMultiPicker, type SwapperPickerRow } from "./swapper-multi-picker";
+import { SwapperMultiPicker, type SwapperPickerRow } from "@/app/components/misc/swapper-multi-picker";
 
 export type StationSwapperAssignTarget = {
   id: number;

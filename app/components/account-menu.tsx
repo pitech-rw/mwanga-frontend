@@ -11,7 +11,7 @@ import {
   IconUsers,
 } from "./icons/icon";
 import { displayName, type AuthUser } from "../../lib/auth";
-import { useLocale, useT } from "./locale";
+import { useLocale, useT } from "@/app/components/misc/locale";
 import { roleOrUserTypeLabel } from "../../lib/role-labels";
 import { Badge } from "./badge/badge";
 

@@ -3,11 +3,11 @@
 import { useT } from "../misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../../lib/api-errors";
-import { authFetch } from "../../../lib/auth";
-import { usersListPath } from "../../../lib/users-list-query";
-import { walletUserLabel } from "../../../lib/wallet-row-helpers";
-import { Modal } from "../modal/modal";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { usersListPath } from "@/lib/users-list-query";
+import { walletUserLabel } from "@/lib/wallet-row-helpers";
+import { Modal } from "./modal";
 
 export type InventoryIssueTarget = {
   inventoryId: number;

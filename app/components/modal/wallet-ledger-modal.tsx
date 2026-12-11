@@ -1,13 +1,13 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { useEffect, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import type { AccountLedgerTarget } from "../../lib/wallet-row-helpers";
-import { LedgerTransactionList, type LedgerTransactionRow } from "./ledger-transaction-list";
-import { Modal } from "./modal/modal";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import type { AccountLedgerTarget } from "@/lib/wallet-row-helpers";
+import { LedgerTransactionList, type LedgerTransactionRow } from "@/app/components/misc/ledger-transaction-list";
+import { Modal } from "./modal";
 
 type WalletLedgerModalProps = {
   open: boolean;

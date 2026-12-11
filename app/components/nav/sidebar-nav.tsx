@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { IconChevronRight, NavIcon } from "./icons/icon";
-import { NAV_MENU_GROUPS, NAV_PRIMARY_ITEMS, NAV_SECONDARY_ITEMS, type MenuItem, type Section } from "../../lib/nav";
-import { filterMenuItems, filterNavGroups } from "../../lib/nav-permissions";
-import { localizedMenuItem } from "../../lib/nav-i18n";
-import { sectionHref } from "../../lib/nav-path";
-import { useT } from "./locale";
+import { IconChevronRight, NavIcon } from "@/app/components/icons/icon";
+import { NAV_MENU_GROUPS, NAV_PRIMARY_ITEMS, NAV_SECONDARY_ITEMS, type MenuItem, type Section } from "@/lib/nav";
+import { filterMenuItems, filterNavGroups } from "@/lib/nav-permissions";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { sectionHref } from "@/lib/nav-path";
+import { useT } from "@/app/components/misc/locale";
 
 const NAV_GROUPS_STORAGE_KEY = "mwanga-nav-groups-collapsed";
 
@@ -121,7 +121,7 @@ export function SidebarNav({ section, counts, collapsed, pathPrefix, permissions
       {menuGroups.map((group) => {
         const slug = group.groupKey;
         const panelId = `nav-group-panel-${slug}`;
-        const groupLabel = t(`nav.groups.${group.groupKey}` as import("../../lib/i18n/translate").MessageKey);
+        const groupLabel = t(`nav.groups.${group.groupKey}` as import("@/lib/i18n/translate").MessageKey);
         const groupHasActive = group.items.some((item) => item.id === section);
         const isGroupOpen = collapsed || !collapsedGroups.has(slug) || groupHasActive;
 

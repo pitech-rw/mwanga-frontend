@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { authFetch } from "../../lib/auth";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import {
   formatSwapRevenueMoney,
   swapRevenueRangeSearch,
   type SwapRevenuePreset,
-} from "../../lib/swap-revenue";
-import { DataTable, type Column } from "./data-table";
-import { useLocale, useT } from "./locale";
+} from "@/lib/swap-revenue";
+import { DataTable, type Column } from "@/app/components/table/data-table";
+import { useLocale, useT } from "@/app/components/misc/locale";
 
 type RevenuePreset = SwapRevenuePreset;
 

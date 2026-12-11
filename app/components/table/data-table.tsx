@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { useMemo, useState, type ReactNode } from "react";
 import { IconSearch } from "../icons/icon";

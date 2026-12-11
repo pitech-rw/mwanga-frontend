@@ -1,14 +1,14 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import type { ResourceSection } from "../../lib/resource-create-config";
-import { getMenuItem } from "../../lib/nav";
-import { localizedMenuItem } from "../../lib/nav-i18n";
-import { recordLabelForRow } from "../../lib/resource-record-label";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import type { ResourceSection } from "@/lib/resource-create-config";
+import { getMenuItem } from "@/lib/nav";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { recordLabelForRow } from "@/lib/resource-record-label";
 import { Modal } from "./modal";
 
 type DeleteResourceModalProps = {

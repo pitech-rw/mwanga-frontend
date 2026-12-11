@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { batteryMayBeAssigned } from "../../lib/battery-status";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { batteryMayBeAssigned } from "@/lib/battery-status";
 import { Modal } from "./modal";
 
 export type BikeBatteryAttachTarget = {

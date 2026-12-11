@@ -1,10 +1,10 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
 import {
   bikeCreateOptionLine,
   bikeCreateSearchHaystack,
@@ -17,22 +17,22 @@ import {
   stationSearchHaystack,
   type BikeCreateListRow,
   type StationListRow,
-} from "../../lib/battery-attach-pickers";
+} from "@/lib/battery-attach-pickers";
 import {
   batteryCreateAttachOptionDisabled,
   batteryMayBeAssigned,
   batteryRequiredAttachTarget,
   type BatteryCreateAttachTarget,
-} from "../../lib/battery-status";
-import { localizeField } from "../../lib/i18n/localize";
-import { getMenuItem } from "../../lib/nav";
-import { localizedMenuItem } from "../../lib/nav-i18n";
-import { emptyFileState, mergeUploadedFiles } from "../../lib/resource-form-files";
-import { buildUpdatePatchPayload, initialValuesForUpdate } from "../../lib/resource-edit-payload";
-import type { FieldSpec } from "../../lib/resource-create-config";
-import { RECENT_PICKER_LIMIT, recentPickerOptions } from "../../lib/recent-picker";
-import { ResourceFormField } from "./resource-form-field";
-import { SlideOverDrawer, type SlideOverDrawerTab } from "./slide-over-drawer";
+} from "@/lib/battery-status";
+import { localizeField } from "@/lib/i18n/localize";
+import { getMenuItem } from "@/lib/nav";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { emptyFileState, mergeUploadedFiles } from "@/lib/resource-form-files";
+import { buildUpdatePatchPayload, initialValuesForUpdate } from "@/lib/resource-edit-payload";
+import type { FieldSpec } from "@/lib/resource-create-config";
+import { RECENT_PICKER_LIMIT, recentPickerOptions } from "@/lib/recent-picker";
+import { ResourceFormField } from "@/app/components/form/resource-form-field";
+import { SlideOverDrawer, type SlideOverDrawerTab } from "@/app/components/misc/slide-over-drawer";
 import type { EditResourceTarget } from "./edit-resource-modal";
 
 type EditBatteryModalProps = {

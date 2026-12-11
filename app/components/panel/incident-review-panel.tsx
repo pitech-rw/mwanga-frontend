@@ -1,12 +1,12 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { useCallback, useEffect, useState } from "react";
-import { userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { PERMISSIONS } from "../../lib/permission-strings";
-import { userMayUsePermission } from "../../lib/table-row-actions";
+import { userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permission-strings";
+import { userMayUsePermission } from "@/lib/table-row-actions";
 
 type IncidentMessage = {
   id: number;

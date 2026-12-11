@@ -1,11 +1,11 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
-import type { ResourceDetailPayload } from "../../lib/resource-detail";
-import { Badge, userTypeBadge } from "./badge/badge";
-import { IncidentReviewPanel } from "./incident-review-panel";
-import { Modal } from "./modal/modal";
+import type { ResourceDetailPayload } from "@/lib/resource-detail";
+import { Badge, userTypeBadge } from "@/app/components/badge/badge";
+import { IncidentReviewPanel } from "@/app/components/panel/incident-review-panel";
+import { Modal } from "./modal";
 
 type RecordDetailModalProps = {
   open: boolean;

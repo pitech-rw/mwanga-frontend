@@ -1,13 +1,13 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import Link from "next/link";
-import { AGENT_NAV_ITEMS } from "../../lib/nav";
-import { filterMenuItems } from "../../lib/nav-permissions";
-import { localizedMenuItem } from "../../lib/nav-i18n";
-import { sectionHref } from "../../lib/nav-path";
-import { NavIcon } from "./icons/icon";
+import { AGENT_NAV_ITEMS } from "@/lib/nav";
+import { filterMenuItems } from "@/lib/nav-permissions";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { sectionHref } from "@/lib/nav-path";
+import { NavIcon } from "@/app/components/icons/icon";
 
 type AgentSidebarNavProps = {
   section: "topUp" | "agentTransactions" | "riders" | "owners";

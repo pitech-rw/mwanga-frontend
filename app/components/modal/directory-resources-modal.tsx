@@ -1,21 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
 import {
   bikePlateLabel,
   bikeRiderLabel,
   cardSerialLabel,
   type DirectoryResourcesTarget,
-} from "../../lib/directory-resources";
-import { translateFieldKey } from "../../lib/i18n/translate";
-import { PERMISSIONS } from "../../lib/permission-strings";
-import { userMayUsePermission } from "../../lib/table-row-actions";
-import { walletUserLabel } from "../../lib/wallet-row-helpers";
-import { Badge } from "./badge/badge";
-import { useLocale, useT } from "./locale";
-import { Modal } from "./modal/modal";
+} from "@/lib/directory-resources";
+import { translateFieldKey } from "@/lib/i18n/translate";
+import { PERMISSIONS } from "@/lib/permission-strings";
+import { userMayUsePermission } from "@/lib/table-row-actions";
+import { walletUserLabel } from "@/lib/wallet-row-helpers";
+import { Badge } from "@/app/components/badge/badge";
+import { useLocale, useT } from "@/app/components/misc/locale";
+import { Modal } from "./modal";
 
 type DirectoryResourcesModalProps = {
   open: boolean;

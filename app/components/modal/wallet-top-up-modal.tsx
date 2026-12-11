@@ -1,12 +1,12 @@
 "use client";
 
-import { useLocale, useT } from "./locale";
+import { useLocale, useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import type { WalletTopUpTargetRow } from "../../lib/wallet-row-helpers";
-import { Modal } from "./modal/modal";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import type { WalletTopUpTargetRow } from "@/lib/wallet-row-helpers";
+import { Modal } from "./modal";
 
 export type WalletTopUpTarget = WalletTopUpTargetRow;
 

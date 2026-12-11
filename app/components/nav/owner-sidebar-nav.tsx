@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useT } from "./locale";
-import { OWNER_NAV_ITEMS } from "../../lib/nav";
-import { filterMenuItems } from "../../lib/nav-permissions";
-import { localizedMenuItem } from "../../lib/nav-i18n";
-import { sectionHref } from "../../lib/nav-path";
-import { NavIcon } from "./icons/icon";
-import type { Section } from "../../lib/nav";
+import { useT } from "@/app/components/misc/locale";
+import { OWNER_NAV_ITEMS } from "@/lib/nav";
+import { filterMenuItems } from "@/lib/nav-permissions";
+import { localizedMenuItem } from "@/lib/nav-i18n";
+import { sectionHref } from "@/lib/nav-path";
+import { NavIcon } from "@/app/components/icons/icon";
+import type { Section } from "@/lib/nav";
 
 type OwnerSidebarNavProps = {
   section: Section;

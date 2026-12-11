@@ -1,15 +1,15 @@
 "use client";
 
-import { useT } from "./locale";
+import { useT } from "@/app/components/misc/locale";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "../../lib/api-errors";
-import { authFetch } from "../../lib/auth";
-import { usersListPath } from "../../lib/users-list-query";
-import { RECENT_PICKER_LIMIT, recentPickerOptions } from "../../lib/recent-picker";
-import { riderListOptionLine, riderListSearchHaystack, type RiderListRow } from "../../lib/rider-list-format";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { usersListPath } from "@/lib/users-list-query";
+import { RECENT_PICKER_LIMIT, recentPickerOptions } from "@/lib/recent-picker";
+import { riderListOptionLine, riderListSearchHaystack, type RiderListRow } from "@/lib/rider-list-format";
 import { Modal } from "./modal";
-import { PickerSelectionStatus } from "./picker-selection-status";
+import { PickerSelectionStatus } from "@/app/components/misc/picker-selection-status";
 
 export type OwnerRiderAssociateTarget = {
   id: number;
