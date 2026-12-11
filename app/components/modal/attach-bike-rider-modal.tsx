@@ -14,6 +14,8 @@ export type BikeRiderAttachTarget = {
   serialNumber?: string;
   currentUserId?: number | null;
   hasBatteryInstalled?: boolean;
+  /** Fleet owner of the bike: only that owner's riders may ride it. */
+  ownerId?: number | null;
 };
 
 type UserListRow = {
@@ -24,7 +26,13 @@ type UserListRow = {
   email?: string;
   type?: string;
   isActive?: boolean;
-  assignedBikes?: unknown;
+  ownerId?: number | null;
+};
+
+type BikeListRow = {
+  id: number;
+  plateNumber?: string;
+  userId?: number | null;
 };
 
 type AttachBikeRiderModalProps = {
@@ -45,14 +53,13 @@ function bikeHeading(bike: BikeRiderAttachTarget): string {
   return `Bike #${bike.id}`;
 }
 
-function riderOptionLabel(user: UserListRow): string {
+function riderOptionLabel(user: UserListRow, otherBikePlate?: string): string {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
   const uname = typeof user.username === "string" ? user.username : "";
   const email = typeof user.email === "string" ? user.email : "";
   const active =
     user.isActive === false ? "inactive" : user.isActive === true ? "" : "";
-  const bikes = Array.isArray(user.assignedBikes) ? user.assignedBikes.length : null;
-  const bikeHint = bikes != null && bikes > 0 ? ` · ${bikes} bike(s)` : "";
+  const bikeHint = otherBikePlate ? ` · on ${otherBikePlate} (will be moved)` : "";
 
   const main = name && uname ? `${name} (@${uname})` : name || (uname ? `@${uname}` : `User #${user.id}`);
   const tail = [email, active].filter(Boolean).join(" · ");
@@ -69,6 +76,7 @@ export function AttachBikeRiderModal({
 }: AttachBikeRiderModalProps) {
   const t = useT();
   const [users, setUsers] = useState<UserListRow[]>([]);
+  const [bikes, setBikes] = useState<BikeListRow[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -87,26 +95,33 @@ export function AttachBikeRiderModal({
         setLoadingUsers(true);
       }
       try {
-        const response = await authFetch(usersListPath("rider"));
+        const [response, bikesResponse] = await Promise.all([
+          authFetch(usersListPath("rider")),
+          authFetch("/bikes"),
+        ]);
 
-        if (!response.ok) {
+        if (!response.ok || !bikesResponse.ok) {
           if (active) {
             setUsers([]);
-            setError(await userMessageFromResponse("load", response));
+            setBikes([]);
+            setError(await userMessageFromResponse("load", response.ok ? bikesResponse : response));
           }
           return;
         }
 
         const data = (await response.json()) as unknown;
+        const bikeData = (await bikesResponse.json()) as unknown;
 
         if (!active) {
           return;
         }
 
         setUsers(Array.isArray(data) ? (data as UserListRow[]) : []);
+        setBikes(Array.isArray(bikeData) ? (bikeData as BikeListRow[]) : []);
       } catch {
         if (active) {
           setUsers([]);
+          setBikes([]);
           setError(userMessageForNetwork("load"));
         }
       } finally {
@@ -123,14 +138,36 @@ export function AttachBikeRiderModal({
     };
   }, [open, bike]);
 
+  /** Plate of the other bike each rider is on (a rider rides one bike at a time). */
+  const otherBikePlateByRider = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const row of bikes) {
+      if (typeof row.userId === "number" && row.id !== bike?.id) {
+        map.set(row.userId, row.plateNumber || `Bike #${row.id}`);
+      }
+    }
+    return map;
+  }, [bike, bikes]);
+
+  // Active riders of this bike's fleet owner, free riders first; the current rider is left out.
   const eligibleUsers = useMemo(
     () =>
-      [...users].sort((a, b) => {
-        const an = riderOptionLabel(a);
-        const bn = riderOptionLabel(b);
-        return an.localeCompare(bn, undefined, { sensitivity: "base" });
-      }),
-    [users],
+      users
+        .filter(
+          (user) =>
+            user.isActive !== false &&
+            user.id !== bike?.currentUserId &&
+            (bike?.ownerId == null || user.ownerId === bike.ownerId),
+        )
+        .sort((a, b) => {
+          const aMoves = otherBikePlateByRider.has(a.id) ? 1 : 0;
+          const bMoves = otherBikePlateByRider.has(b.id) ? 1 : 0;
+          if (aMoves !== bMoves) {
+            return aMoves - bMoves;
+          }
+          return riderOptionLabel(a).localeCompare(riderOptionLabel(b), undefined, { sensitivity: "base" });
+        }),
+    [bike, otherBikePlateByRider, users],
   );
 
   const needle = query.trim().toLowerCase();
@@ -215,7 +252,7 @@ export function AttachBikeRiderModal({
       open={open}
       variant="panel"
       title="Assign rider"
-      description={`Attach a rider to ${bikeHeading(bike)}. Lists rider accounts only. Search by user ID, name, username, or email. Only userId is updated.`}
+      description={`Attach a rider to ${bikeHeading(bike)}. Lists active riders of this bike's fleet owner. A rider rides one bike at a time: picking one already on another bike moves them here.`}
       onClose={onClose}
       footer={
         <>
@@ -282,7 +319,7 @@ export function AttachBikeRiderModal({
               <option value="">{filteredUsers.length === 0 ? "No matches" : "Choose…"}</option>
               {filteredUsers.map((user) => (
                 <option key={user.id} value={String(user.id)}>
-                  {user.id} · {riderOptionLabel(user)}
+                  {user.id} · {riderOptionLabel(user, otherBikePlateByRider.get(user.id))}
                 </option>
               ))}
             </select>
@@ -291,7 +328,7 @@ export function AttachBikeRiderModal({
 
         {selectedUser ? (
           <p className="sub">
-            Selected: <strong>{riderOptionLabel(selectedUser)}</strong>
+            Selected: <strong>{riderOptionLabel(selectedUser, otherBikePlateByRider.get(selectedUser.id))}</strong>
           </p>
         ) : null}
       </form>

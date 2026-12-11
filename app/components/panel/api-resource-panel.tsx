@@ -1470,6 +1470,7 @@ function buildRowActionMenuItems(
             serialNumber,
             currentUserId,
             hasBatteryInstalled: bikeHasBattery(row),
+            ownerId: typeof row.ownerId === "number" ? row.ownerId : null,
           }),
       });
       continue;
