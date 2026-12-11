@@ -21,6 +21,7 @@ export const createFr = {
   "create.cards.description": "Enregistre un jeton carte pour les conducteurs.",
   "create.cards.submitLabel": "Créer la carte",
   "create.cards.disabledHint": "Émettez les cartes NFC depuis l'application.",
+  "create.swaps.disabledHint": "Créez des échanges depuis l'application.",
   "create.roles.title": "Créer un rôle",
   "create.roles.description": "Ajoute un rôle nommé (permissions gérées à part).",
   "create.roles.submitLabel": "Créer le rôle",
@@ -30,9 +31,6 @@ export const createFr = {
   "create.warehouses.title": "Ajouter un entrepôt",
   "create.warehouses.description": "Enregistre un lieu de stockage pour motos et batteries.",
   "create.warehouses.submitLabel": "Créer l'entrepôt",
-  "create.swaps.title": "Ouvrir un échange",
-  "create.swaps.description": "Démarre une transaction à une station.",
-  "create.swaps.submitLabel": "Créer l'échange",
   "create.users.title": "Ajouter un utilisateur",
   "create.users.submitLabel": "Créer l'utilisateur",
   "create.incidents.title": "Signaler un incident batterie",
@@ -74,6 +72,13 @@ export const createFr = {
   "create.drawer.tab.batteryDetails": "Détails pack",
   "create.drawer.tab.attachTarget": "Rattacher à",
 
+  "create.inventory.attachIntro": "Choisissez où va le pack une fois réceptionné.",
+  "create.inventory.attach.warehouse": "Garder en entrepôt",
+  "create.error.batteryReceivedIssueFailed":
+    "La batterie a été réceptionnée en entrepôt mais son affectation a échoué. Affectez-la depuis la liste Inventaire.",
+  "create.inventory.attach.fleetOwner": "Propriétaire de flotte",
+  "create.error.bikeReceivedIssueFailed":
+    "La moto a été réceptionnée en entrepôt mais son affectation au propriétaire a échoué. Affectez-la depuis la liste Inventaire.",
   "create.batteries.attachIntro": "Choisissez où va le pack après l'enregistrement.",
   "create.batteries.attach.inventory": "Envoyer en entrepôt",
   "create.batteries.attach.station": "Station",
@@ -83,10 +88,10 @@ export const createFr = {
     "Recherchez une moto de flotte sans pack (la moto doit être sortie vers un propriétaire).",
   "create.error.selectAttachStation": "Sélectionnez une station sur l'onglet Rattacher à.",
   "create.error.selectAttachBike": "Sélectionnez une moto sur l'onglet Rattacher à.",
-  "create.error.batteryOfflineNoAssign":
-    "Les packs hors ligne ou défectueux restent en entrepôt. Changez le statut ou choisissez uniquement l'entrepôt.",
-  "create.batteries.attach.offlineNote":
-    "Les packs hors ligne ou défectueux restent en entrepôt (pour un pack déjà déployé, utilisez Renvoyer en entrepôt dans Batteries).",
+  "create.error.batteryNotAssignable":
+    "Les packs défectueux, immobilisés, en maintenance ou retirés restent en entrepôt. Changez le statut ou choisissez uniquement l'entrepôt.",
+  "create.batteries.attach.notAssignableNote":
+    "Les packs défectueux, immobilisés, en maintenance ou retirés restent en entrepôt (pour un pack déjà déployé, utilisez Renvoyer en entrepôt dans Batteries).",
   "create.batteries.attach.chargingNote": "Les packs en charge doivent être affectés à une station.",
   "create.batteries.attach.inUseNote": "Les packs en utilisation doivent être affectés à une moto de flotte.",
   "create.error.batteryChargingNeedsStation":
@@ -107,7 +112,7 @@ export const createFr = {
   "create.error.fleetBikeFields": "Chaque moto doit avoir immatriculation, numéro de série et modèle.",
   "create.error.fleetBikeMin": "Ajoutez au moins une moto, ou désactivez l'enregistrement de flotte.",
   "create.error.bikePlateModel": "Les motos nécessitent une immatriculation et un modèle.",
-  "create.error.batterySerial": "Les batteries nécessitent un numéro de série.",
+  "create.error.batterySerial": "Les batteries nécessitent un numéro de série et un modèle.",
 
   "create.agents.intro":
     "Créez d'abord le compte dans Utilisateurs (type agent), puis associez-le ici pour ouvrir le flottant.",

@@ -1,4 +1,4 @@
-import type { Column, DataTableSelectFilter, DataTableSortOption } from "../components/data-table";
+import type { Column, DataTableSelectFilter, DataTableSortOption } from "../app/components/table/data-table";
 import type { Section } from "./nav";
 import { BATTERY_STATUS_VALUES } from "./battery-status";
 import { BIKE_STATUS_VALUES } from "./bike-status";
@@ -202,7 +202,6 @@ function buildBatteryPlacementFilter(): DataTableSelectFilter<Row> {
       { value: "", label: "All placements" },
       { value: "station", label: "At station" },
       { value: "bike", label: "On bike" },
-      { value: "unassigned", label: "Unassigned" },
     ],
     match: (row, value) => {
       if (!value) {
@@ -215,9 +214,6 @@ function buildBatteryPlacementFilter(): DataTableSelectFilter<Row> {
       }
       if (value === "station") {
         return atStation && !onBike;
-      }
-      if (value === "unassigned") {
-        return !onBike && !atStation;
       }
       return true;
     },

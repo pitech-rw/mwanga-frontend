@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
-import { PasswordInput } from "../components/password-input";
-import { useT } from "../components/locale";
+import { PasswordInput } from "./components/form/password-input";
+import { useT } from "./components/misc/locale";
 import { getAccessToken, getStoredUser, login, setSession } from "../lib/auth";
 
 export default function HomePage() {

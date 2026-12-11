@@ -38,7 +38,8 @@
   .badge.assigned,
   .badge.info,
   .badge.installed,
-  .badge.collected {
+  .badge.collected,
+  .badge.maintenance {
     background: var(--color-info-bg);
     border-color: var(--color-info-border);
     color: var(--color-info-fg);
@@ -47,7 +48,8 @@
   .badge.warning,
   .badge.charging,
   .badge.pending,
-  .badge.initiated {
+  .badge.initiated,
+  .badge.grounded {
     background: var(--color-warning-bg);
     border-color: var(--color-warning-border);
     color: var(--color-warning-fg);
@@ -56,11 +58,15 @@
   .badge.danger,
   .badge.faulty,
   .badge.failed,
-  .badge.offline,
   .badge.cancelled {
     background: var(--color-danger-bg);
     border-color: var(--color-danger-border);
     color: var(--color-danger-fg);
+  }
+
+  .badge.muted,
+  .badge.retired {
+    opacity: 0.65;
   }
 
   .badge.type-admin {

@@ -21,6 +21,7 @@ export const createEn = {
   "create.cards.description": "Registers a card token for rider access.",
   "create.cards.submitLabel": "Create card",
   "create.cards.disabledHint": "Issue NFC cards using the app.",
+  "create.swaps.disabledHint": "Create swaps using the app.",
   "create.roles.title": "Create role",
   "create.roles.description": "Adds a named role (permissions are seeded separately).",
   "create.roles.submitLabel": "Create role",
@@ -30,10 +31,6 @@ export const createEn = {
   "create.warehouses.title": "Add warehouse",
   "create.warehouses.description": "Registers a stock location for bikes and batteries.",
   "create.warehouses.submitLabel": "Create warehouse",
-  "create.swaps.title": "Open swap",
-  "create.swaps.description":
-    "Manual admin swap record. For station operators use Operate swap (serials, SOC fee quote, verification photo).",
-  "create.swaps.submitLabel": "Create swap",
   "create.users.title": "Add user",
   "create.users.submitLabel": "Create user",
   "create.incidents.title": "Report battery incident",
@@ -74,6 +71,13 @@ export const createEn = {
   "create.drawer.tab.batteryDetails": "Pack details",
   "create.drawer.tab.attachTarget": "Attach to",
 
+  "create.inventory.attachIntro": "Choose where the pack goes once it is received.",
+  "create.inventory.attach.warehouse": "Keep in warehouse",
+  "create.error.batteryReceivedIssueFailed":
+    "Battery was received into warehouse stock but issuing it failed. Issue it from the Inventory list.",
+  "create.inventory.attach.fleetOwner": "Fleet owner",
+  "create.error.bikeReceivedIssueFailed":
+    "Bike was received into warehouse stock but issuing it to the fleet owner failed. Issue it from the Inventory list.",
   "create.batteries.attachIntro": "Choose where the pack goes after registration.",
   "create.batteries.attach.inventory": "Send to inventory",
   "create.batteries.attach.station": "Station",
@@ -83,10 +87,10 @@ export const createEn = {
     "Search and select a fleet bike with no pack yet (bike must be issued to an owner).",
   "create.error.selectAttachStation": "Select a station on the Attach to tab.",
   "create.error.selectAttachBike": "Select a bike on the Attach to tab.",
-  "create.error.batteryOfflineNoAssign":
-    "Offline or faulty packs stay in warehouse inventory. Change status or choose warehouse inventory only.",
-  "create.batteries.attach.offlineNote":
-    "Offline or faulty packs go to warehouse inventory only (use Send to inventory on deployed packs from the Batteries list).",
+  "create.error.batteryNotAssignable":
+    "Faulty, grounded, maintenance or retired packs stay in warehouse inventory. Change status or choose warehouse inventory only.",
+  "create.batteries.attach.notAssignableNote":
+    "Faulty, grounded, maintenance or retired packs go to warehouse inventory only (use Send to inventory on deployed packs from the Batteries list).",
   "create.batteries.attach.chargingNote": "Charging packs must be assigned to a station.",
   "create.batteries.attach.inUseNote": "In-use packs must be assigned to a fleet bike.",
   "create.error.batteryChargingNeedsStation":
@@ -107,7 +111,7 @@ export const createEn = {
   "create.error.fleetBikeFields": "Each fleet bike needs a plate number, serial number, and model.",
   "create.error.fleetBikeMin": "Add at least one fleet bike, or turn off fleet registration.",
   "create.error.bikePlateModel": "Bikes need a plate number and model.",
-  "create.error.batterySerial": "Batteries need a serial number.",
+  "create.error.batterySerial": "Batteries need a serial number and model.",
 
   "create.agents.intro":
     "Create the sign-in account under Users first (role type agent), then link it here to open float.",

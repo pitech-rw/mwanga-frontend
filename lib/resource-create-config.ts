@@ -1,5 +1,3 @@
-import { BATTERY_STATUS_VALUES_CREATABLE } from "./battery-status";
-import { bikeStatusSelectOptions } from "./bike-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
 import type { ImageUploadKind } from "./upload-image";
@@ -19,6 +17,10 @@ export function isResourceSection(section: Section): section is ResourceSection 
     section !== "revenue"
   );
 }
+
+/** Resource sections that still have a web create form. Swaps are started in the station app. */
+/** Batteries and bikes are not created directly: they are received through warehouse inventory. */
+export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries" | "bikes">;
 
 export type FieldType =
   | "text"
@@ -69,28 +71,8 @@ function selectOptions(values: readonly string[]) {
   return values.map((value) => ({ value, label: value.replace(/_/g, " ") }));
 }
 
-/** One create form per resource section — TypeScript requires a key when `Section` gains a new API model. */
-const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
-  batteries: {
-    section: "batteries",
-    apiPath: "/batteries",
-    title: "Register battery",
-    submitLabel: "Create battery",
-    fields: [
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text" },
-      { name: "capacity", label: "Capacity (kWh)", type: "number" },
-      { name: "manufacturer", label: "Manufacturer", type: "text" },
-      { name: "batteryType", label: "Battery type", type: "text" },
-      {
-        name: "status",
-        label: "Status",
-        type: "select",
-        options: selectOptions(BATTERY_STATUS_VALUES_CREATABLE),
-      },
-      { name: "soc", label: "State of charge (%)", type: "number" },
-    ],
-  },
+/** One create form per creatable section — TypeScript requires a key when a new section can be created on the web. */
+const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
   inventory: {
     section: "inventory",
     apiPath: "/inventory/receive/bike",
@@ -111,26 +93,6 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
       },
       { name: "plateNumber", label: "Plate number", type: "text", required: true },
       { name: "chassisNumber", label: "Chassis number", type: "text" },
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text", required: true },
-      { name: "manufacturer", label: "Manufacturer", type: "text" },
-      { name: "batteryType", label: "Battery type", type: "text" },
-      { name: "capacity", label: "Capacity (kWh)", type: "number" },
-      { name: "soc", label: "State of charge (%)", type: "number" },
-      { name: "notes", label: "Notes", type: "textarea" },
-    ],
-  },
-  bikes: {
-    section: "bikes",
-    apiPath: "/bikes",
-    title: "Register bike",
-    description: "Links a plate and serial. Leave fleet owner empty to register in warehouse inventory instead.",
-    submitLabel: "Create bike",
-    fields: [
-      { name: "plateNumber", label: "Plate number", type: "text", required: true },
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text", required: true },
-      { name: "chassisNumber", label: "Chassis number", type: "text" },
       {
         name: "image",
         label: "Bike photo (optional)",
@@ -138,13 +100,13 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
         accept: "image/*",
         uploadKind: "bike",
       },
-      {
-        name: "status",
-        label: "Status",
-        type: "select",
-        defaultValue: "available",
-        options: bikeStatusSelectOptions(),
-      },
+      { name: "serialNumber", label: "Serial number", type: "text", required: true },
+      { name: "model", label: "Model", type: "text", required: true },
+      { name: "manufacturer", label: "Manufacturer", type: "text" },
+      { name: "batteryType", label: "Battery type", type: "text" },
+      { name: "capacity", label: "Capacity (kWh)", type: "number" },
+      { name: "soc", label: "State of charge (%)", type: "number" },
+      { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
   owners: {
@@ -229,21 +191,6 @@ const CONFIGS: Record<ResourceSection, CreateResourceConfig> = {
         type: "select",
         options: selectOptions(["active", "inactive"]),
       },
-      { name: "notes", label: "Notes", type: "textarea" },
-    ],
-  },
-  swaps: {
-    section: "swaps",
-    apiPath: "/swaps",
-    title: "Open swap",
-    description:
-      "Admin/back-office manual swap record. Operators should use **Operate swap** (POST /swaps/assign) for the live serial + SOC fee flow.",
-    submitLabel: "Create swap",
-    fields: [
-      { name: "userId", label: "Rider user ID", type: "number", required: true },
-      { name: "bikeId", label: "Bike ID", type: "number", required: true },
-      { name: "stationId", label: "Station ID", type: "number", required: true },
-      { name: "cardId", label: "Card ID", type: "number", required: true },
       { name: "notes", label: "Notes", type: "textarea" },
     ],
   },
@@ -368,7 +315,10 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "topUp" ||
     section === "agentTransactions" ||
     section === "erasureRequests" ||
-    section === "revenue"
+    section === "revenue" ||
+    section === "swaps" ||
+    section === "batteries" ||
+    section === "bikes"
   ) {
     return null;
   }

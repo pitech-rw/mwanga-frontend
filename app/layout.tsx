@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { LocaleProvider } from "../components/locale";
-import { ThemeProvider } from "../components/theme";
-import { ToastProvider } from "../components/toast";
+import { LocaleProvider } from "./components/misc/locale";
+import { ThemeProvider } from "./components/misc/theme";
+import { ToastProvider } from "./components/misc/toast";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
