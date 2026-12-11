@@ -5,6 +5,7 @@ import { useT } from "../misc/locale";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
+import { bikeEligibleForFleetAttach, type BikeCreateListRow } from "@/lib/battery-attach-pickers";
 import { usersListPath } from "@/lib/users-list-query";
 import { walletUserLabel } from "@/lib/wallet-row-helpers";
 import { Modal } from "./modal";
@@ -141,7 +142,11 @@ export function IssueInventoryModal({
             setBikes(
               data
                 .map((row) => row as Record<string, unknown>)
-                .filter((row) => typeof row.id === "number" && row.ownerId != null)
+                // Same rule as the receive form: issued to a fleet owner and no pack mounted yet.
+                .filter(
+                  (row) =>
+                    typeof row.id === "number" && bikeEligibleForFleetAttach(row as unknown as BikeCreateListRow),
+                )
                 .map((row) => ({
                   id: row.id as number,
                   plateNumber: typeof row.plateNumber === "string" ? row.plateNumber : `#${row.id}`,
@@ -322,7 +327,9 @@ export function IssueInventoryModal({
               onChange={(e) => setSelectedBikeId(e.target.value ? Number(e.target.value) : null)}
               required
             >
-              <option value="">Select bike…</option>
+              <option value="">
+                {bikes.length === 0 ? "No fleet bikes without a pack" : "Select bike…"}
+              </option>
               {bikes.map((bike) => (
                 <option key={bike.id} value={bike.id}>
                   {bike.plateNumber}

@@ -209,6 +209,8 @@ export const miscEn = {
   "detail.kwh": "{value} kWh",
 
   "tables.headers.batteryInstalled": "Battery",
+  "tables.headers.riderOwner": "Rider / owner",
+  "tables.bikes.noRiderYet": "no rider yet",
   "tables.headers.owner": "Owner",
   "tables.headers.holder": "Holder",
   "tables.headers.type": "Type",

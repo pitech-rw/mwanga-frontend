@@ -727,6 +727,25 @@ function bikeHasBattery(row: Row): boolean {
   return pack != null && typeof pack === "object";
 }
 
+type BikeHolder = { kind: "rider" | "owner"; name: string };
+
+/** The rider when one is assigned, otherwise the fleet owner (no rider yet). */
+function bikeHolder(row: Row): BikeHolder | null {
+  const rider = row.rider;
+  if (rider && typeof rider === "object") {
+    const r = rider as Record<string, unknown>;
+    const full = [r.firstName, r.lastName].filter((v) => typeof v === "string" && v.trim()).join(" ").trim();
+    const name = full || (typeof r.username === "string" ? `@${r.username}` : `User #${String(r.id ?? "")}`);
+    return { kind: "rider", name };
+  }
+  const owner = row.owner;
+  if (owner && typeof owner === "object") {
+    const name = (owner as Record<string, unknown>).name;
+    return { kind: "owner", name: typeof name === "string" && name ? name : `Owner #${String(row.ownerId ?? "")}` };
+  }
+  return null;
+}
+
 function buildBikeDataColumns(
   t: TranslateFn,
   locale: import("../../../lib/locale-storage").LocaleCode,
@@ -752,6 +771,36 @@ function buildBikeDataColumns(
       sortValue: (row) => String(row.status ?? ""),
       searchValue: (row) => String(row.status ?? ""),
       render: (row) => <Badge status={String(row.status ?? "—")} />,
+    },
+    {
+      key: "holder",
+      header: t("tables.headers.riderOwner"),
+      cellClassName: "data-table-cell-ellipsis",
+      // Bikes with a rider sort before bikes still waiting for one.
+      sortValue: (row) => {
+        const holder = bikeHolder(row);
+        return holder ? `${holder.kind === "rider" ? 0 : 1} ${holder.name.toLowerCase()}` : "2";
+      },
+      searchValue: (row) => bikeHolder(row)?.name ?? "",
+      render: (row) => {
+        const holder = bikeHolder(row);
+        if (!holder) {
+          return "—";
+        }
+        if (holder.kind === "rider") {
+          return (
+            <span className="data-table-ellipsis-inner" title={holder.name}>
+              {holder.name}
+            </span>
+          );
+        }
+        const note = t("tables.bikes.noRiderYet");
+        return (
+          <span className="data-table-ellipsis-inner" title={`${holder.name} · ${note}`}>
+            {holder.name} <span className="muted">· {note}</span>
+          </span>
+        );
+      },
     },
     {
       key: "batteryInstalled",

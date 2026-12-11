@@ -211,6 +211,8 @@ export const miscFr = {
   "detail.kwh": "{value} kWh",
 
   "tables.headers.batteryInstalled": "Batterie",
+  "tables.headers.riderOwner": "Conducteur / propriétaire",
+  "tables.bikes.noRiderYet": "pas encore de conducteur",
   "tables.headers.owner": "Propriétaire",
   "tables.headers.holder": "Titulaire",
   "tables.headers.type": "Type",
