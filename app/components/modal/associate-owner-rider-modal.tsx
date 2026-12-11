@@ -53,7 +53,7 @@ export function AssociateOwnerRiderModal({
 
     const load = async () => {
       try {
-        const response = await authFetch(usersListPath("rider"));
+        const response = await authFetch(usersListPath("rider", { registered: true }));
         if (!response.ok) {
           if (active) {
             setRiders([]);

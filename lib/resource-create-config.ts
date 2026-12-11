@@ -281,10 +281,10 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
   },
   riders: {
     section: "riders",
-    apiPath: "/owners",
-    title: "Add rider",
-    description: "Link a rider to a fleet for swaps and agent top-up.",
-    submitLabel: "Save",
+    apiPath: "/users/riders",
+    title: "Register rider",
+    description: "Register a rider account: assign its fleet and open its wallet.",
+    submitLabel: "Register rider",
     fields: [],
   },
   companyAccounts: {

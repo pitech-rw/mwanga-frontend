@@ -20,6 +20,8 @@ export const errorsServerFr = {
   "users.cannotDeactivateSelf": "Vous ne pouvez pas désactiver votre propre compte",
   "users.duplicateIdentity":
     "Un utilisateur avec cet e-mail, identifiant, téléphone ou NID existe déjà",
+  "users.mustBeRider": "Seuls les comptes conducteur peuvent être enregistrés comme conducteurs",
+  "users.riderAlreadyRegistered": "Ce conducteur est déjà enregistré",
   "users.userNotFound": "Utilisateur introuvable (id {userId})",
   "users.swapperStationOnly": "Seuls les comptes échangeur peuvent être affectés à une station",
   "users.stationNotFound": "Station introuvable (id {stationId})",

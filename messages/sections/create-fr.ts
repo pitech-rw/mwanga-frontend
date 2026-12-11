@@ -42,17 +42,12 @@ export const createFr = {
   "create.wallets.title": "Créer un portefeuille",
   "create.wallets.description": "Choisissez un propriétaire. Un portefeuille partagé par propriétaire.",
   "create.wallets.submitLabel": "Créer un portefeuille",
-  "create.riders.title": "Ajouter au répertoire",
+  "create.riders.title": "Enregistrer un conducteur",
   "create.riders.description":
-    "Enregistrer un propriétaire de flotte ou rattacher un conducteur à une flotte pour le rechargement agent.",
-  "create.riders.submitLabel": "Enregistrer",
-  "create.riders.kindLabel": "Type d'enregistrement",
-  "create.riders.kindOwner": "Propriétaire de flotte",
-  "create.riders.kindRider": "Conducteur",
-  "create.riders.introOwner":
-    "Créez d'abord les comptes portail propriétaire dans Utilisateurs, puis sélectionnez-en un ci-dessous pour ouvrir le portefeuille flotte.",
+    "Enregistrer un compte conducteur : rattacher sa flotte et ouvrir son portefeuille.",
+  "create.riders.submitLabel": "Enregistrer le conducteur",
   "create.riders.introRider":
-    "Choisissez un compte conducteur sans flotte, puis un propriétaire de flotte pour l'afficher dans ce répertoire.",
+    "Créez d'abord le compte de connexion du conducteur dans Utilisateurs, puis sélectionnez-le ci-dessous et choisissez un propriétaire de flotte pour l'enregistrer.",
   "create.companyAccounts.title": "Ajouter un compte société",
   "create.companyAccounts.description": "Enregistre un compte bancaire pour la collecte.",
   "create.companyAccounts.submitLabel": "Créer le compte",
@@ -126,4 +121,14 @@ export const createFr = {
   "create.owners.fleetAutoLink": "Chaque moto est liée automatiquement au nouveau propriétaire.",
   "create.owners.bikeLegend": "Moto {index}",
   "create.picker.unknownRider": "Conducteur inconnu",
+  "create.drawer.tab.profile": "Profil",
+  "create.profile.intro":
+    "Complétez le profil du compte avant l'enregistrement. Les champs déjà renseignés sont pré-remplis.",
+  "create.profile.pickAccountFirst": "Sélectionnez un compte dans le premier onglet pour vérifier son profil.",
+  "create.profile.phone": "Téléphone",
+  "create.profile.nationalId": "Numéro d'identité nationale",
+  "create.profile.address": "Adresse",
+  "create.profile.photo": "Photo",
+  "create.profile.incompleteSuffix": "profil incomplet",
+  "create.error.profileIncomplete": "Renseignez les champs de profil manquants dans l'onglet Profil : {fields}.",
 } as const;

@@ -86,7 +86,7 @@ export function AssignCardRiderModal({
         setLoadingUsers(true);
       }
       try {
-        const response = await authFetch(usersListPath("rider"));
+        const response = await authFetch(usersListPath("rider", { registered: true }));
 
         if (!response.ok) {
           if (active) {

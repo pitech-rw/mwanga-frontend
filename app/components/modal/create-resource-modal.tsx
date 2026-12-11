@@ -24,6 +24,13 @@ import { RECENT_PICKER_LIMIT, recentPickerOptions } from "@/lib/recent-picker";
 import { STATION_LOCATION_FIELD_NAMES } from "@/lib/station-form-fields";
 import { usersListPath } from "@/lib/users-list-query";
 import { userDisplayName } from "@/lib/user-display";
+import {
+  buildProfilePatch,
+  missingRequiredProfile,
+  profileValuesFromUser,
+  registrationProfileFields,
+  userProfileIncomplete,
+} from "@/lib/registration-profile";
 import { patchStationSwapperAssignments } from "@/lib/patch-station-swappers";
 import { PickerSelectionStatus } from "../misc/picker-selection-status";
 import { SlideOverDrawer, type SlideOverDrawerTab } from "../misc/slide-over-drawer";
@@ -37,13 +44,7 @@ type CreateResourceModalProps = {
   onError?: (message: string) => void;
 };
 
-type RiderUserRow = {
-  id: number;
-  username: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone?: string | null;
+type RiderUserRow = AgentUserRow & {
   createdAt?: string | null;
 };
 
@@ -66,7 +67,18 @@ type AgentUserRow = {
   lastName: string;
   email: string;
   phone?: string | null;
+  nationalId?: string | null;
+  address?: string | null;
+  image?: string | null;
 };
+
+type ProfileDraft = {
+  userId: number | null;
+  values: Record<string, string>;
+  photo: File | null;
+};
+
+const EMPTY_PROFILE_DRAFT: ProfileDraft = { userId: null, values: {}, photo: null };
 
 type DirectoryRiderUserRow = AgentUserRow & {
   ownerId?: number | null;
@@ -165,11 +177,12 @@ function portalUserSearchHaystack(user: AgentUserRow): string {
     .toLowerCase();
 }
 
-function agentUserOptionLine(user: AgentUserRow): string {
+function agentUserOptionLine(user: AgentUserRow, incompleteLabel?: string): string {
   const name = userDisplayName(user);
   const label = name.startsWith("Erased user #") ? name : name ? `${name} (@${user.username})` : `@${user.username}`;
   const contact = user.email ?? user.phone ?? "";
-  return contact ? `${label} · ${contact}` : label;
+  const line = contact ? `${label} · ${contact}` : label;
+  return incompleteLabel && userProfileIncomplete(user) ? `${line} · ${incompleteLabel}` : line;
 }
 
 function ownerCreateBodyFromPortalUser(user: AgentUserRow): Record<string, unknown> {
@@ -189,8 +202,8 @@ function ownerCreateBodyFromPortalUser(user: AgentUserRow): Record<string, unkno
   return body;
 }
 
-function riderUserOptionLine(user: RiderUserRow): string {
-  return agentUserOptionLine(user);
+function riderUserOptionLine(user: RiderUserRow, incompleteLabel?: string): string {
+  return agentUserOptionLine(user, incompleteLabel);
 }
 
 function stationOptionLine(station: StationListRow): string {
@@ -310,7 +323,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [agentUserSearch, setAgentUserSearch] = useState("");
   const [agentUsers, setAgentUsers] = useState<AgentUserRow[]>([]);
   const [loadingAgentUsers, setLoadingAgentUsers] = useState(false);
-  const [directoryRegisterKind, setDirectoryRegisterKind] = useState<"owner" | "rider">("owner");
   const [ownerPortalUserId, setOwnerPortalUserId] = useState<number | null>(null);
   const [ownerPortalUserSearch, setOwnerPortalUserSearch] = useState("");
   const [ownerPortalUsers, setOwnerPortalUsers] = useState<AgentUserRow[]>([]);
@@ -322,6 +334,11 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [registerOwnerFleet, setRegisterOwnerFleet] = useState(false);
   const [ownerBikes, setOwnerBikes] = useState<OwnerBikeDraft[]>([emptyOwnerBike()]);
   const [files, setFiles] = useState<Record<string, File | null>>({});
+  /**
+   * Profile gaps (phone, national ID, address, photo) filled in while registering an agent, owner or rider.
+   * Keyed by user id so picking another account starts from that account's own values.
+   */
+  const [profileDraft, setProfileDraft] = useState<ProfileDraft>(EMPTY_PROFILE_DRAFT);
   /** Receiving a bike: issue it straight to the fleet owner picked on the Assignment tab. */
   const [bikeIssueToOwner, setBikeIssueToOwner] = useState(false);
   const [userStationId, setUserStationId] = useState<number | null>(null);
@@ -359,20 +376,24 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         { id: "assignment", label: t("create.drawer.tab.assignment") },
       ];
     }
+    if (section === "agents") {
+      return [
+        { id: "details", label: t("create.drawer.tab.account") },
+        { id: "profile", label: t("create.drawer.tab.profile") },
+      ];
+    }
     if (section === "owners") {
       return [
         { id: "details", label: t("create.drawer.tab.ownerDetails") },
+        { id: "profile", label: t("create.drawer.tab.profile") },
         { id: "fleet", label: t("create.drawer.tab.fleetBikes") },
       ];
     }
     if (section === "riders") {
-      if (directoryRegisterKind === "owner") {
-        return [
-          { id: "details", label: t("create.drawer.tab.ownerDetails") },
-          { id: "fleet", label: t("create.drawer.tab.fleetBikes") },
-        ];
-      }
-      return [{ id: "details", label: t("create.drawer.tab.assignment") }];
+      return [
+        { id: "details", label: t("create.drawer.tab.assignment") },
+        { id: "profile", label: t("create.drawer.tab.profile") },
+      ];
     }
     if (section === "stations") {
       return [
@@ -384,9 +405,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     if (section === "users") {
       const tabs: SlideOverDrawerTab[] = [{ id: "details", label: t("create.drawer.tab.account") }];
       const accountType = values.type?.trim();
-      if (accountType === "rider") {
-        tabs.push({ id: "fleet", label: t("create.drawer.tab.fleetOwner") });
-      }
       if (accountType === "swapper") {
         tabs.push({ id: "station", label: t("create.drawer.tab.station") });
       }
@@ -408,7 +426,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   }, [
     batteryAttachTarget,
     bikeIssueToOwner,
-    directoryRegisterKind,
     inventoryReceivesBattery,
     inventoryReceivesBike,
     section,
@@ -430,8 +447,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         section === "riders" || section === "owners" ? {} : emptyValues(cfg),
       );
       setFiles(emptyFileState(cfg.fields));
+      setProfileDraft(EMPTY_PROFILE_DRAFT);
       setError(null);
-      setDirectoryRegisterKind("owner");
       setOwnerPortalUserId(null);
       setOwnerPortalUserSearch("");
       setDirectoryRiderUserId(null);
@@ -577,15 +594,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       return;
     }
     const accountType = values.type?.trim();
-    if (drawerTab === "fleet" && accountType !== "rider") {
-      setDrawerTab("details");
-    }
     if (drawerTab === "station" && accountType !== "swapper") {
       setDrawerTab("details");
-    }
-    if (accountType !== "rider") {
-      setWalletOwnerId(null);
-      setWalletOwnerSearch("");
     }
     if (accountType !== "swapper") {
       setUserStationId(null);
@@ -594,26 +604,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   }, [drawerTab, open, section, values.type]);
 
   useEffect(() => {
-    if (!open || section !== "riders") {
-      return;
-    }
-    setDrawerTab("details");
-    if (directoryRegisterKind === "owner") {
-      setDirectoryRiderUserId(null);
-      setDirectoryRiderUserSearch("");
-      setWalletOwnerId(null);
-      setWalletOwnerSearch("");
-      setValues({});
-    } else {
-      setOwnerPortalUserId(null);
-      setOwnerPortalUserSearch("");
-      setRegisterOwnerFleet(false);
-      setOwnerBikes([emptyOwnerBike()]);
-    }
-  }, [directoryRegisterKind, open, section]);
-
-  useEffect(() => {
-    if (!open || (section !== "owners" && section !== "riders")) {
+    if (!open || section !== "owners") {
       return;
     }
 
@@ -670,7 +661,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   }, [open, section]);
 
   useEffect(() => {
-    if (!open || section !== "riders" || directoryRegisterKind !== "rider") {
+    if (!open || section !== "riders") {
       return;
     }
 
@@ -679,7 +670,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
 
     const load = async () => {
       try {
-        const response = await authFetch(usersListPath("rider"));
+        // Candidates are rider accounts still waiting for registration.
+        const response = await authFetch(usersListPath("rider", { registered: false }));
         if (!response.ok) {
           if (active) {
             setDirectoryRiderUsers([]);
@@ -692,7 +684,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         if (!active) {
           return;
         }
-        setDirectoryRiderUsers(users.filter((user) => user.ownerId == null));
+        setDirectoryRiderUsers(users);
         setError(null);
       } catch {
         if (active) {
@@ -710,10 +702,10 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     return () => {
       active = false;
     };
-  }, [directoryRegisterKind, open, section]);
+  }, [open, section]);
 
   useEffect(() => {
-    if (!open || section !== "riders" || directoryRegisterKind !== "rider") {
+    if (!open || section !== "riders") {
       return;
     }
 
@@ -752,12 +744,12 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     return () => {
       active = false;
     };
-  }, [directoryRegisterKind, open, section]);
+  }, [open, section]);
 
   useEffect(() => {
     if (
       !open ||
-      (section !== "wallets" && section !== "users" && !inventoryReceivesBike)
+      (section !== "wallets" && !inventoryReceivesBike)
     ) {
       return;
     }
@@ -1041,9 +1033,9 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       walletOwnerSearch,
       walletOwnerId,
       (owner, needle) => ownerListSearchHaystack(owner).includes(needle),
-      inventoryReceivesBike || section === "users",
+      inventoryReceivesBike,
     );
-  }, [inventoryReceivesBike, section, walletOwnerId, walletOwnerSearch, walletOwners]);
+  }, [inventoryReceivesBike, walletOwnerId, walletOwnerSearch, walletOwners]);
 
   const selectedWalletOwner = useMemo(
     () => (walletOwnerId != null ? walletOwners.find((o) => o.id === walletOwnerId) : undefined),
@@ -1169,6 +1161,37 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     [directoryRiderUserId, directoryRiderUsers],
   );
 
+  /** The existing account being registered as an agent, owner or rider (drives the Profile tab). */
+  const registrationUser: AgentUserRow | undefined =
+    section === "agents"
+      ? selectedAgentUser
+      : section === "owners"
+        ? selectedOwnerPortalUser
+        : section === "riders"
+          ? selectedDirectoryRiderUser
+          : undefined;
+
+  const registrationUserId = registrationUser?.id ?? null;
+  const profileDraftCurrent = registrationUserId !== null && profileDraft.userId === registrationUserId;
+  const profileValues: Record<string, string> = {
+    ...profileValuesFromUser(registrationUser),
+    ...(profileDraftCurrent ? profileDraft.values : {}),
+  };
+  const profilePhoto = profileDraftCurrent ? profileDraft.photo : null;
+
+  const updateProfileDraft = (change: Partial<Omit<ProfileDraft, "userId">>) => {
+    if (registrationUserId === null) {
+      return;
+    }
+    setProfileDraft((prev) => {
+      const base =
+        prev.userId === registrationUserId ? prev : { ...EMPTY_PROFILE_DRAFT, userId: registrationUserId };
+      return { ...base, ...change, values: { ...base.values, ...change.values } };
+    });
+  };
+
+  const profileFields = useMemo(() => registrationProfileFields(t), [t]);
+
   const onStationPlaceSelected = useCallback(
     (place: { address: string; latitude: number; longitude: number }) => {
       setValues((prev) => ({
@@ -1187,11 +1210,9 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
 
   const needsOwnerPicker = config.section === "wallets";
   const bikeOwnerPicker = inventoryReceivesBike && bikeIssueToOwner;
-  const directoryRiderFleetPicker =
-    config.section === "riders" && directoryRegisterKind === "rider";
+  const directoryRiderFleetPicker = config.section === "riders";
   const userCreateAccountType = config.section === "users" ? values.type?.trim() ?? "" : "";
   const userCreateAccountTypeChosen = userCreateAccountType !== "";
-  const userCreateIsRider = config.section === "users" && userCreateAccountType === "rider";
   const userCreateIsSwapper = config.section === "users" && userCreateAccountType === "swapper";
 
   const submitDisabled =
@@ -1201,13 +1222,74 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     (bikeOwnerPicker && loadingWalletUsers) ||
     (config.section === "agents" && (agentUserId === null || loadingAgentUsers)) ||
     (config.section === "riders" &&
-      directoryRegisterKind === "rider" &&
       (directoryRiderUserId === null ||
         walletOwnerId === null ||
         loadingDirectoryRiderUsers ||
         loadingWalletUsers)) ||
-    (config.section === "riders" && directoryRegisterKind === "owner" && loadingOwnerPortalUsers) ||
     (config.section === "owners" && (ownerPortalUserId === null || loadingOwnerPortalUsers));
+
+  type ProfileSaveResult =
+    | { ok: true; user: AgentUserRow; row?: Record<string, unknown> }
+    | { ok: false };
+
+  /**
+   * PATCHes the selected account with changed profile fields (plus `extra`, e.g. the rider's fleet),
+   * then updates the in-memory picker row so a retry after a later failure does not re-send them.
+   */
+  const saveRegistrationProfile = async (
+    user: AgentUserRow | undefined,
+    extra: Record<string, unknown> = {},
+  ): Promise<ProfileSaveResult> => {
+    if (!user) {
+      return { ok: false };
+    }
+    let patch: Record<string, unknown>;
+    try {
+      patch = { ...(await buildProfilePatch(user, profileValues, profilePhoto)), ...extra };
+    } catch (uploadError) {
+      const message =
+        uploadError instanceof Error && uploadError.message
+          ? uploadError.message
+          : userMessageForNetwork("create");
+      setError(message);
+      onError?.(message);
+      setDrawerTab("profile");
+      return { ok: false };
+    }
+    if (Object.keys(patch).length === 0) {
+      return { ok: true, user };
+    }
+    const response = await authFetch(`/users/${user.id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+    if (!response.ok) {
+      const message = await userMessageFromResponse("create", response);
+      setError(message);
+      onError?.(message);
+      if (Object.keys(patch).some((key) => !(key in extra))) {
+        setDrawerTab("profile");
+      }
+      return { ok: false };
+    }
+    let row: Record<string, unknown> | undefined;
+    try {
+      const data: unknown = await response.json();
+      if (data !== null && typeof data === "object" && !Array.isArray(data)) {
+        row = data as Record<string, unknown>;
+      }
+    } catch {
+      row = undefined;
+    }
+    const updated: AgentUserRow = { ...user, ...(row as Partial<AgentUserRow> | undefined) };
+    const replace = <T extends AgentUserRow>(rows: T[]): T[] =>
+      rows.map((existing) => (existing.id === updated.id ? { ...existing, ...updated } : existing));
+    setAgentUsers(replace);
+    setOwnerPortalUsers(replace);
+    setDirectoryRiderUsers(replace);
+    setProfileDraft((prev) => (prev.userId === updated.id ? { ...prev, photo: null } : prev));
+    return { ok: true, user: updated, row };
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -1228,22 +1310,13 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       }
     }
 
-    const ownerRegistration =
-      config.section === "owners" ||
-      (config.section === "riders" && directoryRegisterKind === "owner");
+    const ownerRegistration = config.section === "owners";
     if (ownerRegistration) {
       if (ownerPortalUserId === null || !selectedOwnerPortalUser) {
         setError(t("create.error.selectOwnerPortalUser"));
         setSaving(false);
         return;
       }
-    }
-
-    if (userCreateIsRider && walletOwnerId === null) {
-      setError(t("create.error.selectFleetOwnerTab"));
-      setDrawerTab("fleet");
-      setSaving(false);
-      return;
     }
 
     if (bikeOwnerPicker && walletOwnerId === null) {
@@ -1267,7 +1340,20 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       return;
     }
 
-    if (config.section === "riders" && directoryRegisterKind === "rider") {
+    if (registrationUser) {
+      const missing = missingRequiredProfile(profileValues);
+      if (missing.length > 0) {
+        const labels = profileFields
+          .filter((field) => (missing as string[]).includes(field.name))
+          .map((field) => field.label);
+        setError(t("create.error.profileIncomplete", { fields: labels.join(", ") }));
+        setDrawerTab("profile");
+        setSaving(false);
+        return;
+      }
+    }
+
+    if (config.section === "riders") {
       if (directoryRiderUserId === null) {
         setError(t("create.error.selectDirectoryRider"));
         setSaving(false);
@@ -1279,9 +1365,13 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         return;
       }
       try {
-        const response = await authFetch(`/users/${directoryRiderUserId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ ownerId: walletOwnerId }),
+        const saved = await saveRegistrationProfile(registrationUser);
+        if (!saved.ok) {
+          return;
+        }
+        const response = await authFetch("/users/riders", {
+          method: "POST",
+          body: JSON.stringify({ userId: directoryRiderUserId, ownerId: walletOwnerId }),
         });
         if (!response.ok) {
           const message = await userMessageFromResponse("create", response);
@@ -1311,10 +1401,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     }
 
     let ownerBikesPayload: Record<string, string>[] | undefined;
-    const registerOwnerFleetNow =
-      registerOwnerFleet &&
-      (config.section === "owners" ||
-        (config.section === "riders" && directoryRegisterKind === "owner"));
+    const registerOwnerFleetNow = registerOwnerFleet && config.section === "owners";
     if (registerOwnerFleetNow) {
       const bikes = buildOwnerBikesPayload(ownerBikes);
       if (bikes === null) {
@@ -1332,6 +1419,15 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
 
     try {
       let body: Record<string, unknown>;
+
+      let profileUser = registrationUser;
+      if (registrationUser && (config.section === "agents" || ownerRegistration)) {
+        const saved = await saveRegistrationProfile(registrationUser);
+        if (!saved.ok) {
+          return;
+        }
+        profileUser = saved.user;
+      }
 
       if (config.section === "wallets") {
         body = { ownerId: walletOwnerId };
@@ -1374,20 +1470,12 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         body = { userId: agentUserId };
         body.currency = DEFAULT_CURRENCY;
       } else if (config.section === "owners") {
-        body = ownerCreateBodyFromPortalUser(selectedOwnerPortalUser!);
-        if (ownerBikesPayload?.length) {
-          body.bikes = ownerBikesPayload;
-        }
-      } else if (config.section === "riders" && directoryRegisterKind === "owner") {
-        body = ownerCreateBodyFromPortalUser(selectedOwnerPortalUser!);
+        body = ownerCreateBodyFromPortalUser(profileUser ?? selectedOwnerPortalUser!);
         if (ownerBikesPayload?.length) {
           body.bikes = ownerBikesPayload;
         }
       } else if (config.section === "users") {
         body = buildCreatePayload(config, values);
-        if (userCreateIsRider && walletOwnerId !== null) {
-          body.ownerId = walletOwnerId;
-        }
         if (userCreateIsSwapper && userStationId !== null) {
           body.stationId = userStationId;
         }
@@ -1408,9 +1496,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       }
 
       let postPath = config.apiPath;
-      if (config.section === "riders" && directoryRegisterKind === "owner") {
-        postPath = "/owners";
-      }
       if (config.section === "inventory") {
         const kind = values.kind?.trim() === "battery" ? "battery" : "bike";
         postPath = kind === "battery" ? "/inventory/receive/battery" : "/inventory/receive/bike";
@@ -1540,9 +1625,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         ? formFields.filter(
             (field) => field.name !== "kind" && inventoryFieldVisible(field.name, inventoryKind),
           )
-        : config.section === "owners" ||
-            (config.section === "riders" &&
-              (directoryRegisterKind === "owner" || directoryRegisterKind === "rider"))
+        : config.section === "owners" || config.section === "riders"
           ? []
           : stationDetailFields;
 
@@ -1624,7 +1707,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                   </option>
                   {filteredAgentUsers.map((user) => (
                     <option key={user.id} value={String(user.id)}>
-                      {agentUserOptionLine(user)}
+                      {agentUserOptionLine(user, t("create.profile.incompleteSuffix"))}
                     </option>
                   ))}
                 </select>
@@ -1639,34 +1722,12 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         ) : null}
 
         {config.section === "riders" && showDrawerPanel("details") ? (
-          <>
-            <label className="field">
-              <span>{t("create.riders.kindLabel")}</span>
-              <select
-                value={directoryRegisterKind}
-                disabled={saving}
-                onChange={(event) =>
-                  setDirectoryRegisterKind(event.target.value === "rider" ? "rider" : "owner")
-                }
-                aria-label={t("create.riders.kindLabel")}
-              >
-                <option value="owner">{t("create.riders.kindOwner")}</option>
-                <option value="rider">{t("create.riders.kindRider")}</option>
-              </select>
-            </label>
-            <p className="sub">
-              {directoryRegisterKind === "owner"
-                ? t("create.riders.introOwner")
-                : t("create.riders.introRider")}
-            </p>
-          </>
+          <p className="sub">{t("create.riders.introRider")}</p>
         ) : null}
 
-        {(config.section === "owners" ||
-          (config.section === "riders" && directoryRegisterKind === "owner")) &&
-        showDrawerPanel("details") ? (
+        {config.section === "owners" && showDrawerPanel("details") ? (
           <>
-            {config.section === "owners" ? <p className="sub">{t("create.owners.intro")}</p> : null}
+            <p className="sub">{t("create.owners.intro")}</p>
             <label className="field">
               <span>
                 {t("modals.picker.findAccount")}
@@ -1710,7 +1771,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                   </option>
                   {filteredOwnerPortalUsers.map((user) => (
                     <option key={user.id} value={String(user.id)}>
-                      {agentUserOptionLine(user)}
+                      {agentUserOptionLine(user, t("create.profile.incompleteSuffix"))}
                     </option>
                   ))}
                 </select>
@@ -1724,7 +1785,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           </>
         ) : null}
 
-        {config.section === "riders" && directoryRegisterKind === "rider" && showDrawerPanel("details") ? (
+        {config.section === "riders" && showDrawerPanel("details") ? (
           <>
             <label className="field">
               <span>
@@ -1771,7 +1832,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                   </option>
                   {filteredDirectoryRiderUsers.map((user) => (
                     <option key={user.id} value={String(user.id)}>
-                      {riderUserOptionLine(user)}
+                      {riderUserOptionLine(user, t("create.profile.incompleteSuffix"))}
                     </option>
                   ))}
                 </select>
@@ -1783,6 +1844,29 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
               </PickerSelectionStatus>
             ) : null}
           </>
+        ) : null}
+
+        {(config.section === "agents" || config.section === "owners" || config.section === "riders") &&
+        showDrawerPanel("profile") ? (
+          registrationUser ? (
+            <>
+              <p className="sub">{t("create.profile.intro")}</p>
+              {profileFields.map((field) => (
+                <ResourceFormField
+                  key={field.name}
+                  field={field}
+                  value={profileValues[field.name] ?? ""}
+                  disabled={saving}
+                  onValueChange={(next) => updateProfileDraft({ values: { [field.name]: next } })}
+                  file={field.type === "file" ? profilePhoto : null}
+                  onFileChange={(next) => updateProfileDraft({ photo: next })}
+                  existingFileUrl={field.type === "file" ? (registrationUser.image ?? null) : undefined}
+                />
+              ))}
+            </>
+          ) : (
+            <p className="sub">{t("create.profile.pickAccountFirst")}</p>
+          )
         ) : null}
 
         {config.section === "users" && showDrawerPanel("station") && userCreateIsSwapper ? (
@@ -1845,16 +1929,12 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
 
         {needsOwnerPicker ||
         directoryRiderFleetPicker ||
-        (bikeOwnerPicker && (!useDrawerTabs || showDrawerPanel("assignment"))) ||
-        (config.section === "users" && showDrawerPanel("fleet") && userCreateIsRider) ? (
+        (bikeOwnerPicker && (!useDrawerTabs || showDrawerPanel("assignment"))) ? (
           <>
             <label className="field">
               <span>
                 {t("modals.picker.findOwner")}
-                {needsOwnerPicker ||
-                directoryRiderFleetPicker ||
-                bikeOwnerPicker ||
-                (config.section === "users" && userCreateIsRider) ? (
+                {needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker ? (
                   <>
                     <span className="col-required" aria-hidden="true">
                       {" "}
@@ -1866,9 +1946,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                   <span className="sub">
                     {" "}
                     {t("modals.picker.optionalWarehouse")}
-                    {config.section === "users"
-                      ? t("modals.picker.optionalWarehouseRecent", { limit: RECENT_PICKER_LIMIT })
-                      : t("modals.picker.optionalWarehouseClose")}
+                    {t("modals.picker.optionalWarehouseClose")}
                   </span>
                 )}
               </span>
@@ -1888,14 +1966,11 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
               <label className="field">
                 <span>
                   {t("modals.picker.fleetOwner")} ({t("modals.picker.shownCount", { count: filteredWalletOwners.length })}
-                  {(bikeOwnerPicker || config.section === "users") && !walletOwnerSearch.trim()
+                  {bikeOwnerPicker && !walletOwnerSearch.trim()
                     ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT })
                     : ""}
                   )
-                  {needsOwnerPicker ||
-                  directoryRiderFleetPicker ||
-                  bikeOwnerPicker ||
-                  (config.section === "users" && userCreateIsRider) ? (
+                  {needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker ? (
                     <>
                       <span className="col-required" aria-hidden="true">
                         {" "}
@@ -1908,12 +1983,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                 <select
                   value={walletOwnerId != null ? String(walletOwnerId) : ""}
                   disabled={saving || filteredWalletOwners.length === 0}
-                  required={
-                    needsOwnerPicker ||
-                    directoryRiderFleetPicker ||
-                    bikeOwnerPicker ||
-                    (config.section === "users" && userCreateIsRider)
-                  }
+                  required={needsOwnerPicker || directoryRiderFleetPicker || bikeOwnerPicker}
                   onChange={(event) => {
                     const v = event.target.value;
                     setWalletOwnerId(v === "" ? null : Number(v));
@@ -2281,7 +2351,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         ) : null}
 
         {(!useDrawerTabs || showDrawerPanel("details")) &&
-        !(config.section === "riders" && directoryRegisterKind === "rider")
+        config.section !== "riders"
           ? createDetailFields.map((field) => (
               <ResourceFormField
                 key={field.name}
@@ -2295,9 +2365,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
             ))
           : null}
 
-        {(config.section === "owners" ||
-          (config.section === "riders" && directoryRegisterKind === "owner")) &&
-        (!useDrawerTabs || showDrawerPanel("fleet")) ? (
+        {config.section === "owners" && (!useDrawerTabs || showDrawerPanel("fleet")) ? (
           <div className="owner-fleet-block">
             <label className="field field-checkbox">
               <input

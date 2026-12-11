@@ -15,6 +15,8 @@ export const errorsServerEn = {
   "users.ownerNotFound": "Owner with id {ownerId} not found",
   "users.cannotDeactivateSelf": "You cannot deactivate your own account",
   "users.duplicateIdentity": "A user with this email, username, phone, or national ID already exists",
+  "users.mustBeRider": "Only rider accounts can be registered as riders",
+  "users.riderAlreadyRegistered": "This rider is already registered",
   "users.userNotFound": "User with id {userId} not found",
   "users.swapperStationOnly": "Only swapper users can be assigned to a station",
   "users.stationNotFound": "Station with id {stationId} not found",

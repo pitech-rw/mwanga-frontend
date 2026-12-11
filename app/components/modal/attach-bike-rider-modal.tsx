@@ -96,7 +96,7 @@ export function AttachBikeRiderModal({
       }
       try {
         const [response, bikesResponse] = await Promise.all([
-          authFetch(usersListPath("rider")),
+          authFetch(usersListPath("rider", { registered: true })),
           authFetch("/bikes"),
         ]);
 

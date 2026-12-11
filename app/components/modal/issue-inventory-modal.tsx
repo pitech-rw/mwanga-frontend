@@ -81,7 +81,7 @@ export function IssueInventoryModal({
         if (target.mode === "bike") {
           const [ownersResponse, ridersResponse] = await Promise.all([
             authFetch("/owners"),
-            authFetch(usersListPath("rider")),
+            authFetch(usersListPath("rider", { registered: true })),
           ]);
           if (!ownersResponse.ok) {
             throw new Error(await userMessageFromResponse("load", ownersResponse));
