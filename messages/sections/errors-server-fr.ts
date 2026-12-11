@@ -127,6 +127,7 @@ export const errorsServerFr = {
   "inventory.notBike": "Cet enregistrement d'inventaire n'est pas une moto",
   "inventory.ownerNotFound": "Propriétaire introuvable (id {ownerId})",
   "inventory.notBattery": "Cet enregistrement d'inventaire n'est pas une batterie",
+  "inventory.batteryNotInStock": "Cette batterie n'est pas en stock à l'entrepôt",
   "inventory.stationNotFound": "Station introuvable (id {stationId})",
 
   "companyAccounts.duplicateAccount": "Un compte société avec ce numéro existe déjà",

@@ -115,6 +115,7 @@ export const errorsServerEn = {
   "inventory.notBike": "This inventory record is not a bike",
   "inventory.ownerNotFound": "Owner with id {ownerId} not found",
   "inventory.notBattery": "This inventory record is not a battery",
+  "inventory.batteryNotInStock": "That battery is not in warehouse stock",
   "inventory.stationNotFound": "Station with id {stationId} not found",
 
   "companyAccounts.duplicateAccount": "A company account with this account number already exists",

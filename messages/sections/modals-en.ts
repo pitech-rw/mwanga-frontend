@@ -172,7 +172,7 @@ export const modalsEn = {
 
   "modals.attachBikeBattery.title": "Attach a battery",
   "modals.attachBikeBattery.description":
-    "Optional: assign a pack to {bike}. Only batteries not at a station are listed. You can skip and attach later from Batteries.",
+    "Optional: assign a pack to {bike}. Only batteries not at a station or on another bike are listed. You can skip and attach later from Batteries.",
   "modals.attachBikeBattery.findBattery": "Find battery",
   "modals.attachBikeBattery.batteryField": "Battery",
   "modals.attachBikeBattery.noEligible": "No eligible packs",

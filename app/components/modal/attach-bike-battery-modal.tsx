@@ -42,18 +42,18 @@ function bikeHeading(bike: BikeBatteryAttachTarget): string {
   return `Bike #${bike.id}`;
 }
 
+/** Free packs only: not at a station and not in use on a bike. */
 function batteryEligibleForBike(battery: BatteryOption): boolean {
   const atStation =
     battery.stationId != null || (battery.station != null && typeof battery.station === "object");
-  return !atStation && batteryMayBeAssigned(battery.status);
+  const onBike = battery.bike != null && typeof battery.bike === "object";
+  return !atStation && !onBike && battery.status !== "in_use" && batteryMayBeAssigned(battery.status);
 }
 
 function batteryOptionText(battery: BatteryOption): string {
-  const onBike =
-    battery.bike != null && typeof battery.bike === "object" ? " (on another bike)" : "";
   const status = battery.status ? ` · ${battery.status.replace(/_/g, " ")}` : "";
   const model = battery.model?.trim() ? ` — ${battery.model}` : "";
-  return `${battery.id} · ${battery.serialNumber}${model}${status}${onBike}`;
+  return `${battery.id} · ${battery.serialNumber}${model}${status}`;
 }
 
 export function AttachBikeBatteryModal({
@@ -201,7 +201,7 @@ export function AttachBikeBatteryModal({
       open={open}
       variant="panel"
       title="Attach a battery"
-      description={`Optional: assign a pack to ${bikeHeading(bike)}. Only batteries not at a station are listed. You can skip and attach later from Batteries.`}
+      description={`Optional: assign a pack to ${bikeHeading(bike)}. Only batteries not at a station or on another bike are listed. You can skip and attach later from Batteries.`}
       onClose={onClose}
       footer={
         <>

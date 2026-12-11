@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { bikeEligibleForFleetAttach, type BikeCreateListRow } from "@/lib/battery-attach-pickers";
+import { batteryIsNonAssignable } from "@/lib/battery-status";
 import {
   isOwnerRider,
   RIDER_DIRECTORY_PATH,
@@ -27,6 +28,8 @@ type OwnerOption = { id: number; name: string };
 type RiderOption = { id: number; label: string; ownerId: number | null | undefined; ownerRider: boolean };
 type StationOption = { id: number; code: string; name: string };
 type BikeOption = { id: number; plateNumber: string; serialNumber?: string };
+/** Battery (id, not inventory id) sitting in warehouse stock. */
+type BatteryOption = { id: number; serialNumber: string; soc?: number };
 
 type IssueInventoryModalProps = {
   open: boolean;
@@ -48,10 +51,12 @@ export function IssueInventoryModal({
   const [riders, setRiders] = useState<RiderOption[]>([]);
   const [stations, setStations] = useState<StationOption[]>([]);
   const [bikes, setBikes] = useState<BikeOption[]>([]);
+  const [batteries, setBatteries] = useState<BatteryOption[]>([]);
   const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
   const [selectedRiderId, setSelectedRiderId] = useState<number | null>(null);
   const [selectedStationId, setSelectedStationId] = useState<number | null>(null);
   const [selectedBikeId, setSelectedBikeId] = useState<number | null>(null);
+  const [selectedBatteryId, setSelectedBatteryId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +84,7 @@ export function IssueInventoryModal({
     setSelectedRiderId(null);
     setSelectedStationId(null);
     setSelectedBikeId(null);
+    setSelectedBatteryId(null);
     setLoading(true);
 
     let active = true;
@@ -86,15 +92,33 @@ export function IssueInventoryModal({
     const load = async () => {
       try {
         if (target.mode === "bike") {
-          const [ownersResponse, ridersResponse] = await Promise.all([
+          const [ownersResponse, ridersResponse, batteriesResponse] = await Promise.all([
             authFetch("/owners"),
             authFetch(RIDER_DIRECTORY_PATH),
+            authFetch("/inventory?kind=battery"),
           ]);
           if (!ownersResponse.ok) {
             throw new Error(await userMessageFromResponse("load", ownersResponse));
           }
           if (!ridersResponse.ok) {
             throw new Error(await userMessageFromResponse("load", ridersResponse));
+          }
+          if (!batteriesResponse.ok) {
+            throw new Error(await userMessageFromResponse("load", batteriesResponse));
+          }
+          const batteriesData = (await batteriesResponse.json()) as unknown;
+          if (active && Array.isArray(batteriesData)) {
+            setBatteries(
+              batteriesData
+                .map((row) => (row as Record<string, unknown>).battery)
+                .filter((pack): pack is Record<string, unknown> => !!pack && typeof pack === "object")
+                .filter((pack) => typeof pack.id === "number" && !batteryIsNonAssignable(pack.status as string))
+                .map((pack) => ({
+                  id: pack.id as number,
+                  serialNumber: typeof pack.serialNumber === "string" ? pack.serialNumber : `#${pack.id}`,
+                  soc: typeof pack.soc === "number" ? pack.soc : undefined,
+                })),
+            );
           }
           const ownersData = (await ownersResponse.json()) as unknown;
           const ridersData = (await ridersResponse.json()) as unknown;
@@ -149,10 +173,13 @@ export function IssueInventoryModal({
             setBikes(
               data
                 .map((row) => row as Record<string, unknown>)
-                // Same rule as the receive form: issued to a fleet owner and no pack mounted yet.
+                // Active or available fleet bikes (owner set) with no pack mounted. Warehouse bikes cannot take a
+                // pack until issued to an owner; they get one from the "Issue bike" form instead.
                 .filter(
                   (row) =>
-                    typeof row.id === "number" && bikeEligibleForFleetAttach(row as unknown as BikeCreateListRow),
+                    typeof row.id === "number" &&
+                    (row.status === "active" || row.status === "available") &&
+                    bikeEligibleForFleetAttach(row as unknown as BikeCreateListRow),
                 )
                 .map((row) => ({
                   id: row.id as number,
@@ -201,8 +228,11 @@ export function IssueInventoryModal({
         }
         path = `/inventory/${target.inventoryId}/issue/bike`;
         body = { ownerId: selectedOwnerId };
-        if (selectedRiderId != null) {
-          body.userId = selectedRiderId;
+        if (selectedBatteryId != null) {
+          body.batteryId = selectedBatteryId;
+          if (selectedRiderId != null) {
+            body.userId = selectedRiderId;
+          }
         }
       } else if (target.mode === "battery-station") {
         if (selectedStationId === null) {
@@ -280,7 +310,10 @@ export function IssueInventoryModal({
               <span>Fleet owner</span>
               <select
                 value={selectedOwnerId ?? ""}
-                onChange={(e) => setSelectedOwnerId(e.target.value ? Number(e.target.value) : null)}
+                onChange={(e) => {
+                  setSelectedOwnerId(e.target.value ? Number(e.target.value) : null);
+                  setSelectedRiderId(null);
+                }}
                 required
               >
                 <option value="">Select owner…</option>
@@ -292,12 +325,34 @@ export function IssueInventoryModal({
               </select>
             </label>
             <label className="field">
+              <span>Battery (optional)</span>
+              <select
+                value={selectedBatteryId ?? ""}
+                onChange={(e) => {
+                  const next = e.target.value ? Number(e.target.value) : null;
+                  setSelectedBatteryId(next);
+                  if (next == null) {
+                    setSelectedRiderId(null);
+                  }
+                }}
+              >
+                <option value="">{batteries.length === 0 ? "No batteries in warehouse stock" : "No battery"}</option>
+                {batteries.map((pack) => (
+                  <option key={pack.id} value={pack.id}>
+                    {pack.serialNumber}
+                    {pack.soc != null ? ` · ${pack.soc}%` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
               <span>Rider (optional)</span>
               <select
                 value={selectedRiderId ?? ""}
                 onChange={(e) => setSelectedRiderId(e.target.value ? Number(e.target.value) : null)}
+                disabled={selectedBatteryId == null}
               >
-                <option value="">No rider</option>
+                <option value="">{selectedBatteryId == null ? "Select a battery to assign a rider" : "No rider"}</option>
                 {riders.filter((rider) => rider.ownerId === selectedOwnerId).map((rider) => (
                   <option key={rider.id} value={rider.id}>
                     {rider.label}

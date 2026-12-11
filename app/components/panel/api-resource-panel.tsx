@@ -1331,13 +1331,23 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
       },
     },
     {
-      key: "status",
-      header: "Status",
-      sortValue: (row) => (row.isActive === false ? "inactive" : "active"),
-      searchValue: (row) => (row.isActive === false ? "inactive" : "active"),
-      render: (row) => <Badge status={row.isActive === false ? "inactive" : "active"} />,
+      key: "plateNumber",
+      header: "Plate number",
+      sortValue: (row) => directoryRiderPlate(row),
+      searchValue: (row) => directoryRiderPlate(row),
+      render: (row) => directoryRiderPlate(row) || "—",
     },
   ];
+}
+
+/** Plate of the bike assigned to a directory rider (`assignedBike` from `GET /users/riders`). */
+function directoryRiderPlate(row: Row): string {
+  const bike = row.assignedBike;
+  if (!bike || typeof bike !== "object") {
+    return "";
+  }
+  const plate = (bike as Record<string, unknown>).plateNumber;
+  return typeof plate === "string" ? plate.trim() : "";
 }
 
 function buildDirectoryOwnerColumns(t: TranslateFn): Column<Row>[] {

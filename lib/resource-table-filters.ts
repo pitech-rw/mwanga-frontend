@@ -153,16 +153,8 @@ function directoryStatusFilter(
   };
 }
 
-function directoryRiderStatusLabel(row: Row): string {
-  return row.isActive === false ? "inactive" : "active";
-}
-
 function directoryOwnerStatusLabel(row: Row): string {
   return normalizeString(row.status) || "active";
-}
-
-export function buildDirectoryRiderTableFilters(): DataTableSelectFilter<Row>[] {
-  return [directoryStatusFilter(directoryRiderStatusLabel)];
 }
 
 export function buildDirectoryOwnerTableFilters(): DataTableSelectFilter<Row>[] {
@@ -323,7 +315,7 @@ export function buildResourceTableFilters(section: Section, rows: Row[]): DataTa
     case "users":
       return buildUsersTableFilters(rows);
     case "riders":
-      return buildDirectoryRiderTableFilters();
+      return [];
     case "owners":
       return buildDirectoryOwnerTableFilters();
     case "batteries":
