@@ -8,7 +8,7 @@ import { sectionWritePermission } from "../../../lib/nav-permissions";
 import { getCreateConfig } from "../../../lib/resource-create-config";
 import { userMayUsePermission } from "../../../lib/table-row-actions";
 import { CreateResourceModal } from "../modal/create-resource-modal";
-import { IconPlus } from "../icons/icon";
+import { IconPlus } from "../icons/icon-set";
 
 type CreateResourceButtonProps = {
   section: Section;

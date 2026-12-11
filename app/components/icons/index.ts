@@ -19,4 +19,4 @@ export {
   IconMoon,
   IconSearch,
   type IconProps,
-} from "./icon";
+} from "./icon-set";

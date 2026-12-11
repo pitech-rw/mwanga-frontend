@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { IconChevronRight, NavIcon } from "@/app/components/icons/icon";
+import { IconChevronRight, NavIcon } from "@/app/components/icons/icon-set";
 import { NAV_MENU_GROUPS, NAV_PRIMARY_ITEMS, NAV_SECONDARY_ITEMS, type MenuItem, type Section } from "@/lib/nav";
 import { filterMenuItems, filterNavGroups } from "@/lib/nav-permissions";
 import { localizedMenuItem } from "@/lib/nav-i18n";

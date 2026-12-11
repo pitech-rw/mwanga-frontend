@@ -11,7 +11,7 @@ import { AgentSidebarNav } from "./nav/agent-sidebar-nav";
 import { OwnerSidebarNav } from "./nav/owner-sidebar-nav";
 import { AccountMenu } from "./account-menu";
 import { SidebarNav } from "./nav/sidebar-nav";
-import { IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon";
+import { IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon-set";
 import { RecordDetailModal } from "./modal/record-detail-modal";
 import { LocaleSwitch } from "./misc/locale-switch";
 import { useLocale, useT } from "./misc/locale";

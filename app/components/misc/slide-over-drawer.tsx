@@ -3,7 +3,7 @@
 import { useT } from "./locale";
 
 import { useEffect, useId, type ReactNode } from "react";
-import { IconX } from "../icons/icon";
+import { IconX } from "../icons/icon-set";
 
 export type SlideOverDrawerTab = {
   id: string;

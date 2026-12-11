@@ -3,7 +3,7 @@
 import { useT } from "@/app/components/misc/locale";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { IconSearch } from "../icons/icon";
+import { IconSearch } from "../icons/icon-set";
 
 export type SortDirection = "asc" | "desc";
 

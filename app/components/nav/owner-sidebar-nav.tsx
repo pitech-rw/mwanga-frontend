@@ -6,7 +6,7 @@ import { OWNER_NAV_ITEMS } from "@/lib/nav";
 import { filterMenuItems } from "@/lib/nav-permissions";
 import { localizedMenuItem } from "@/lib/nav-i18n";
 import { sectionHref } from "@/lib/nav-path";
-import { NavIcon } from "@/app/components/icons/icon";
+import { NavIcon } from "@/app/components/icons/icon-set";
 import type { Section } from "@/lib/nav";
 
 type OwnerSidebarNavProps = {

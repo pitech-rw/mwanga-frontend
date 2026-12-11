@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { IconEye, IconEyeOff } from "../icons/icon";
+import { IconEye, IconEyeOff } from "../icons/icon-set";
 import { useT } from "../misc/locale";
 
 type PasswordInputProps = {

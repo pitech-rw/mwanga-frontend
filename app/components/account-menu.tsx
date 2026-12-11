@@ -9,7 +9,7 @@ import {
   IconSun,
   IconUser,
   IconUsers,
-} from "./icons/icon";
+} from "./icons/icon-set";
 import { displayName, type AuthUser } from "../../lib/auth";
 import { useLocale, useT } from "@/app/components/misc/locale";
 import { roleOrUserTypeLabel } from "../../lib/role-labels";
