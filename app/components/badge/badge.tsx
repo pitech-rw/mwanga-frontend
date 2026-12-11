@@ -40,7 +40,9 @@ const toneByStatus: Record<string, string> = {
   initiated: "warning",
   faulty: "danger",
   failed: "danger",
-  offline: "danger",
+  grounded: "warning",
+  maintenance: "info",
+  retired: "muted",
   warehouse: "info",
   cancelled: "danger",
 };

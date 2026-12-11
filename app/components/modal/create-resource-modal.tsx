@@ -5,12 +5,7 @@ import { useT } from "../misc/locale";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { authFetch } from "@/lib/auth";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
-import {
-  batteryCreateAttachOptionDisabled,
-  batteryMayBeAssigned,
-  batteryRequiredAttachTarget,
-  type BatteryCreateAttachTarget,
-} from "@/lib/battery-status";
+import { type BatteryCreateAttachTarget } from "@/lib/battery-status";
 import { DEFAULT_CURRENCY } from "@/lib/default-currency";
 import { getDefaultCreatePassword } from "@/lib/default-password";
 import {
@@ -363,6 +358,8 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [inventoryWarehouses, setInventoryWarehouses] = useState<WarehouseListRow[]>([]);
   const [loadingInventoryWarehouses, setLoadingInventoryWarehouses] = useState(false);
   const [drawerTab, setDrawerTab] = useState("details");
+  /** Receiving a battery into the warehouse can also issue it straight to a station or fleet bike. */
+  const inventoryReceivesBattery = section === "inventory" && inventoryReceiveKind(values) === "battery";
 
   const drawerTabs = useMemo((): SlideOverDrawerTab[] => {
     if (section === "bikes") {
@@ -410,36 +407,21 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         { id: "swap", label: t("create.drawer.tab.relatedSwap") },
       ];
     }
-    if (section === "batteries") {
-      const tabs: SlideOverDrawerTab[] = [
+    if (inventoryReceivesBattery && (batteryAttachTarget === "station" || batteryAttachTarget === "bike")) {
+      return [
         { id: "details", label: t("create.drawer.tab.batteryDetails") },
+        { id: "attach", label: t("create.drawer.tab.attachTarget") },
       ];
-      if (batteryAttachTarget === "station" || batteryAttachTarget === "bike") {
-        tabs.push({ id: "attach", label: t("create.drawer.tab.attachTarget") });
-      }
-      return tabs;
     }
     return [];
-  }, [batteryAttachTarget, directoryRegisterKind, section, t, values.type]);
+  }, [batteryAttachTarget, directoryRegisterKind, inventoryReceivesBattery, section, t, values.type]);
 
   const useDrawerTabs =
     section === "users" || section === "riders"
       ? true
-      : section === "incidents" || section === "batteries"
+      : section === "incidents" || section === "inventory"
         ? drawerTabs.length > 1
         : drawerTabs.length > 0;
-
-  const batteryCreateStatus = section === "batteries" ? values.status?.trim() ?? "" : "";
-  const batteryCreateRequiredAttach = batteryRequiredAttachTarget(batteryCreateStatus);
-
-  useEffect(() => {
-    if (!open || section !== "batteries" || !batteryCreateRequiredAttach) {
-      return;
-    }
-    if (batteryAttachTarget !== batteryCreateRequiredAttach) {
-      setBatteryAttachTarget(batteryCreateRequiredAttach);
-    }
-  }, [batteryAttachTarget, batteryCreateRequiredAttach, open, section]);
 
   useEffect(() => {
     const cfg = getCreateConfig(section);
@@ -479,7 +461,12 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   }, [open, section]);
 
   useEffect(() => {
-    if (!open || section !== "batteries") {
+    if (!open || section !== "inventory") {
+      return;
+    }
+    if (!inventoryReceivesBattery && batteryAttachTarget !== "inventory") {
+      // Switched the asset type back to bike: bikes are only received into the warehouse here.
+      setBatteryAttachTarget("inventory");
       return;
     }
     if (batteryAttachTarget === "inventory") {
@@ -488,10 +475,10 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       return;
     }
     setDrawerTab("attach");
-  }, [batteryAttachTarget, open, section]);
+  }, [batteryAttachTarget, inventoryReceivesBattery, open, section]);
 
   useEffect(() => {
-    if (!open || section !== "batteries") {
+    if (!open || section !== "inventory") {
       return;
     }
     if (batteryAttachTarget === "inventory" && drawerTab === "attach") {
@@ -500,7 +487,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   }, [batteryAttachTarget, drawerTab, open, section]);
 
   useEffect(() => {
-    if (!open || section !== "batteries" || batteryAttachTarget !== "station") {
+    if (!open || !inventoryReceivesBattery || batteryAttachTarget !== "station") {
       return;
     }
 
@@ -539,10 +526,10 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     return () => {
       active = false;
     };
-  }, [batteryAttachTarget, open, section]);
+  }, [batteryAttachTarget, inventoryReceivesBattery, open]);
 
   useEffect(() => {
-    if (!open || section !== "batteries" || batteryAttachTarget !== "bike") {
+    if (!open || !inventoryReceivesBattery || batteryAttachTarget !== "bike") {
       return;
     }
 
@@ -584,7 +571,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     return () => {
       active = false;
     };
-  }, [batteryAttachTarget, open, section]);
+  }, [batteryAttachTarget, inventoryReceivesBattery, open]);
 
   useEffect(() => {
     if (!open || section !== "users") {
@@ -1329,39 +1316,14 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       return;
     }
 
-    if (
-      config.section === "batteries" &&
-      !batteryMayBeAssigned(batteryCreateStatus) &&
-      batteryAttachTarget !== "inventory"
-    ) {
-      setError(t("create.error.batteryOfflineNoAssign"));
-      setDrawerTab("details");
-      setSaving(false);
-      return;
-    }
-
-    if (config.section === "batteries" && batteryCreateStatus === "charging" && batteryAttachTarget !== "station") {
-      setError(t("create.error.batteryChargingNeedsStation"));
-      setDrawerTab("details");
-      setSaving(false);
-      return;
-    }
-
-    if (config.section === "batteries" && batteryCreateStatus === "in_use" && batteryAttachTarget !== "bike") {
-      setError(t("create.error.batteryInUseNeedsBike"));
-      setDrawerTab("details");
-      setSaving(false);
-      return;
-    }
-
-    if (config.section === "batteries" && batteryAttachTarget === "station" && batteryCreateStationId === null) {
+    if (inventoryReceivesBattery && batteryAttachTarget === "station" && batteryCreateStationId === null) {
       setError(t("create.error.selectAttachStation"));
       setDrawerTab("attach");
       setSaving(false);
       return;
     }
 
-    if (config.section === "batteries" && batteryAttachTarget === "bike" && batteryCreateBikeId === null) {
+    if (inventoryReceivesBattery && batteryAttachTarget === "bike" && batteryCreateBikeId === null) {
       setError(t("create.error.selectAttachBike"));
       setDrawerTab("attach");
       setSaving(false);
@@ -1505,11 +1467,6 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         if (incidentSwapId !== null) {
           body.swapTransactionId = incidentSwapId;
         }
-      } else if (config.section === "batteries") {
-        body = buildCreatePayload(config, values);
-        if (body.status === "charging" || body.status === "in_use") {
-          delete body.status;
-        }
       } else {
         body = buildCreatePayload(config, values);
       }
@@ -1568,40 +1525,27 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
         }
       }
 
-      if (config.section === "batteries" && created?.id != null && batteryAttachTarget !== "inventory") {
-        const newBatteryId = Number(created.id);
-        if (!Number.isNaN(newBatteryId)) {
-          const attachBody: Record<string, number | string> = {};
-          if (batteryAttachTarget === "station" && batteryCreateStationId != null) {
-            attachBody.stationId = batteryCreateStationId;
-            if (batteryCreateStatus === "charging") {
-              attachBody.status = "charging";
-            }
-          } else if (batteryAttachTarget === "bike" && batteryCreateBikeId != null) {
-            attachBody.bikeId = batteryCreateBikeId;
-          }
-
-          if (Object.keys(attachBody).length > 0) {
-            const attachResponse = await authFetch(`/batteries/${newBatteryId}`, {
-              method: "PATCH",
-              body: JSON.stringify(attachBody),
-            });
-            if (!attachResponse.ok) {
-              const message = await userMessageFromResponse("create", attachResponse);
-              const detail = t("create.error.batteryCreatedAttachFailed");
-              setError(message ? `${detail} ${message}` : detail);
-              onCreated?.(created);
-              onError?.(detail);
-              return;
-            }
-            try {
-              const attached: unknown = await attachResponse.json();
-              if (attached !== null && typeof attached === "object" && !Array.isArray(attached)) {
-                created = attached as Record<string, unknown>;
-              }
-            } catch {
-              /* keep original created row */
-            }
+      if (inventoryReceivesBattery && created?.id != null && batteryAttachTarget !== "inventory") {
+        const inventoryItemId = Number(created.id);
+        const issue =
+          batteryAttachTarget === "station" && batteryCreateStationId != null
+            ? { path: `/inventory/${inventoryItemId}/issue/battery/station`, body: { stationId: batteryCreateStationId } }
+            : batteryAttachTarget === "bike" && batteryCreateBikeId != null
+              ? { path: `/inventory/${inventoryItemId}/issue/battery/bike`, body: { bikeId: batteryCreateBikeId } }
+              : null;
+        if (issue && !Number.isNaN(inventoryItemId)) {
+          const issueResponse = await authFetch(issue.path, {
+            method: "POST",
+            body: JSON.stringify(issue.body),
+          });
+          if (!issueResponse.ok) {
+            // The pack is received (in warehouse stock); only the issue step failed.
+            const message = await userMessageFromResponse("create", issueResponse);
+            const detail = t("create.error.batteryReceivedIssueFailed");
+            setError(message ? `${detail} ${message}` : detail);
+            onCreated?.(created);
+            onError?.(detail);
+            return;
           }
         }
       }
@@ -2172,13 +2116,13 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           </>
         ) : null}
 
-        {config.section === "batteries" && showDrawerPanel("details") ? (
+        {inventoryReceivesBattery && showDrawerPanel("details") ? (
           <div className="create-attach-target">
-            <p className="sub">{t("create.batteries.attachIntro")}</p>
-            <div className="drawer-tabs" role="radiogroup" aria-label={t("create.batteries.attachIntro")}>
+            <p className="sub">{t("create.inventory.attachIntro")}</p>
+            <div className="drawer-tabs" role="radiogroup" aria-label={t("create.inventory.attachIntro")}>
               {(
                 [
-                  { id: "inventory", label: t("create.batteries.attach.inventory") },
+                  { id: "inventory", label: t("create.inventory.attach.warehouse") },
                   { id: "station", label: t("create.batteries.attach.station") },
                   { id: "bike", label: t("create.batteries.attach.bike") },
                 ] as const
@@ -2190,9 +2134,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    disabled={
-                      saving || batteryCreateAttachOptionDisabled(option.id, batteryCreateStatus)
-                    }
+                    disabled={saving}
                     className={selected ? "drawer-tab drawer-tab-active" : "drawer-tab"}
                     onClick={() => setBatteryAttachTarget(option.id)}
                   >
@@ -2201,25 +2143,10 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
                 );
               })}
             </div>
-            {!batteryMayBeAssigned(batteryCreateStatus) && batteryCreateStatus ? (
-              <p className="sub" role="status">
-                {t("create.batteries.attach.offlineNote")}
-              </p>
-            ) : null}
-            {batteryCreateStatus === "charging" ? (
-              <p className="sub" role="status">
-                {t("create.batteries.attach.chargingNote")}
-              </p>
-            ) : null}
-            {batteryCreateStatus === "in_use" ? (
-              <p className="sub" role="status">
-                {t("create.batteries.attach.inUseNote")}
-              </p>
-            ) : null}
           </div>
         ) : null}
 
-        {config.section === "batteries" && showDrawerPanel("attach") && batteryAttachTarget === "station" ? (
+        {inventoryReceivesBattery && showDrawerPanel("attach") && batteryAttachTarget === "station" ? (
           <>
             <p className="sub">{t("create.batteries.attach.stationHint")}</p>
             <label className="field">
@@ -2284,7 +2211,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
           </>
         ) : null}
 
-        {config.section === "batteries" && showDrawerPanel("attach") && batteryAttachTarget === "bike" ? (
+        {inventoryReceivesBattery && showDrawerPanel("attach") && batteryAttachTarget === "bike" ? (
           <>
             <p className="sub">{t("create.batteries.attach.bikeHint")}</p>
             <label className="field">

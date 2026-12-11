@@ -1,4 +1,3 @@
-import { BATTERY_STATUS_VALUES_CREATABLE } from "./battery-status";
 import { bikeStatusSelectOptions } from "./bike-status";
 import { DEFAULT_CURRENCY } from "./default-currency";
 import type { Section } from "./nav";
@@ -21,7 +20,8 @@ export function isResourceSection(section: Section): section is ResourceSection 
 }
 
 /** Resource sections that still have a web create form. Swaps are started in the station app. */
-export type CreatableResourceSection = Exclude<ResourceSection, "swaps">;
+/** Batteries are not created directly: they are received through warehouse inventory. */
+export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries">;
 
 export type FieldType =
   | "text"
@@ -74,26 +74,6 @@ function selectOptions(values: readonly string[]) {
 
 /** One create form per creatable section — TypeScript requires a key when a new section can be created on the web. */
 const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
-  batteries: {
-    section: "batteries",
-    apiPath: "/batteries",
-    title: "Register battery",
-    submitLabel: "Create battery",
-    fields: [
-      { name: "serialNumber", label: "Serial number", type: "text", required: true },
-      { name: "model", label: "Model", type: "text" },
-      { name: "capacity", label: "Capacity (kWh)", type: "number" },
-      { name: "manufacturer", label: "Manufacturer", type: "text" },
-      { name: "batteryType", label: "Battery type", type: "text" },
-      {
-        name: "status",
-        label: "Status",
-        type: "select",
-        options: selectOptions(BATTERY_STATUS_VALUES_CREATABLE),
-      },
-      { name: "soc", label: "State of charge (%)", type: "number" },
-    ],
-  },
   inventory: {
     section: "inventory",
     apiPath: "/inventory/receive/bike",
@@ -357,7 +337,8 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "agentTransactions" ||
     section === "erasureRequests" ||
     section === "revenue" ||
-    section === "swaps"
+    section === "swaps" ||
+    section === "batteries"
   ) {
     return null;
   }

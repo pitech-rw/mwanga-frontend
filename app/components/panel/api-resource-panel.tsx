@@ -618,6 +618,18 @@ function inventoryAssetLabel(row: Row): string {
   return row.id != null ? `#${row.id}` : "—";
 }
 
+/** Status of the stocked asset (battery or bike); inventory items have no status of their own. */
+function inventoryAssetStatus(row: Row): string {
+  const asset = row.kind === "bike" ? row.bike : row.kind === "battery" ? row.battery : null;
+  if (asset && typeof asset === "object") {
+    const status = (asset as Record<string, unknown>).status;
+    if (typeof status === "string") {
+      return status;
+    }
+  }
+  return "";
+}
+
 function buildInventoryDataColumns(): Column<Row>[] {
   return [
     {
@@ -669,6 +681,16 @@ function buildInventoryDataColumns(): Column<Row>[] {
       render: (row) => inventoryAssetLabel(row),
     },
     {
+      key: "status",
+      header: "Status",
+      sortValue: (row) => inventoryAssetStatus(row),
+      searchValue: (row) => inventoryAssetStatus(row),
+      render: (row) => {
+        const status = inventoryAssetStatus(row);
+        return status ? <Badge status={status} /> : "—";
+      },
+    },
+    {
       key: "receivedAt",
       header: "Received",
       sortValue: (row) => {
@@ -692,16 +714,6 @@ function buildInventoryDataColumns(): Column<Row>[] {
             {formatted}
           </span>
         );
-      },
-    },
-    {
-      key: "notes",
-      header: "Notes",
-      sortValue: (row) => String(row.notes ?? ""),
-      searchValue: (row) => String(row.notes ?? ""),
-      render: (row) => {
-        const text = typeof row.notes === "string" ? row.notes : "";
-        return text ? text.slice(0, 80) : "—";
       },
     },
   ];
@@ -978,6 +990,29 @@ function buildSwapsDataColumns(
   ];
 }
 
+function batteryStationName(row: Row): string {
+  const station = row.station;
+  if (station && typeof station === "object") {
+    const name = (station as Record<string, unknown>).name;
+    return typeof name === "string" ? name : "";
+  }
+  return "";
+}
+
+function batteryBikePlate(row: Row): string {
+  const bike = row.bike;
+  if (bike && typeof bike === "object") {
+    const plate = (bike as Record<string, unknown>).plateNumber;
+    return typeof plate === "string" ? plate : "";
+  }
+  return "";
+}
+
+/** Deployed packs only: at a station or on a bike. Warehouse stock is listed on the Inventory page. */
+function batteryIsDeployed(row: Row): boolean {
+  return row.stationId != null || (row.bike != null && typeof row.bike === "object");
+}
+
 function buildBatteryDataColumns(): Column<Row>[] {
   return [
     {
@@ -1005,95 +1040,16 @@ function buildBatteryDataColumns(): Column<Row>[] {
     {
       key: "station",
       header: "Station",
-      sortValue: (row) => {
-        const station = row.station;
-        if (station && typeof station === "object") {
-          const record = station as Record<string, unknown>;
-          const name = typeof record.name === "string" ? record.name : "";
-          const code = typeof record.code === "string" ? record.code : "";
-          if (code && name) {
-            return `${code} — ${name}`;
-          }
-          return name || code || "";
-        }
-        return row.stationId != null ? String(row.stationId) : "";
-      },
-      searchValue: (row) => {
-        const station = row.station;
-        const parts: string[] = [];
-        if (row.stationId != null) {
-          parts.push(String(row.stationId));
-        }
-        if (station && typeof station === "object") {
-          const record = station as Record<string, unknown>;
-          if (typeof record.name === "string") {
-            parts.push(record.name);
-          }
-          if (typeof record.code === "string") {
-            parts.push(record.code);
-          }
-        }
-        return parts.join(" ");
-      },
-      render: (row) => {
-        const station = row.station;
-        if (station && typeof station === "object") {
-          const record = station as Record<string, unknown>;
-          const name = typeof record.name === "string" ? record.name : "";
-          const code = typeof record.code === "string" ? record.code : "";
-          if (code && name) {
-            return `${code} — ${name}`;
-          }
-          return name || code || "—";
-        }
-        return row.stationId != null ? String(row.stationId) : "—";
-      },
+      sortValue: (row) => batteryStationName(row),
+      searchValue: (row) => batteryStationName(row),
+      render: (row) => batteryStationName(row) || "—",
     },
     {
       key: "bike",
       header: "Bike",
-      sortValue: (row) => {
-        const bike = row.bike;
-        if (bike && typeof bike === "object") {
-          const record = bike as Record<string, unknown>;
-          const plate = typeof record.plateNumber === "string" ? record.plateNumber : "";
-          return plate;
-        }
-        return "";
-      },
-      searchValue: (row) => {
-        const bike = row.bike;
-        const parts: string[] = [];
-        if (bike && typeof bike === "object") {
-          const record = bike as Record<string, unknown>;
-          if (typeof record.id === "number") {
-            parts.push(String(record.id));
-          }
-          if (typeof record.plateNumber === "string") {
-            parts.push(record.plateNumber);
-          }
-          if (typeof record.serialNumber === "string") {
-            parts.push(record.serialNumber);
-          }
-          if (typeof record.model === "string") {
-            parts.push(record.model);
-          }
-        }
-        return parts.join(" ");
-      },
-      render: (row) => {
-        const bike = row.bike;
-        if (bike && typeof bike === "object") {
-          const record = bike as Record<string, unknown>;
-          const plate = typeof record.plateNumber === "string" ? record.plateNumber : "";
-          const serial = typeof record.serialNumber === "string" ? record.serialNumber : "";
-          if (plate && serial) {
-            return `${plate} · ${serial}`;
-          }
-          return plate || serial || "—";
-        }
-        return "—";
-      },
+      sortValue: (row) => batteryBikePlate(row),
+      searchValue: (row) => batteryBikePlate(row),
+      render: (row) => batteryBikePlate(row) || "—",
     },
     {
       key: "soc",
@@ -2274,10 +2230,13 @@ export function ApiResourcePanel({
   );
 
   const tableRows = useMemo(() => {
-    if (section !== "riders") {
-      return rows;
+    if (section === "riders") {
+      return rows.filter((row) => row.directoryKind !== "owner");
     }
-    return rows.filter((row) => row.directoryKind !== "owner");
+    if (section === "batteries") {
+      return rows.filter(batteryIsDeployed);
+    }
+    return rows;
   }, [rows, section]);
 
 
@@ -2407,8 +2366,8 @@ export function ApiResourcePanel({
   ]);
 
   const tableSelectFilters = useMemo(
-    () => buildResourceTableFilters(section, section === "riders" ? tableRows : rows),
-    [rows, section, tableRows],
+    () => buildResourceTableFilters(section, tableRows),
+    [section, tableRows],
   );
 
   const tableSortOptions = useMemo(() => buildResourceTableSortOptions(section, columns), [columns, section]);

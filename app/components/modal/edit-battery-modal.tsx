@@ -293,7 +293,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
     event.preventDefault();
 
     if (!batteryMayBeAssigned(batteryStatus) && batteryAttachTarget !== "inventory") {
-      setError(t("create.error.batteryOfflineNoAssign"));
+      setError(t("create.error.batteryNotAssignable"));
       setDrawerTab("details");
       return;
     }
@@ -457,7 +457,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
               </div>
               {!batteryMayBeAssigned(batteryStatus) && batteryStatus ? (
                 <p className="sub" role="status">
-                  {t("create.batteries.attach.offlineNote")}
+                  {t("create.batteries.attach.notAssignableNote")}
                 </p>
               ) : null}
               {batteryStatus === "charging" ? (

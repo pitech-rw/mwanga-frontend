@@ -1,4 +1,4 @@
-import { batteryMayBeAssigned } from "./battery-status";
+import { batteryIsNonAssignable, batteryMayBeAssigned } from "./battery-status";
 import { PERMISSIONS } from "./permission-strings";
 import type { ResourceSection } from "./resource-create-config";
 import type { Section } from "./nav";
@@ -89,14 +89,9 @@ function batteryRowAssignable(row: Record<string, unknown>): boolean {
   return batteryMayBeAssigned(batteryRowStatus(row));
 }
 
-function batteryIsOfflineOrFaulty(row: Record<string, unknown>): boolean {
-  const status = batteryRowStatus(row);
-  return status === "offline" || status === "faulty";
-}
-
-function batteryDeployedOfflineOrFaulty(row: Record<string, unknown>): boolean {
+function batteryDeployedNonAssignable(row: Record<string, unknown>): boolean {
   return (
-    batteryIsOfflineOrFaulty(row) && (batteryHasStation(row) || batteryHasBike(row))
+    batteryIsNonAssignable(batteryRowStatus(row)) && (batteryHasStation(row) || batteryHasBike(row))
   );
 }
 
@@ -150,7 +145,7 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       id: TABLE_ROW_ACTION_IDS.sendBatteryToInventory,
       label: "Send to inventory",
       permission: PERMISSIONS.inventory.write,
-      visibleForRow: (row) => batteryDeployedOfflineOrFaulty(row),
+      visibleForRow: (row) => batteryDeployedNonAssignable(row),
     },
     genericEdit(PERMISSIONS.batteries.write),
     genericDelete(PERMISSIONS.batteries.delete),

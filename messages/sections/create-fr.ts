@@ -72,6 +72,10 @@ export const createFr = {
   "create.drawer.tab.batteryDetails": "Détails pack",
   "create.drawer.tab.attachTarget": "Rattacher à",
 
+  "create.inventory.attachIntro": "Choisissez où va le pack une fois réceptionné.",
+  "create.inventory.attach.warehouse": "Garder en entrepôt",
+  "create.error.batteryReceivedIssueFailed":
+    "La batterie a été réceptionnée en entrepôt mais son affectation a échoué. Affectez-la depuis la liste Inventaire.",
   "create.batteries.attachIntro": "Choisissez où va le pack après l'enregistrement.",
   "create.batteries.attach.inventory": "Envoyer en entrepôt",
   "create.batteries.attach.station": "Station",
@@ -81,10 +85,10 @@ export const createFr = {
     "Recherchez une moto de flotte sans pack (la moto doit être sortie vers un propriétaire).",
   "create.error.selectAttachStation": "Sélectionnez une station sur l'onglet Rattacher à.",
   "create.error.selectAttachBike": "Sélectionnez une moto sur l'onglet Rattacher à.",
-  "create.error.batteryOfflineNoAssign":
-    "Les packs hors ligne ou défectueux restent en entrepôt. Changez le statut ou choisissez uniquement l'entrepôt.",
-  "create.batteries.attach.offlineNote":
-    "Les packs hors ligne ou défectueux restent en entrepôt (pour un pack déjà déployé, utilisez Renvoyer en entrepôt dans Batteries).",
+  "create.error.batteryNotAssignable":
+    "Les packs défectueux, immobilisés, en maintenance ou retirés restent en entrepôt. Changez le statut ou choisissez uniquement l'entrepôt.",
+  "create.batteries.attach.notAssignableNote":
+    "Les packs défectueux, immobilisés, en maintenance ou retirés restent en entrepôt (pour un pack déjà déployé, utilisez Renvoyer en entrepôt dans Batteries).",
   "create.batteries.attach.chargingNote": "Les packs en charge doivent être affectés à une station.",
   "create.batteries.attach.inUseNote": "Les packs en utilisation doivent être affectés à une moto de flotte.",
   "create.error.batteryChargingNeedsStation":
