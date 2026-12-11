@@ -990,22 +990,22 @@ function buildSwapsDataColumns(
   ];
 }
 
-function batteryStationName(row: Row): string {
-  const station = row.station;
-  if (station && typeof station === "object") {
-    const name = (station as Record<string, unknown>).name;
-    return typeof name === "string" ? name : "";
-  }
-  return "";
-}
+type BatteryLocation = { kind: "station" | "bike"; label: string; stationId: number | null };
 
-function batteryBikePlate(row: Row): string {
+/** A pack is either mounted on a bike or held at a station (a bike wins if both are set). */
+function batteryLocation(row: Row): BatteryLocation | null {
   const bike = row.bike;
   if (bike && typeof bike === "object") {
     const plate = (bike as Record<string, unknown>).plateNumber;
-    return typeof plate === "string" ? plate : "";
+    return { kind: "bike", label: typeof plate === "string" && plate ? plate : "—", stationId: null };
   }
-  return "";
+  const station = row.station;
+  if (station && typeof station === "object") {
+    const name = (station as Record<string, unknown>).name;
+    const stationId = typeof row.stationId === "number" ? row.stationId : null;
+    return { kind: "station", label: typeof name === "string" && name ? name : "—", stationId };
+  }
+  return null;
 }
 
 /** Deployed bikes only: issued to an owner, a rider, or carrying a pack. Warehouse stock is listed on the Inventory page. */
@@ -1018,7 +1018,7 @@ function batteryIsDeployed(row: Row): boolean {
   return row.stationId != null || (row.bike != null && typeof row.bike === "object");
 }
 
-function buildBatteryDataColumns(): Column<Row>[] {
+function buildBatteryDataColumns(pathPrefix: string): Column<Row>[] {
   return [
     {
       key: "serialNumber",
@@ -1043,18 +1043,38 @@ function buildBatteryDataColumns(): Column<Row>[] {
       render: (row) => (row.capacity != null ? `${row.capacity} kWh` : "—"),
     },
     {
-      key: "station",
-      header: "Station",
-      sortValue: (row) => batteryStationName(row),
-      searchValue: (row) => batteryStationName(row),
-      render: (row) => batteryStationName(row) || "—",
-    },
-    {
-      key: "bike",
-      header: "Bike",
-      sortValue: (row) => batteryBikePlate(row),
-      searchValue: (row) => batteryBikePlate(row),
-      render: (row) => batteryBikePlate(row) || "—",
+      key: "location",
+      header: "Location",
+      cellClassName: "data-table-cell-ellipsis",
+      // Station packs sort before bike packs, then by name / plate.
+      sortValue: (row) => {
+        const location = batteryLocation(row);
+        return location ? `${location.kind === "station" ? 0 : 1} ${location.label.toLowerCase()}` : "2";
+      },
+      searchValue: (row) => batteryLocation(row)?.label ?? "",
+      render: (row) => {
+        const location = batteryLocation(row);
+        if (!location) {
+          return "—";
+        }
+        const kindLabel = location.kind === "station" ? "Station" : "Bike";
+        return (
+          <span className="data-table-ellipsis-inner" title={`${kindLabel}: ${location.label}`}>
+            <span className="muted">{kindLabel}</span>{" "}
+            {location.kind === "station" && location.stationId != null ? (
+              <Link
+                href={stationDetailHref(pathPrefix, location.stationId)}
+                className="data-table-maps-link"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {location.label}
+              </Link>
+            ) : (
+              location.label
+            )}
+          </span>
+        );
+      },
     },
     {
       key: "soc",
@@ -2321,7 +2341,7 @@ export function ApiResourcePanel({
     } else if (section === "users") {
       base = buildUserColumns();
     } else if (section === "batteries") {
-      base = buildBatteryDataColumns();
+      base = buildBatteryDataColumns(pathPrefix);
     } else if (section === "bikes") {
       base = buildBikeDataColumns(t, locale);
     } else if (section === "inventory") {

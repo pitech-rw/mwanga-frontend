@@ -202,7 +202,6 @@ function buildBatteryPlacementFilter(): DataTableSelectFilter<Row> {
       { value: "", label: "All placements" },
       { value: "station", label: "At station" },
       { value: "bike", label: "On bike" },
-      { value: "unassigned", label: "Unassigned" },
     ],
     match: (row, value) => {
       if (!value) {
@@ -215,9 +214,6 @@ function buildBatteryPlacementFilter(): DataTableSelectFilter<Row> {
       }
       if (value === "station") {
         return atStation && !onBike;
-      }
-      if (value === "unassigned") {
-        return !onBike && !atStation;
       }
       return true;
     },

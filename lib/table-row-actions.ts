@@ -148,7 +148,6 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       visibleForRow: (row) => batteryDeployedNonAssignable(row),
     },
     genericEdit(PERMISSIONS.batteries.write),
-    genericDelete(PERMISSIONS.batteries.delete),
   ],
   owners: [
     {
@@ -220,7 +219,6 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
       permission: PERMISSIONS.bikes.write,
     },
     genericEdit(PERMISSIONS.bikes.write),
-    genericDelete(PERMISSIONS.bikes.delete),
   ],
   cards: [
     {
