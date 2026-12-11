@@ -145,7 +145,7 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
       { name: "token", label: "Token", type: "text", required: true },
       { name: "serialNumber", label: "Serial number", type: "text", required: true },
       { name: "type", label: "Type", type: "text", required: true, placeholder: "nfc" },
-      { name: "status", label: "Status", type: "text" },
+      { name: "expiresAt", label: "Expires (optional)", type: "datetime-local" },
       { name: "userId", label: "Rider user ID", type: "number" },
     ],
   },
@@ -363,7 +363,7 @@ export function buildCreatePayload(config: CreateResourceConfig, values: Record<
       continue;
     }
 
-    if (field.name === "occurredAt" && field.type === "datetime-local") {
+    if (field.type === "datetime-local") {
       payload[field.name] = new Date(raw).toISOString();
       continue;
     }

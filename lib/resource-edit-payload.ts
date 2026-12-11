@@ -165,6 +165,11 @@ export function buildUpdatePatchPayload(
 
     if (field.type === "datetime-local") {
       if (trimmed === "") {
+        // Card expiry is optional: clearing it removes the expiry.
+        if (section === "cards" && field.name === "expiresAt" && row[field.name] != null) {
+          patch[field.name] = null;
+          anyChange = true;
+        }
         continue;
       }
       const iso = new Date(trimmed).toISOString();

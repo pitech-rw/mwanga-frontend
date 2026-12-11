@@ -503,6 +503,19 @@ function cardRiderSearchHaystack(row: Row): string {
   return parts.join(" ");
 }
 
+type CardRowAction = "block" | "unblock" | "unlink";
+
+/** Blocked wins over expired; an active card past `expiresAt` shows as expired (server sets `expired`). */
+function cardStatusSlug(row: Row): string {
+  if (row.status === "blocked") {
+    return "blocked";
+  }
+  if (row.expired === true) {
+    return "expired";
+  }
+  return typeof row.status === "string" && row.status ? row.status : "active";
+}
+
 function buildCardDataColumns(
   t: TranslateFn,
   locale: import("../../../lib/locale-storage").LocaleCode,
@@ -510,11 +523,11 @@ function buildCardDataColumns(
   const unassigned = t("tables.headers.unassigned");
   return [
     {
-      key: "serialNumber",
-      header: translateFieldKey(locale, "serialNumber"),
-      sortValue: (row) => String(row.serialNumber ?? ""),
-      searchValue: (row) => cellValue(row.serialNumber),
-      render: (row) => cellValue(row.serialNumber),
+      key: "id",
+      header: translateFieldKey(locale, "id"),
+      sortValue: (row) => (typeof row.id === "number" ? row.id : -1),
+      searchValue: (row) => cellValue(row.id),
+      render: (row) => cellValue(row.id),
     },
     {
       key: "token",
@@ -533,6 +546,13 @@ function buildCardDataColumns(
           </span>
         );
       },
+    },
+    {
+      key: "status",
+      header: translateFieldKey(locale, "status"),
+      sortValue: (row) => cardStatusSlug(row),
+      searchValue: (row) => cardStatusSlug(row),
+      render: (row) => <Badge status={cardStatusSlug(row)} />,
     },
     {
       key: "name",
@@ -1429,6 +1449,7 @@ function buildRowActionMenuItems(
   openRolePermissions: (target: RolePermissionsTarget) => void,
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
+  runCardAction?: (card: { id: number; serialNumber?: string }, action: CardRowAction) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
   translate?: TranslateFn,
   detailLocale?: import("../../../lib/locale-storage").LocaleCode,
@@ -1753,6 +1774,31 @@ function buildRowActionMenuItems(
       continue;
     }
 
+    if (
+      runCardAction &&
+      (def.id === TABLE_ROW_ACTION_IDS.blockCard ||
+        def.id === TABLE_ROW_ACTION_IDS.unblockCard ||
+        def.id === TABLE_ROW_ACTION_IDS.unlinkCard)
+    ) {
+      const id = row.id;
+      if (typeof id !== "number") {
+        continue;
+      }
+      const serialNumber = typeof row.serialNumber === "string" ? row.serialNumber : undefined;
+      const action: CardRowAction =
+        def.id === TABLE_ROW_ACTION_IDS.blockCard
+          ? "block"
+          : def.id === TABLE_ROW_ACTION_IDS.unblockCard
+            ? "unblock"
+            : "unlink";
+      items.push({
+        id: def.id,
+        label: def.label,
+        onSelect: () => runCardAction({ id, serialNumber }, action),
+      });
+      continue;
+    }
+
     if (def.id === TABLE_ROW_ACTION_IDS.sendBatteryToInventory && returnBatteryToInventory) {
       const id = row.id;
       if (typeof id !== "number") {
@@ -1873,6 +1919,7 @@ function appendActionsColumn(
   openRolePermissions: (target: RolePermissionsTarget) => void,
   openInventoryIssue?: (target: InventoryIssueTarget) => void,
   returnBatteryToInventory?: (batteryId: number) => void,
+  runCardAction?: (card: { id: number; serialNumber?: string }, action: CardRowAction) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
   translate?: TranslateFn,
   detailLocale?: import("../../../lib/locale-storage").LocaleCode,
@@ -1912,6 +1959,7 @@ function appendActionsColumn(
           openRolePermissions,
           openInventoryIssue,
           returnBatteryToInventory,
+          runCardAction,
           openDirectoryResources,
           translate,
           detailLocale,
@@ -1946,6 +1994,7 @@ function appendActionsColumn(
           openRolePermissions,
           openInventoryIssue,
           returnBatteryToInventory,
+          runCardAction,
           openDirectoryResources,
           translate,
           detailLocale,
@@ -2299,6 +2348,29 @@ export function ApiResourcePanel({
     [onCreateError, onCreateSuccess, reload],
   );
 
+  const runCardAction = useCallback(
+    async (card: { id: number; serialNumber?: string }, action: CardRowAction) => {
+      if (
+        action === "unlink" &&
+        !window.confirm(t("actions.row.unlinkCardConfirm", { serial: card.serialNumber ?? `#${card.id}` }))
+      ) {
+        return;
+      }
+      try {
+        const response = await authFetch(`/cards/${card.id}/${action}`, { method: "POST" });
+        if (!response.ok) {
+          onResourceEditError?.(await userMessageFromResponse("create", response));
+          return;
+        }
+        reload();
+        onResourceEditSuccess?.();
+      } catch {
+        onResourceEditError?.(userMessageForNetwork("create"));
+      }
+    },
+    [onResourceEditError, onResourceEditSuccess, reload, t],
+  );
+
   const allRowActionsForSection = useMemo(
     () => localizeRowActions(getAvailableRowActions(section, sessionPermissions), t, section),
     [section, sessionPermissions, t],
@@ -2347,6 +2419,7 @@ export function ApiResourcePanel({
         openRolePermissionsModal,
         setInventoryIssue,
         returnBatteryToInventory,
+        runCardAction,
         openDirectoryResourcesModal,
         t,
         locale,
@@ -2375,6 +2448,7 @@ export function ApiResourcePanel({
       openResourceDeleteModal,
       openRolePermissionsModal,
       returnBatteryToInventory,
+      runCardAction,
       openDirectoryResourcesModal,
       t,
       locale,
@@ -2435,6 +2509,7 @@ export function ApiResourcePanel({
     openResourceDeleteModal,
     openRolePermissionsModal,
     returnBatteryToInventory,
+    runCardAction,
     openDirectoryResourcesModal,
     rows,
     section,
