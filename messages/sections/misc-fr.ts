@@ -134,6 +134,7 @@ export const miscFr = {
   "actions.row.attachBatteryBike": "Attacher à la moto",
   "actions.row.attachBikeBattery": "Attacher une batterie",
   "actions.row.attachBikeRider": "Affecter un conducteur",
+  "actions.row.reassignBikeRider": "Réaffecter le conducteur",
   "actions.row.assignCardRider": "Affecter un conducteur",
   "actions.row.reassignCardRider": "Réaffecter",
   "actions.row.blockCard": "Bloquer",

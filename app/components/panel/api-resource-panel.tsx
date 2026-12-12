@@ -1572,9 +1572,13 @@ function buildRowActionMenuItems(
       const currentUserId =
         typeof row.userId === "number" ? row.userId : row.userId === null ? null : undefined;
 
+      const hasRider = row.userId != null || (row.rider != null && typeof row.rider === "object");
       items.push({
         id: def.id,
-        label: def.label,
+        label:
+          hasRider && translate
+            ? translate("actions.row.reassignBikeRider" as import("../../../lib/i18n/translate").MessageKey)
+            : def.label,
         onSelect: () =>
           openBikeRiderAttach({
             id,
