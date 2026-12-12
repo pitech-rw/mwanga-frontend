@@ -17,6 +17,10 @@ import {
   AssignSwapperStationModal,
   type SwapperAssignTarget,
 } from "@/app/components/modal/assign-swapper-station-modal";
+import {
+  UnassignSwapperModal,
+  type UnassignSwapperTarget,
+} from "@/app/components/modal/unassign-swapper-modal";
 
 type SwapStats = {
   total: number;
@@ -52,8 +56,9 @@ type SwappersPanelProps = {
 
 const UNASSIGNED = "__unassigned";
 
+/** Station name; the code only when a station has no name. */
 function stationLabel(station: { code: string; name: string }): string {
-  return `${station.code} — ${station.name}`;
+  return station.name.trim() || station.code;
 }
 
 export function SwappersPanel({
@@ -69,6 +74,7 @@ export function SwappersPanel({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [assignTarget, setAssignTarget] = useState<SwapperAssignTarget | null>(null);
+  const [unassignTarget, setUnassignTarget] = useState<UnassignSwapperTarget | null>(null);
   const canAssign = userMayUsePermission(permissions, PERMISSIONS.users.write);
 
   const load = useCallback(async () => {
@@ -99,37 +105,6 @@ export function SwappersPanel({
     queueMicrotask(() => void load());
   }, [load]);
 
-  const unassign = useCallback(
-    async (row: SwapperRow) => {
-      if (!row.assignedStation) {
-        return;
-      }
-      const confirmed = window.confirm(
-        t("swappers.confirmUnassign", {
-          name: userDisplayName(row),
-          station: stationLabel(row.assignedStation),
-        }),
-      );
-      if (!confirmed) {
-        return;
-      }
-      try {
-        const response = await authFetch(`/users/${row.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({ stationId: null }),
-        });
-        if (!response.ok) {
-          onAssignError?.(await userMessageFromResponse("create", response));
-          return;
-        }
-        onAssignSuccess?.();
-        await load();
-      } catch {
-        onAssignError?.(userMessageForNetwork("create"));
-      }
-    },
-    [load, onAssignError, onAssignSuccess, t],
-  );
 
   const menuItems = useCallback(
     (row: SwapperRow): TableRowMenuItem[] => {
@@ -145,7 +120,8 @@ export function SwappersPanel({
           items.push({
             id: "unassign",
             label: t("swappers.action.unassign"),
-            onSelect: () => void unassign(row),
+            onSelect: () =>
+              setUnassignTarget({ id: row.id, name: userDisplayName(row), station: stationLabel(station) }),
           });
         }
       }
@@ -158,7 +134,7 @@ export function SwappersPanel({
       }
       return items;
     },
-    [canAssign, pathPrefix, router, t, unassign],
+    [canAssign, pathPrefix, router, t],
   );
 
   const columns = useMemo((): Column<SwapperRow>[] => {
@@ -177,26 +153,40 @@ export function SwappersPanel({
         header: t("swappers.col.swapper"),
         sortable: true,
         sortValue: (row) => userDisplayName(row),
-        searchValue: (row) => [userDisplayName(row), row.username].join(" "),
+        searchValue: (row) => userDisplayName(row),
         render: (row) => (
-          <span className="erasure-user-cell">
-            <strong>{userDisplayName(row)}</strong>
-            <span className="erasure-user-meta">@{row.username}</span>
-          </span>
+          <>
+            {userDisplayName(row)}
+            {row.isActive ? null : (
+              <>
+                {" "}
+                <span className="badge muted">{t("swappers.inactive")}</span>
+              </>
+            )}
+          </>
         ),
       },
       {
         key: "contact",
         header: t("swappers.col.contact"),
+        cellClassName: "data-table-cell-ellipsis",
         searchValue: (row) => [row.phone ?? "", row.email].join(" "),
-        render: (row) => row.phone || row.email || "—",
+        render: (row) => {
+          const contact = row.phone || row.email || "—";
+          return (
+            <span className="data-table-ellipsis-inner" title={contact === "—" ? undefined : contact}>
+              {contact}
+            </span>
+          );
+        },
       },
       {
         key: "station",
         header: t("swappers.col.station"),
         sortable: true,
         sortValue: (row) => (row.assignedStation ? stationLabel(row.assignedStation) : ""),
-        searchValue: (row) => (row.assignedStation ? stationLabel(row.assignedStation) : ""),
+        searchValue: (row) =>
+          row.assignedStation ? `${row.assignedStation.name} ${row.assignedStation.code}` : "",
         render: (row) =>
           row.assignedStation ? (
             <Link href={stationDetailHref(pathPrefix, row.assignedStation.id)}>
@@ -207,27 +197,13 @@ export function SwappersPanel({
           ),
       },
       count("completed", t("swappers.col.completed"), (row) => row.swapStats.completed),
-      count("last30", t("swappers.col.last30"), (row) => row.swapStats.completedLast30Days),
       count("inProgress", t("swappers.col.inProgress"), (row) => row.swapStats.inProgress),
-      count("failed", t("swappers.col.failed"), (row) => row.swapStats.failed),
       {
         key: "lastSwap",
         header: t("swappers.col.lastSwap"),
         sortable: true,
         sortValue: (row) => (row.swapStats.lastSwapAt ? new Date(row.swapStats.lastSwapAt).getTime() : 0),
         render: (row) => formatTableDateTime(row.swapStats.lastSwapAt) ?? "—",
-      },
-      {
-        key: "status",
-        header: t("swappers.col.status"),
-        sortable: true,
-        sortValue: (row) => (row.isActive ? 1 : 0),
-        render: (row) =>
-          row.isActive ? (
-            <span className="badge charge">{t("swappers.active")}</span>
-          ) : (
-            <span className="badge muted">{t("swappers.inactive")}</span>
-          ),
       },
       {
         key: "actions",
@@ -328,6 +304,16 @@ export function SwappersPanel({
         user={assignTarget}
         onClose={() => setAssignTarget(null)}
         onSaved={() => {
+          onAssignSuccess?.();
+          void load();
+        }}
+        onError={onAssignError}
+      />
+
+      <UnassignSwapperModal
+        target={unassignTarget}
+        onClose={() => setUnassignTarget(null)}
+        onUnassigned={() => {
           onAssignSuccess?.();
           void load();
         }}
