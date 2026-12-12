@@ -720,6 +720,17 @@ export function buildResourceDetailPayload(
       if (Array.isArray(row.readings)) {
         usedKeys.add("readings");
       }
+      const swapper = row.swapper;
+      if (swapper && typeof swapper === "object") {
+        usedKeys.add("swapper");
+        usedKeys.add("swapperId");
+        const s = swapper as Record<string, unknown>;
+        const fullName = [pickString(s, "firstName"), pickString(s, "lastName")].filter(Boolean).join(" ").trim();
+        summary.push([
+          formatFieldLabel("swapper", locale),
+          fullName || pickString(s, "username") || (row.swapperId != null ? `#${row.swapperId}` : "—"),
+        ]);
+      }
       const oldBattery = row.oldBattery;
       if (oldBattery && typeof oldBattery === "object") {
         const ob = oldBattery as Record<string, unknown>;
