@@ -904,6 +904,16 @@ function buildSwapsDataColumns(
 
   return [
     {
+      key: "completedAt",
+      header: "Time",
+      sortValue: (row) => {
+        const ms = Date.parse(String(row.completedAt ?? ""));
+        return Number.isNaN(ms) ? 0 : ms;
+      },
+      searchValue: (row) => formatTableDateTime(row.completedAt) ?? "",
+      render: (row) => formatTableDateTime(row.completedAt) ?? "—",
+    },
+    {
       key: "station",
       header: "Station",
       cellClassName: "data-table-cell-ellipsis",
@@ -947,7 +957,7 @@ function buildSwapsDataColumns(
     },
     {
       key: "swapper",
-      header: translateFieldKey(locale, "username"),
+      header: translateFieldKey(locale, "swapper"),
       sortValue: (row) => {
         const swapper = row.swapper;
         if (swapper && typeof swapper === "object") {
@@ -1041,20 +1051,6 @@ function buildSwapsDataColumns(
         return typeof v === "string" && v.trim() ? translate(locale, "actions.row.view") : "";
       },
       render: renderBmsPhoto,
-    },
-    {
-      key: "walletBalance",
-      header: "Wallet balance",
-      align: "right",
-      sortValue: (row) => Number(row.walletBalanceAfter ?? -1),
-      searchValue: (row) =>
-        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
-          ? `${row.walletBalanceAfter} ${DEFAULT_CURRENCY}`
-          : "",
-      render: (row) =>
-        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
-          ? `${Number(row.walletBalanceAfter).toLocaleString()} ${DEFAULT_CURRENCY}`
-          : "—",
     },
   ];
 }

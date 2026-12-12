@@ -294,8 +294,7 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
         return status === "assigned";
       },
     },
-    genericEdit(PERMISSIONS.swaps.write),
-    genericDelete(PERMISSIONS.swaps.delete),
+    // Swap transactions are immutable records: no edit or delete.
   ],
   users: [
     {

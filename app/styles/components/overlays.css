@@ -87,7 +87,6 @@
     justify-content: flex-end;
     align-items: stretch;
     background: var(--color-overlay);
-    animation: drawer-overlay-in var(--duration-base) var(--ease-standard);
   }
 
   .drawer-overlay-dismiss {
@@ -112,7 +111,6 @@
     border-width: 0 0 0 1px;
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-lg);
-    animation: drawer-panel-in var(--duration-slow) var(--ease-emphasized);
   }
 
   .drawer-header {
@@ -147,24 +145,6 @@
 
   .drawer-footer {
     border-top: 1px solid var(--color-border);
-  }
-
-  @keyframes drawer-overlay-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes drawer-panel-in {
-    from {
-      transform: translateX(100%);
-    }
-    to {
-      transform: translateX(0);
-    }
   }
 
   @media (max-width: 720px) {
