@@ -5,7 +5,13 @@ import { useT } from "@/app/components/misc/locale";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
-import { usersListPath } from "@/lib/users-list-query";
+import {
+  isOwnerRider,
+  RIDER_DIRECTORY_PATH,
+  riderDirectoryRows,
+  riderFleetOwnerId,
+  type RiderDirectoryFields,
+} from "@/lib/rider-list-format";
 import { Modal } from "./modal";
 
 export type BikeRiderAttachTarget = {
@@ -18,7 +24,7 @@ export type BikeRiderAttachTarget = {
   ownerId?: number | null;
 };
 
-type UserListRow = {
+type UserListRow = RiderDirectoryFields & {
   id: number;
   username?: string;
   firstName?: string;
@@ -53,7 +59,8 @@ function bikeHeading(bike: BikeRiderAttachTarget): string {
   return `Bike #${bike.id}`;
 }
 
-function riderOptionLabel(user: UserListRow, otherBikePlate?: string): string {
+/** `ownerTag` marks an owner who rides their own fleet. */
+function riderOptionLabel(user: UserListRow, otherBikePlate?: string, ownerTag?: string): string {
   const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
   const uname = typeof user.username === "string" ? user.username : "";
   const email = typeof user.email === "string" ? user.email : "";
@@ -64,7 +71,8 @@ function riderOptionLabel(user: UserListRow, otherBikePlate?: string): string {
   const main = name && uname ? `${name} (@${uname})` : name || (uname ? `@${uname}` : `User #${user.id}`);
   const tail = [email, active].filter(Boolean).join(" · ");
 
-  return tail ? `${main} — ${tail}${bikeHint}` : `${main}${bikeHint}`;
+  const owner = ownerTag && isOwnerRider(user) ? ` · ${ownerTag}` : "";
+  return tail ? `${main} — ${tail}${owner}${bikeHint}` : `${main}${owner}${bikeHint}`;
 }
 
 export function AttachBikeRiderModal({
@@ -96,7 +104,7 @@ export function AttachBikeRiderModal({
       }
       try {
         const [response, bikesResponse] = await Promise.all([
-          authFetch(usersListPath("rider")),
+          authFetch(RIDER_DIRECTORY_PATH),
           authFetch("/bikes"),
         ]);
 
@@ -116,7 +124,7 @@ export function AttachBikeRiderModal({
           return;
         }
 
-        setUsers(Array.isArray(data) ? (data as UserListRow[]) : []);
+        setUsers(riderDirectoryRows<UserListRow>(data));
         setBikes(Array.isArray(bikeData) ? (bikeData as BikeListRow[]) : []);
       } catch {
         if (active) {
@@ -157,7 +165,7 @@ export function AttachBikeRiderModal({
           (user) =>
             user.isActive !== false &&
             user.id !== bike?.currentUserId &&
-            (bike?.ownerId == null || user.ownerId === bike.ownerId),
+            (bike?.ownerId == null || riderFleetOwnerId(user) === bike.ownerId),
         )
         .sort((a, b) => {
           const aMoves = otherBikePlateByRider.has(a.id) ? 1 : 0;
@@ -319,7 +327,7 @@ export function AttachBikeRiderModal({
               <option value="">{filteredUsers.length === 0 ? "No matches" : "Choose…"}</option>
               {filteredUsers.map((user) => (
                 <option key={user.id} value={String(user.id)}>
-                  {user.id} · {riderOptionLabel(user, otherBikePlateByRider.get(user.id))}
+                  {user.id} · {riderOptionLabel(user, otherBikePlateByRider.get(user.id), t("modals.picker.ownerRiderTag"))}
                 </option>
               ))}
             </select>
@@ -328,7 +336,9 @@ export function AttachBikeRiderModal({
 
         {selectedUser ? (
           <p className="sub">
-            Selected: <strong>{riderOptionLabel(selectedUser, otherBikePlateByRider.get(selectedUser.id))}</strong>
+            Selected: <strong>
+              {riderOptionLabel(selectedUser, otherBikePlateByRider.get(selectedUser.id), t("modals.picker.ownerRiderTag"))}
+            </strong>
           </p>
         ) : null}
       </form>

@@ -19,6 +19,7 @@ type BikeOption = {
   model: string;
   status?: string;
   currentBatteryId?: number | null;
+  ownerId?: number | null;
 };
 
 type AttachBatteryBikeModalProps = {
@@ -107,12 +108,20 @@ export function AttachBatteryBikeModal({
     };
   }, [open, battery]);
 
+  // Only fleet bikes (owner set) that are free or already carry this pack: bikes in use with another
+  // pack are left out, and warehouse bikes cannot take a pack until issued to an owner.
   const bikeOptions = useMemo(
     () =>
-      [...bikes].sort((left, right) =>
+      bikes
+        .filter(
+          (bike) =>
+            bike.ownerId != null &&
+            (bike.currentBatteryId == null || bike.currentBatteryId === battery?.id),
+        )
+        .sort((left, right) =>
         left.plateNumber.localeCompare(right.plateNumber, undefined, { sensitivity: "base" }),
       ),
-    [bikes],
+    [bikes, battery?.id],
   );
 
   const needle = query.trim().toLowerCase();

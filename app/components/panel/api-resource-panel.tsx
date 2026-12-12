@@ -72,6 +72,7 @@ import { DataTable, type Column } from "../table/data-table";
 import { TableRowActionsMenu, type TableRowMenuItem } from "../table/table-row-actions-menu";
 import { DeleteResourceModal } from "../modal/delete-resource-modal";
 import { DeleteWalletModal } from "../modal/delete-wallet-modal";
+import { ReverseSwapModal, type ReverseSwapTarget } from "../modal/reverse-swap-modal";
 import { EditResourceModal, type EditResourceTarget } from "../modal/edit-resource-modal";
 import { EditRolePermissionsModal, type RolePermissionsTarget } from "../modal/edit-role-permissions-modal";
 import { AgentWalletTopUpModal } from "../modal/agent-wallet-top-up-modal";
@@ -904,6 +905,16 @@ function buildSwapsDataColumns(
 
   return [
     {
+      key: "completedAt",
+      header: "Time",
+      sortValue: (row) => {
+        const ms = Date.parse(String(row.completedAt ?? ""));
+        return Number.isNaN(ms) ? 0 : ms;
+      },
+      searchValue: (row) => formatTableDateTime(row.completedAt) ?? "",
+      render: (row) => formatTableDateTime(row.completedAt) ?? "—",
+    },
+    {
       key: "station",
       header: "Station",
       cellClassName: "data-table-cell-ellipsis",
@@ -947,7 +958,7 @@ function buildSwapsDataColumns(
     },
     {
       key: "swapper",
-      header: translateFieldKey(locale, "username"),
+      header: translateFieldKey(locale, "swapper"),
       sortValue: (row) => {
         const swapper = row.swapper;
         if (swapper && typeof swapper === "object") {
@@ -1041,20 +1052,6 @@ function buildSwapsDataColumns(
         return typeof v === "string" && v.trim() ? translate(locale, "actions.row.view") : "";
       },
       render: renderBmsPhoto,
-    },
-    {
-      key: "walletBalance",
-      header: "Wallet balance",
-      align: "right",
-      sortValue: (row) => Number(row.walletBalanceAfter ?? -1),
-      searchValue: (row) =>
-        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
-          ? `${row.walletBalanceAfter} ${DEFAULT_CURRENCY}`
-          : "",
-      render: (row) =>
-        row.walletBalanceAfter != null && row.walletBalanceAfter !== ""
-          ? `${Number(row.walletBalanceAfter).toLocaleString()} ${DEFAULT_CURRENCY}`
-          : "—",
     },
   ];
 }
@@ -1247,6 +1244,16 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
   const unassigned = t("tables.headers.unassigned");
   const fleetOwnerHeader = t("detail.labels.fleetOwner" as import("../../../lib/i18n/translate").MessageKey);
 
+  // Owners who ride their own fleet are listed as riders, tagged Owner, with "(own fleet)" as their fleet.
+  const ownerTag = t("modals.picker.ownerRiderTag");
+  const fleetLabel = (row: Row) => {
+    const label = directoryFleetOwnerLabel(row);
+    if (row.ownerOperator === true && label) {
+      return t("tables.riders.ownFleet", { name: label });
+    }
+    return label;
+  };
+
   return [
     {
       key: "name",
@@ -1256,21 +1263,31 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
         const parts = [userDisplayName(row), row.phone, row.email, row.username].map((value) =>
           cellValue(value),
         );
+        if (row.ownerOperator === true) {
+          parts.push(ownerTag);
+        }
         return parts.join(" ");
       },
-      render: (row) => userDisplayName(row),
+      render: (row) =>
+        row.ownerOperator === true ? (
+          <>
+            {userDisplayName(row)} <Badge status="owner" />
+          </>
+        ) : (
+          userDisplayName(row)
+        ),
     },
     {
       key: "fleetOwner",
       header: fleetOwnerHeader,
-      sortValue: (row) => directoryFleetOwnerLabel(row) || unassigned,
+      sortValue: (row) => fleetLabel(row) || unassigned,
       searchValue: (row) => {
-        const label = directoryFleetOwnerLabel(row);
+        const label = fleetLabel(row);
         const parts = [label, row.ownerId != null ? String(row.ownerId) : ""];
         return parts.filter(Boolean).join(" ") || unassigned;
       },
       render: (row) => {
-        const label = directoryFleetOwnerLabel(row);
+        const label = fleetLabel(row);
         return label || unassigned;
       },
     },
@@ -1311,16 +1328,26 @@ function buildDirectoryRiderColumns(t: TranslateFn): Column<Row>[] {
       },
     },
     {
-      key: "status",
-      header: "Status",
-      sortValue: (row) => (row.isActive === false ? "inactive" : "active"),
-      searchValue: (row) => (row.isActive === false ? "inactive" : "active"),
-      render: (row) => <Badge status={row.isActive === false ? "inactive" : "active"} />,
+      key: "plateNumber",
+      header: "Plate number",
+      sortValue: (row) => directoryRiderPlate(row),
+      searchValue: (row) => directoryRiderPlate(row),
+      render: (row) => directoryRiderPlate(row) || "—",
     },
   ];
 }
 
-function buildDirectoryOwnerColumns(): Column<Row>[] {
+/** Plate of the bike assigned to a directory rider (`assignedBike` from `GET /users/riders`). */
+function directoryRiderPlate(row: Row): string {
+  const bike = row.assignedBike;
+  if (!bike || typeof bike !== "object") {
+    return "";
+  }
+  const plate = (bike as Record<string, unknown>).plateNumber;
+  return typeof plate === "string" ? plate.trim() : "";
+}
+
+function buildDirectoryOwnerColumns(t: TranslateFn): Column<Row>[] {
   return [
     {
       key: "name",
@@ -1328,9 +1355,20 @@ function buildDirectoryOwnerColumns(): Column<Row>[] {
       sortValue: (row) => cellValue(row.name),
       searchValue: (row) => {
         const parts = [row.name, row.phone, row.email].map((value) => cellValue(value));
+        if (row.isRider === true) {
+          parts.push(t("enums.rider"));
+        }
         return parts.join(" ");
       },
-      render: (row) => cellValue(row.name),
+      // Owners who also ride their own bikes carry a Rider tag (they are listed under Riders too).
+      render: (row) =>
+        row.isRider === true ? (
+          <>
+            {cellValue(row.name)} <Badge status="rider" />
+          </>
+        ) : (
+          cellValue(row.name)
+        ),
     },
     {
       key: "phone",
@@ -1451,6 +1489,7 @@ function buildRowActionMenuItems(
   returnBatteryToInventory?: (batteryId: number) => void,
   runCardAction?: (card: { id: number; serialNumber?: string }, action: CardRowAction) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
+  reverseSwap?: (swap: Row) => void,
   translate?: TranslateFn,
   detailLocale?: import("../../../lib/locale-storage").LocaleCode,
 ): TableRowMenuItem[] {
@@ -1799,6 +1838,18 @@ function buildRowActionMenuItems(
       continue;
     }
 
+    if (def.id === TABLE_ROW_ACTION_IDS.reverseSwap) {
+      if (!reverseSwap || typeof row.id !== "number") {
+        continue;
+      }
+      items.push({
+        id: def.id,
+        label: def.label,
+        onSelect: () => reverseSwap(row),
+      });
+      continue;
+    }
+
     if (def.id === TABLE_ROW_ACTION_IDS.sendBatteryToInventory && returnBatteryToInventory) {
       const id = row.id;
       if (typeof id !== "number") {
@@ -1921,6 +1972,7 @@ function appendActionsColumn(
   returnBatteryToInventory?: (batteryId: number) => void,
   runCardAction?: (card: { id: number; serialNumber?: string }, action: CardRowAction) => void,
   openDirectoryResources?: (target: DirectoryResourcesTarget) => void,
+  reverseSwap?: (swap: Row) => void,
   translate?: TranslateFn,
   detailLocale?: import("../../../lib/locale-storage").LocaleCode,
 ): Column<Row>[] {
@@ -1961,6 +2013,7 @@ function appendActionsColumn(
           returnBatteryToInventory,
           runCardAction,
           openDirectoryResources,
+          reverseSwap,
           translate,
           detailLocale,
         );
@@ -1996,6 +2049,7 @@ function appendActionsColumn(
           returnBatteryToInventory,
           runCardAction,
           openDirectoryResources,
+          reverseSwap,
           translate,
           detailLocale,
         );
@@ -2098,6 +2152,7 @@ export function ApiResourcePanel({
   const [agentWalletTopUp, setAgentWalletTopUp] = useState<AgentWalletTopUpTarget | null>(null);
   const [walletLedger, setWalletLedger] = useState<AccountLedgerTarget | null>(null);
   const [walletDelete, setWalletDelete] = useState<{ id: number; ownerLabel: string } | null>(null);
+  const [reverseSwapTarget, setReverseSwapTarget] = useState<ReverseSwapTarget | null>(null);
   const [resourceEdit, setResourceEdit] = useState<EditResourceTarget | null>(null);
   const [resourceDelete, setResourceDelete] = useState<{ section: ResourceSection; id: number; row: Row } | null>(null);
   const [rolePermissionsEdit, setRolePermissionsEdit] = useState<RolePermissionsTarget | null>(null);
@@ -2371,6 +2426,12 @@ export function ApiResourcePanel({
     [onResourceEditError, onResourceEditSuccess, reload, t],
   );
 
+  const reverseSwap = useCallback((swap: Row) => {
+    if (typeof swap.id === "number") {
+      setReverseSwapTarget({ id: swap.id, fee: swap.fee });
+    }
+  }, []);
+
   const allRowActionsForSection = useMemo(
     () => localizeRowActions(getAvailableRowActions(section, sessionPermissions), t, section),
     [section, sessionPermissions, t],
@@ -2421,6 +2482,7 @@ export function ApiResourcePanel({
         returnBatteryToInventory,
         runCardAction,
         openDirectoryResourcesModal,
+        reverseSwap,
         t,
         locale,
       ),
@@ -2450,6 +2512,7 @@ export function ApiResourcePanel({
       returnBatteryToInventory,
       runCardAction,
       openDirectoryResourcesModal,
+      reverseSwap,
       t,
       locale,
     ],
@@ -2461,7 +2524,7 @@ export function ApiResourcePanel({
     if (section === "riders") {
       base = buildDirectoryRiderColumns(t);
     } else if (section === "owners") {
-      base = buildDirectoryOwnerColumns();
+      base = buildDirectoryOwnerColumns(t);
     } else if (section === "users") {
       base = buildUserColumns();
     } else if (section === "batteries") {
@@ -2511,6 +2574,7 @@ export function ApiResourcePanel({
     returnBatteryToInventory,
     runCardAction,
     openDirectoryResourcesModal,
+    reverseSwap,
     rows,
     section,
     title,
@@ -2743,6 +2807,18 @@ export function ApiResourcePanel({
           onWalletDeleteSuccess?.();
         }}
         onError={onWalletDeleteError}
+      />
+
+      <ReverseSwapModal
+        key={reverseSwapTarget?.id ?? "none"}
+        open={reverseSwapTarget !== null}
+        target={reverseSwapTarget}
+        onClose={() => setReverseSwapTarget(null)}
+        onReversed={() => {
+          reload();
+          onResourceEditSuccess?.();
+        }}
+        onError={onResourceEditError}
       />
 
       <IssueInventoryModal

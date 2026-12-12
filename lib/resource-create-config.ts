@@ -20,7 +20,8 @@ export function isResourceSection(section: Section): section is ResourceSection 
 
 /** Resource sections that still have a web create form. Swaps are started in the station app. */
 /** Batteries and bikes are not created directly: they are received through warehouse inventory. */
-export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries" | "bikes">;
+/** Wallets are not created directly: they open with their owner, rider or agent. */
+export type CreatableResourceSection = Exclude<ResourceSection, "swaps" | "batteries" | "bikes" | "wallets">;
 
 export type FieldType =
   | "text"
@@ -262,29 +263,12 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
       },
     ],
   },
-  wallets: {
-    section: "wallets",
-    apiPath: "/wallets",
-    title: "Create wallet",
-    description: "Pick a fleet owner (search). Each owner has one shared wallet.",
-    submitLabel: "Create wallet",
-    fields: [
-      {
-        name: "currency",
-        label: "Currency",
-        type: "text",
-        placeholder: DEFAULT_CURRENCY,
-        defaultValue: DEFAULT_CURRENCY,
-        readOnly: true,
-      },
-    ],
-  },
   riders: {
     section: "riders",
-    apiPath: "/owners",
-    title: "Add rider",
-    description: "Link a rider to a fleet for swaps and agent top-up.",
-    submitLabel: "Save",
+    apiPath: "/users/riders",
+    title: "Register rider",
+    description: "Register a rider account: assign its fleet and open its wallet.",
+    submitLabel: "Register rider",
     fields: [],
   },
   companyAccounts: {
@@ -318,7 +302,8 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "revenue" ||
     section === "swaps" ||
     section === "batteries" ||
-    section === "bikes"
+    section === "bikes" ||
+    section === "wallets"
   ) {
     return null;
   }

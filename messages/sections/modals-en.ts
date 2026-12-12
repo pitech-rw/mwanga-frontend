@@ -62,6 +62,13 @@ export const modalsEn = {
   "modals.deleteWallet.submit": "Delete wallet",
   "modals.deleteWallet.confirmAria": "Type DELETE to confirm wallet deletion",
 
+  "modals.reverseSwap.title": "Reverse swap #{id}",
+  "modals.reverseSwap.description":
+    "The {fee} fee is refunded to the rider's wallet and the swap is marked reversed. Batteries stay where they are. This cannot be undone.",
+  "modals.reverseSwap.reason": "Reason (optional)",
+  "modals.reverseSwap.submit": "Reverse swap",
+  "modals.reverseSwap.submitting": "Reversing…",
+
   "modals.issueInventory.titleDefault": "Issue from warehouse",
   "modals.issueInventory.titleBike": "Issue bike · {label}",
   "modals.issueInventory.titleBatteryStation": "Issue to station · {label}",
@@ -172,7 +179,7 @@ export const modalsEn = {
 
   "modals.attachBikeBattery.title": "Attach a battery",
   "modals.attachBikeBattery.description":
-    "Optional: assign a pack to {bike}. Only batteries not at a station are listed. You can skip and attach later from Batteries.",
+    "Optional: assign a pack to {bike}. Only batteries not at a station or on another bike are listed. You can skip and attach later from Batteries.",
   "modals.attachBikeBattery.findBattery": "Find battery",
   "modals.attachBikeBattery.batteryField": "Battery",
   "modals.attachBikeBattery.noEligible": "No eligible packs",
@@ -207,6 +214,7 @@ export const modalsEn = {
   "modals.picker.clearSelection": "Clear",
   "modals.picker.findOwner": "Find owner",
   "modals.picker.fleetOwner": "Fleet owner",
+  "modals.picker.ownerRiderTag": "Owner",
   "modals.picker.chooseOwner": "Choose an owner…",
   "modals.picker.searchOwnerContact": "Search by name, email, or phone…",
   "modals.picker.optionalWarehouse": "(optional — leave unset for warehouse",

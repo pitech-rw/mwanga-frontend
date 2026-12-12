@@ -39,19 +39,11 @@ export const createEn = {
   "create.violations.title": "Log violation",
   "create.violations.description": "Records a compliance or safety incident.",
   "create.violations.submitLabel": "Create violation",
-  "create.wallets.title": "Create wallet",
-  "create.wallets.description": "Pick a fleet owner (search). Each owner has one shared wallet.",
-  "create.wallets.submitLabel": "Create wallet",
-  "create.riders.title": "Add to directory",
-  "create.riders.description": "Register a fleet owner or link a rider to a fleet for agent top-up.",
-  "create.riders.submitLabel": "Save",
-  "create.riders.kindLabel": "Record type",
-  "create.riders.kindOwner": "Fleet owner",
-  "create.riders.kindRider": "Rider",
-  "create.riders.introOwner":
-    "Create owner portal accounts under Users first, then select one below to register the fleet wallet.",
+  "create.riders.title": "Register rider",
+  "create.riders.description": "Register a rider account: assign its fleet and open its wallet.",
+  "create.riders.submitLabel": "Register rider",
   "create.riders.introRider":
-    "Choose a rider account with no fleet yet, then assign a fleet proprietor so they appear in this directory.",
+    "Create the rider's sign-in account under Users first, then select it below and assign a fleet owner to register it.",
   "create.companyAccounts.title": "Add company account",
   "create.companyAccounts.description": "Register a bank account used for float collection.",
   "create.companyAccounts.submitLabel": "Create account",
@@ -121,8 +113,23 @@ export const createEn = {
   "create.bikes.riderOptional": "Optional rider assignment. Leave unset if the bike has no rider yet.",
   "create.incidents.swapOptional":
     "Optional — link this report to a swap if the damage was noticed during a handover.",
+  "create.owners.alsoRides": "Also rides their bike",
+  "create.owners.alsoRidesHelp":
+    "Tick if this owner rides one of their own bikes. They'll be listed under Riders with an Owner tag, can hold an NFC card and be put on one of their bikes. Their swaps are paid from the fleet wallet.",
+  "create.riders.ownerRidesHint":
+    "Rider owns their bike? Register them under Owners and tick 'Also rides their bike'.",
   "create.owners.registerFleet": "Register fleet bikes for this owner",
   "create.owners.fleetAutoLink": "Each bike is linked to the new owner automatically.",
   "create.owners.bikeLegend": "Bike {index}",
   "create.picker.unknownRider": "Unknown rider",
+  "create.drawer.tab.profile": "Profile",
+  "create.profile.intro":
+    "Complete the account's profile before registering. Fields already on the account are pre-filled.",
+  "create.profile.pickAccountFirst": "Select an account on the first tab to review its profile.",
+  "create.profile.phone": "Phone",
+  "create.profile.nationalId": "National ID",
+  "create.profile.address": "Address",
+  "create.profile.photo": "Photo",
+  "create.profile.incompleteSuffix": "profile incomplete",
+  "create.error.profileIncomplete": "Fill in the missing profile fields on the Profile tab: {fields}.",
 } as const;

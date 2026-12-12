@@ -63,6 +63,13 @@ export const modalsFr = {
   "modals.deleteWallet.submit": "Supprimer le portefeuille",
   "modals.deleteWallet.confirmAria": "Saisissez DELETE pour confirmer la suppression du portefeuille",
 
+  "modals.reverseSwap.title": "Annuler l'échange #{id}",
+  "modals.reverseSwap.description":
+    "Les frais de {fee} sont remboursés sur le portefeuille du conducteur et l'échange est marqué comme annulé. Les batteries restent où elles sont. Cette action est irréversible.",
+  "modals.reverseSwap.reason": "Motif (facultatif)",
+  "modals.reverseSwap.submit": "Annuler et rembourser",
+  "modals.reverseSwap.submitting": "Remboursement…",
+
   "modals.issueInventory.titleDefault": "Sortie entrepôt",
   "modals.issueInventory.titleBike": "Sortie moto · {label}",
   "modals.issueInventory.titleBatteryStation": "Sortie vers station · {label}",
@@ -172,7 +179,7 @@ export const modalsFr = {
 
   "modals.attachBikeBattery.title": "Attacher une batterie",
   "modals.attachBikeBattery.description":
-    "Facultatif : affectez un pack à {bike}. Seules les batteries hors station sont listées.",
+    "Facultatif : affectez un pack à {bike}. Seules les batteries hors station et non montées sur un autre vélo sont listées.",
   "modals.attachBikeBattery.findBattery": "Rechercher une batterie",
   "modals.attachBikeBattery.batteryField": "Batterie",
   "modals.attachBikeBattery.noEligible": "Aucun pack éligible",
@@ -205,6 +212,7 @@ export const modalsFr = {
   "modals.picker.clearSelection": "Effacer",
   "modals.picker.findOwner": "Rechercher un propriétaire",
   "modals.picker.fleetOwner": "Propriétaire de flotte",
+  "modals.picker.ownerRiderTag": "Propriétaire",
   "modals.picker.chooseOwner": "Choisir un propriétaire…",
   "modals.picker.searchOwnerContact": "Rechercher par nom, e-mail ou téléphone…",
   "modals.picker.optionalWarehouse": "(facultatif — laisser vide pour l'entrepôt",

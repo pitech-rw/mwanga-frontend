@@ -62,6 +62,8 @@ export const fieldsEn = {
   "fields.keys.id": "ID",
   "fields.placeholders.password": "Min. 8 characters",
   "fields.keys.owner": "Owner",
+  "fields.keys.isRider": "Also rides their bike",
+  "fields.keys.ownerOperator": "Also the owner",
   "fields.keys.portalUser": "Portal user",
   "fields.keys.rider": "Rider",
   "fields.keys.swapper": "Swapper",

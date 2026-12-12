@@ -178,6 +178,14 @@ function fillOwnerRecordDetail(
     summary.push([dl(translate, "detail.labels.status" as MessageKey, "Status"), status]);
   }
 
+  usedKeys.add("isRider");
+  if (row.isRider === true) {
+    summary.push([
+      dl(translate, "detail.labels.alsoRides" as MessageKey, "Also rides"),
+      dl(translate, "detail.values.ownerRides" as MessageKey, "Rides one of their own bikes"),
+    ]);
+  }
+
   const wallet = row.wallet;
   if (wallet && typeof wallet === "object") {
     usedKeys.add("wallet");
@@ -409,6 +417,13 @@ export function buildResourceDetailPayload(
         usedKeys.add("firstName");
         usedKeys.add("lastName");
         summary.push([dl(translate, "detail.labels.name" as MessageKey, "Name"), name]);
+      }
+      usedKeys.add("ownerOperator");
+      if (row.ownerOperator === true) {
+        summary.push([
+          dl(translate, "detail.labels.alsoOwner" as MessageKey, "Also the owner"),
+          dl(translate, "detail.values.ridesOwnFleet" as MessageKey, "Rides their own fleet"),
+        ]);
       }
       const phone = pickString(row, "phone");
       if (phone) {
@@ -704,6 +719,17 @@ export function buildResourceDetailPayload(
       }
       if (Array.isArray(row.readings)) {
         usedKeys.add("readings");
+      }
+      const swapper = row.swapper;
+      if (swapper && typeof swapper === "object") {
+        usedKeys.add("swapper");
+        usedKeys.add("swapperId");
+        const s = swapper as Record<string, unknown>;
+        const fullName = [pickString(s, "firstName"), pickString(s, "lastName")].filter(Boolean).join(" ").trim();
+        summary.push([
+          formatFieldLabel("swapper", locale),
+          fullName || pickString(s, "username") || (row.swapperId != null ? `#${row.swapperId}` : "—"),
+        ]);
       }
       const oldBattery = row.oldBattery;
       if (oldBattery && typeof oldBattery === "object") {

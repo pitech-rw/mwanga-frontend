@@ -62,6 +62,8 @@ export const fieldsFr = {
   "fields.keys.id": "ID",
   "fields.placeholders.password": "8 caractères minimum",
   "fields.keys.owner": "Propriétaire",
+  "fields.keys.isRider": "Conduit aussi sa moto",
+  "fields.keys.ownerOperator": "Également propriétaire",
   "fields.keys.portalUser": "Utilisateur portail",
   "fields.keys.rider": "Conducteur",
   "fields.keys.swapper": "Opérateur d'échange",
