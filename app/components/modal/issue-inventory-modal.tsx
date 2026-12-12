@@ -226,13 +226,15 @@ export function IssueInventoryModal({
           setSaving(false);
           return;
         }
+        if (selectedBatteryId === null) {
+          setError("Select a battery.");
+          setSaving(false);
+          return;
+        }
         path = `/inventory/${target.inventoryId}/issue/bike`;
-        body = { ownerId: selectedOwnerId };
-        if (selectedBatteryId != null) {
-          body.batteryId = selectedBatteryId;
-          if (selectedRiderId != null) {
-            body.userId = selectedRiderId;
-          }
+        body = { ownerId: selectedOwnerId, batteryId: selectedBatteryId };
+        if (selectedRiderId != null) {
+          body.userId = selectedRiderId;
         }
       } else if (target.mode === "battery-station") {
         if (selectedStationId === null) {
@@ -325,7 +327,7 @@ export function IssueInventoryModal({
               </select>
             </label>
             <label className="field">
-              <span>Battery (optional)</span>
+              <span>Battery</span>
               <select
                 value={selectedBatteryId ?? ""}
                 onChange={(e) => {
@@ -335,8 +337,9 @@ export function IssueInventoryModal({
                     setSelectedRiderId(null);
                   }
                 }}
+                required
               >
-                <option value="">{batteries.length === 0 ? "No batteries in warehouse stock" : "No battery"}</option>
+                <option value="">{batteries.length === 0 ? "No batteries in warehouse stock" : "Select battery…"}</option>
                 {batteries.map((pack) => (
                   <option key={pack.id} value={pack.id}>
                     {pack.serialNumber}
