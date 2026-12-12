@@ -160,6 +160,11 @@ export const modalsEn = {
   "modals.assignSwapper.executiveField": "Swapper Executive",
   "modals.assignSwapper.executivesField": "Swapper Executives",
   "modals.assignSwapper.selectedCount": "{count} selected",
+  "modals.assignSwapper.assignedTo": "Assigned to {station}",
+  "modals.assignSwapper.moveWarningTitle": "{count} selected swapper(s) already assigned elsewhere",
+  "modals.assignSwapper.moveWarningLine": "{name} works at {station}",
+  "modals.assignSwapper.moveWarningHint": "Saving moves them to this station and removes them from their current one.",
+  "modals.assignSwapper.moveConfirm": "Move them to this station and remove them from their current one",
   "modals.assignSwapper.save": "Save assignment",
 
   "modals.attachBatteryBike.title": "Attach to bike",

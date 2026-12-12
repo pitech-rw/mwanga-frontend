@@ -23,7 +23,43 @@ type SwapperMultiPickerProps = {
   onSelectedIdsChange: (next: Set<number>) => void;
   disabled?: boolean;
   loading?: boolean;
+  /** Station being edited; `null` for a station not created yet. Swappers assigned anywhere else are flagged. */
+  currentStationId?: number | null;
+  /** When given, the warning about moving swappers carries a checkbox the caller can require before saving. */
+  moveConfirmed?: boolean;
+  onMoveConfirmedChange?: (confirmed: boolean) => void;
 };
+
+/** The station a swapper works at, when it is not `currentStationId`. */
+export function otherAssignedStation(
+  user: SwapperPickerRow,
+  currentStationId: number | null,
+): { id: number; code: string; name: string } | null {
+  const stationId = user.assignedStation?.id ?? user.stationId ?? null;
+  if (stationId == null || stationId === currentStationId) {
+    return null;
+  }
+  return user.assignedStation ?? { id: stationId, code: `#${stationId}`, name: "" };
+}
+
+/** Selected swappers that already work at another station (and would be moved on save). */
+export function selectedSwappersAssignedElsewhere(
+  swappers: readonly SwapperPickerRow[],
+  selectedIds: ReadonlySet<number>,
+  currentStationId: number | null,
+): SwapperPickerRow[] {
+  return swappers.filter(
+    (user) => selectedIds.has(user.id) && otherAssignedStation(user, currentStationId) !== null,
+  );
+}
+
+function stationText(station: { code: string; name: string }): string {
+  return station.name ? `${station.code} — ${station.name}` : station.code;
+}
+
+function swapperName(user: SwapperPickerRow): string {
+  return [user.firstName, user.lastName].filter(Boolean).join(" ").trim() || `@${user.username}`;
+}
 
 function swapperSearchHaystack(user: SwapperPickerRow): string {
   return [
@@ -46,9 +82,16 @@ export function SwapperMultiPicker({
   onSelectedIdsChange,
   disabled = false,
   loading = false,
+  currentStationId = null,
+  moveConfirmed = false,
+  onMoveConfirmedChange,
 }: SwapperMultiPickerProps) {
   const t = useT();
   const [search, setSearch] = useState("");
+  const movingSwappers = useMemo(
+    () => selectedSwappersAssignedElsewhere(swappers, selectedIds, currentStationId),
+    [currentStationId, selectedIds, swappers],
+  );
 
   const filteredSwappers = useMemo(
     () =>
@@ -107,6 +150,7 @@ export function SwapperMultiPicker({
               {filteredSwappers.map((user) => {
                 const checked = selectedIds.has(user.id);
                 const inputId = `swapper-pick-${user.id}`;
+                const elsewhere = otherAssignedStation(user, currentStationId);
                 return (
                   <li key={user.id}>
                     <label className="swapper-multi-picker-row" htmlFor={inputId}>
@@ -117,7 +161,14 @@ export function SwapperMultiPicker({
                         disabled={disabled}
                         onChange={() => toggleId(user.id)}
                       />
-                      <span>{formatSwapperUserLine(user)}</span>
+                      <span>
+                        {formatSwapperUserLine(user)}
+                        {elsewhere ? (
+                          <span className="swapper-multi-picker-elsewhere">
+                            {t("modals.assignSwapper.assignedTo", { station: stationText(elsewhere) })}
+                          </span>
+                        ) : null}
+                      </span>
                     </label>
                   </li>
                 );
@@ -126,6 +177,38 @@ export function SwapperMultiPicker({
           )}
         </div>
       )}
+
+      {!loading && movingSwappers.length > 0 ? (
+        <div className="swapper-move-warning" role="alert">
+          <strong>{t("modals.assignSwapper.moveWarningTitle", { count: movingSwappers.length })}</strong>
+          <ul>
+            {movingSwappers.map((user) => {
+              const station = otherAssignedStation(user, currentStationId);
+              return (
+                <li key={user.id}>
+                  {t("modals.assignSwapper.moveWarningLine", {
+                    name: swapperName(user),
+                    station: station ? stationText(station) : "",
+                  })}
+                </li>
+              );
+            })}
+          </ul>
+          {onMoveConfirmedChange ? (
+            <label className="swapper-move-confirm">
+              <input
+                type="checkbox"
+                checked={moveConfirmed}
+                disabled={disabled}
+                onChange={(event) => onMoveConfirmedChange(event.target.checked)}
+              />
+              <span>{t("modals.assignSwapper.moveConfirm")}</span>
+            </label>
+          ) : (
+            <p>{t("modals.assignSwapper.moveWarningHint")}</p>
+          )}
+        </div>
+      ) : null}
     </>
   );
 }

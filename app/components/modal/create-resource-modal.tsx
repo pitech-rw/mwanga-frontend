@@ -34,7 +34,7 @@ import {
 import { patchStationSwapperAssignments } from "@/lib/patch-station-swappers";
 import { PickerSelectionStatus } from "../misc/picker-selection-status";
 import { SlideOverDrawer, type SlideOverDrawerTab } from "../misc/slide-over-drawer";
-import { SwapperMultiPicker } from "../misc/swapper-multi-picker";
+import { SwapperMultiPicker, selectedSwappersAssignedElsewhere } from "../misc/swapper-multi-picker";
 
 type CreateResourceModalProps = {
   open: boolean;
@@ -348,6 +348,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   const [userStations, setUserStations] = useState<StationListRow[]>([]);
   const [loadingUserStations, setLoadingUserStations] = useState(false);
   const [stationSwapperIds, setStationSwapperIds] = useState<Set<number>>(() => new Set());
+  const [stationSwapperMoveConfirmed, setStationSwapperMoveConfirmed] = useState(false);
   const [stationSwappers, setStationSwappers] = useState<SwapperUserRow[]>([]);
   const [loadingStationSwappers, setLoadingStationSwappers] = useState(false);
   const [incidentSwapId, setIncidentSwapId] = useState<number | null>(null);
@@ -466,6 +467,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       setUserStationId(null);
       setUserStationSearch("");
       setStationSwapperIds(new Set());
+      setStationSwapperMoveConfirmed(false);
       setIncidentSwapId(null);
       setIncidentSwapSearch("");
       setBatteryAttachTarget("inventory");
@@ -1297,6 +1299,16 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
     setSaving(true);
     setError(null);
 
+    if (
+      config.section === "stations" &&
+      !stationSwapperMoveConfirmed &&
+      selectedSwappersAssignedElsewhere(stationSwappers, stationSwapperIds, null).length > 0
+    ) {
+      setError(t("create.error.confirmSwapperMove"));
+      setDrawerTab("swapper");
+      setSaving(false);
+      return;
+    }
 
     if (config.section === "agents") {
       if (agentUserId === null) {
@@ -2293,9 +2305,15 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
             <SwapperMultiPicker
               swappers={stationSwappers}
               selectedIds={stationSwapperIds}
-              onSelectedIdsChange={setStationSwapperIds}
+              onSelectedIdsChange={(next) => {
+                setStationSwapperIds(next);
+                setStationSwapperMoveConfirmed(false);
+              }}
               disabled={saving}
               loading={loadingStationSwappers}
+              currentStationId={null}
+              moveConfirmed={stationSwapperMoveConfirmed}
+              onMoveConfirmedChange={setStationSwapperMoveConfirmed}
             />
           </>
         ) : null}

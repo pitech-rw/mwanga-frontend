@@ -161,6 +161,11 @@ export const modalsFr = {
   "modals.assignSwapper.executiveField": "Exécutif d'échange",
   "modals.assignSwapper.executivesField": "Exécutifs d'échange",
   "modals.assignSwapper.selectedCount": "{count} sélectionné(s)",
+  "modals.assignSwapper.assignedTo": "Affecté à {station}",
+  "modals.assignSwapper.moveWarningTitle": "{count} opérateur(s) sélectionné(s) déjà affecté(s) ailleurs",
+  "modals.assignSwapper.moveWarningLine": "{name} travaille à {station}",
+  "modals.assignSwapper.moveWarningHint": "L'enregistrement les déplace vers cette station et les retire de leur station actuelle.",
+  "modals.assignSwapper.moveConfirm": "Les déplacer vers cette station et les retirer de leur station actuelle",
   "modals.assignSwapper.save": "Enregistrer l'affectation",
 
   "modals.attachBatteryBike.title": "Attacher à la moto",

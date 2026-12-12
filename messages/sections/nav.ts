@@ -1,5 +1,5 @@
 const sections = [
-  "overview", "topUp", "agentTransactions", "riders", "stations", "warehouses", "swaps", "inventory", "batteries",
+  "overview", "topUp", "agentTransactions", "riders", "swappers", "stations", "warehouses", "swaps", "inventory", "batteries",
   "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "revenue", "violations", "incidents",
 ] as const;
 
@@ -8,6 +8,7 @@ const enNav: Record<string, { label: string; eyebrow: string; title: string }> =
   topUp: { label: "Top up", eyebrow: "Agent", title: "Top up" },
   agentTransactions: { label: "My transactions", eyebrow: "Agent", title: "My transactions" },
   riders: { label: "Riders", eyebrow: "People", title: "Riders" },
+  swappers: { label: "Swappers", eyebrow: "People", title: "Swappers" },
   stations: { label: "Stations", eyebrow: "Network", title: "Stations" },
   warehouses: { label: "Warehouses", eyebrow: "Network", title: "Warehouses" },
   swaps: { label: "Swaps", eyebrow: "Ledger", title: "Swap transactions" },
@@ -32,6 +33,7 @@ const frNav: Record<string, { label: string; eyebrow: string; title: string }> =
   topUp: { label: "Rechargement", eyebrow: "Agent", title: "Rechargement" },
   agentTransactions: { label: "Mes transactions", eyebrow: "Agent", title: "Mes transactions" },
   riders: { label: "Conducteurs", eyebrow: "Personnes", title: "Conducteurs" },
+  swappers: { label: "Opérateurs d'échange", eyebrow: "Personnes", title: "Opérateurs d'échange" },
   stations: { label: "Stations", eyebrow: "Réseau", title: "Stations" },
   warehouses: { label: "Entrepôts", eyebrow: "Réseau", title: "Entrepôts" },
   swaps: { label: "Échanges", eyebrow: "Registre", title: "Transactions d'échange" },

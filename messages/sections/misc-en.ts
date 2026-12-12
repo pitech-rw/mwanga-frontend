@@ -132,6 +132,7 @@ export const miscEn = {
   "actions.row.attachBatteryBike": "Attach to bike",
   "actions.row.attachBikeBattery": "Attach battery",
   "actions.row.attachBikeRider": "Assign rider",
+  "actions.row.reassignBikeRider": "Re-assign rider",
   "actions.row.assignCardRider": "Assign rider",
   "actions.row.reassignCardRider": "Re-assign",
   "actions.row.blockCard": "Block",

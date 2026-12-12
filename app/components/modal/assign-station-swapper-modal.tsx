@@ -169,6 +169,7 @@ export function AssignStationSwapperModal({
           onSelectedIdsChange={setSelectedIds}
           disabled={saving}
           loading={loadingSwappers}
+          currentStationId={station.id}
         />
       </form>
     </Modal>

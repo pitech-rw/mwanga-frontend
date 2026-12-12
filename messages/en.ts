@@ -8,12 +8,14 @@ import { errorsServerEn } from "./sections/errors-server-en";
 import { erasureEn } from "./sections/erasure-en";
 import { legalEn } from "./sections/legal-en";
 import { revenueEn } from "./sections/revenue-en";
+import { swappersEn } from "./sections/swappers-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
   topUp: { label: "Top up", eyebrow: "Agent", title: "Top up" },
   agentTransactions: { label: "My transactions", eyebrow: "Agent", title: "My transactions" },
   riders: { label: "Riders", eyebrow: "People", title: "Riders" },
+  swappers: { label: "Swappers", eyebrow: "People", title: "Swappers" },
   stations: { label: "Stations", eyebrow: "Network", title: "Stations" },
   warehouses: { label: "Warehouses", eyebrow: "Network", title: "Warehouses" },
   swaps: { label: "Swaps", eyebrow: "Ledger", title: "Swap transactions" },
@@ -44,4 +46,5 @@ export const en = {
   ...erasureEn,
   ...legalEn,
   ...revenueEn,
+  ...swappersEn,
 } as const;

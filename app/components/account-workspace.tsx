@@ -23,6 +23,7 @@ import { authFetch, clearSession, getAccessToken, getStoredUser, type AuthUser }
 import { ProfilePanel } from "./panel/profile-panel";
 import { ErasureRequestsPanel } from "./panel/erasure-requests-panel";
 import { RevenuePanel } from "./panel/revenue-panel";
+import { SwappersPanel } from "./panel/swappers-panel";
 import {
   AGENT_API_MENU_ITEMS,
   API_MENU_ITEMS,
@@ -728,6 +729,18 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "revenue" ? (
           <RevenuePanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "swappers" ? (
+          <SwappersPanel
+            pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
+            onForbidden={handleForbidden}
+            onAssignSuccess={() =>
+              notify({ title: t("toast.assignmentSaved"), message: t("toast.assignmentSavedMessage"), tone: "success" })
+            }
+            onAssignError={(message) => notify({ title: t("toast.assignmentFailed"), message, tone: "error" })}
+          />
         ) : null}
 
         {!onProfilePage &&

@@ -107,6 +107,8 @@ export const createEn = {
 
   "create.agents.intro":
     "Create the sign-in account under Users first (role type agent), then link it here to open float.",
+  "create.error.confirmSwapperMove":
+    "Some selected swappers are assigned to another station. Confirm the move on the Assign swapper tab, or deselect them.",
   "create.stations.swapperOptional": "Optional — assign a swap operator to work at this station.",
   "create.error.stationCreatedSwapperAssign":
     "Station was created, but assigning the swapper failed. Assign them from Users.",

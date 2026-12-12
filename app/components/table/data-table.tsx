@@ -283,37 +283,9 @@ export function DataTable<T>({
                   </option>
                 ))}
               </select>
-              <select
-                value={sortDirection}
-                disabled={!sortKey}
-                onChange={(event) => {
-                  setSortDirection(event.target.value as SortDirection);
-                  setPage(0);
-                }}
-                aria-label="Sort direction"
-              >
-                <option value="asc">A → Z</option>
-                <option value="desc">Z → A</option>
-              </select>
             </label>
           ) : null}
           {toolbarActions}
-          <label className="data-table-pagesize">
-            <span>Rows</span>
-            <select
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(0);
-              }}
-            >
-              {pageSizeOptions.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </div>
 
@@ -396,6 +368,22 @@ export function DataTable<T>({
             : `${rangeStart}–${rangeEnd} of ${sortedRows.length}${needle || filtersActive ? " (filtered)" : ""}`}
         </span>
         <div className="data-table-pager">
+          <label className="data-table-pagesize">
+            <span>{t("table.rows")}</span>
+            <select
+              value={pageSize}
+              onChange={(event) => {
+                setPageSize(Number(event.target.value));
+                setPage(0);
+              }}
+            >
+              {pageSizeOptions.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="button" className="btn ghost" disabled={safePage <= 0} onClick={() => setPage((value) => value - 1)}>
             Previous
           </button>

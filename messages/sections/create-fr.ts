@@ -108,6 +108,8 @@ export const createFr = {
 
   "create.agents.intro":
     "Créez d'abord le compte dans Utilisateurs (type agent), puis associez-le ici pour ouvrir le flottant.",
+  "create.error.confirmSwapperMove":
+    "Certains opérateurs sélectionnés sont affectés à une autre station. Confirmez le déplacement dans l'onglet d'affectation, ou désélectionnez-les.",
   "create.stations.swapperOptional": "Facultatif — affectez un opérateur d'échange à cette station.",
   "create.error.stationCreatedSwapperAssign":
     "La station a été créée, mais l'affectation de l'échangeur a échoué. Affectez-le depuis Utilisateurs.",
