@@ -304,6 +304,7 @@ const NAV_ICON_MAP = {
   topUp: IconWallet,
   agentTransactions: IconArrowLeftRight,
   riders: IconUsers,
+  swappers: IconUser,
   inventory: IconBoxes,
   batteries: IconBatteryCharging,
   bikes: IconBike,

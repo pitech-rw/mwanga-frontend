@@ -8,12 +8,14 @@ import { errorsServerFr } from "./sections/errors-server-fr";
 import { erasureFr } from "./sections/erasure-fr";
 import { legalFr } from "./sections/legal-fr";
 import { revenueFr } from "./sections/revenue-fr";
+import { swappersFr } from "./sections/swappers-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
   topUp: { label: "Rechargement", eyebrow: "Agent", title: "Rechargement" },
   agentTransactions: { label: "Mes transactions", eyebrow: "Agent", title: "Mes transactions" },
   riders: { label: "Conducteurs", eyebrow: "Personnes", title: "Conducteurs" },
+  swappers: { label: "Opérateurs d'échange", eyebrow: "Personnes", title: "Opérateurs d'échange" },
   stations: { label: "Stations", eyebrow: "Réseau", title: "Stations" },
   warehouses: { label: "Entrepôts", eyebrow: "Réseau", title: "Entrepôts" },
   swaps: { label: "Échanges", eyebrow: "Registre", title: "Transactions d'échange" },
@@ -44,4 +46,5 @@ export const fr = {
   ...erasureFr,
   ...legalFr,
   ...revenueFr,
+  ...swappersFr,
 } as const;

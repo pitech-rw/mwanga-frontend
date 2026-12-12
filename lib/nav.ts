@@ -3,6 +3,7 @@ export type Section =
   | "topUp"
   | "agentTransactions"
   | "riders"
+  | "swappers"
   | "batteries"
   | "bikes"
   | "cards"
@@ -66,6 +67,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     apiPath: "/users/riders",
     eyebrow: "People",
     title: "Riders",
+  },
+  swappers: {
+    id: "swappers",
+    label: "Swappers",
+    apiPath: "/users/swappers",
+    eyebrow: "People",
+    title: "Swappers",
   },
   stations: {
     id: "stations",
@@ -202,7 +210,7 @@ const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: 
   {
     groupKey: "peopleAccess",
     label: "People & access",
-    sections: ["users", "riders", "owners", "erasureRequests", "roles", "cards"],
+    sections: ["users", "riders", "swappers", "owners", "erasureRequests", "roles", "cards"],
   },
   { groupKey: "finance", label: "Finance", sections: ["wallets", "companyAccounts", "revenue"] },
 ];

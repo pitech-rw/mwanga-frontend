@@ -20,6 +20,7 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   topUp: PERMISSIONS.wallets.agentTopup,
   agentTransactions: PERMISSIONS.agents.read,
   riders: PERMISSIONS.riders.read,
+  swappers: PERMISSIONS.users.read,
   stations: PERMISSIONS.stations.read,
   warehouses: PERMISSIONS.warehouses.read,
   swaps: PERMISSIONS.swaps.read,
