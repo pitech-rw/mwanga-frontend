@@ -740,6 +740,15 @@ function buildInventoryDataColumns(): Column<Row>[] {
   ];
 }
 
+function bikeBatterySerial(row: Row): string | null {
+  const pack = row.currentBattery;
+  if (pack && typeof pack === "object") {
+    const serial = (pack as Record<string, unknown>).serialNumber;
+    return typeof serial === "string" && serial.trim() ? serial.trim() : null;
+  }
+  return null;
+}
+
 function bikeHasBattery(row: Row): boolean {
   if (row.currentBatteryId != null) {
     return true;
@@ -827,18 +836,12 @@ function buildBikeDataColumns(
       key: "batteryInstalled",
       header: t("tables.headers.batteryInstalled"),
       sortValue: (row) => (bikeHasBattery(row) ? 1 : 0),
-      searchValue: (row) => (bikeHasBattery(row) ? t("common.yes") : t("common.no")),
+      searchValue: (row) => bikeBatterySerial(row) ?? (bikeHasBattery(row) ? t("common.yes") : t("common.no")),
       render: (row) => {
         const installed = bikeHasBattery(row);
-        const pack = row.currentBattery;
-        const serial =
-          pack && typeof pack === "object"
-            ? typeof (pack as Record<string, unknown>).serialNumber === "string"
-              ? (pack as Record<string, unknown>).serialNumber
-              : null
-            : null;
+        const serial = bikeBatterySerial(row);
         return installed ? (
-          <span title={serial ? String(serial) : undefined}>{t("common.yes")}</span>
+          <span title={serial ?? undefined}>{serial ?? t("common.yes")}</span>
         ) : (
           t("common.no")
         );
