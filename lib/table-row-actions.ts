@@ -35,6 +35,7 @@ export const TABLE_ROW_ACTION_IDS = {
   resourceDelete: "resource-delete",
   rolePermissions: "role-permissions",
   operateSwap: "operate-swap",
+  reverseSwap: "reverse-swap",
   issueInventoryBike: "issue-inventory-bike",
   issueInventoryBatteryStation: "issue-inventory-battery-station",
   issueInventoryBatteryBike: "issue-inventory-battery-bike",
@@ -294,6 +295,14 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
         return status === "assigned";
       },
     },
+    {
+      // Matches the server's refund rule: completed, fee captured, fee > 0.
+      id: TABLE_ROW_ACTION_IDS.reverseSwap,
+      label: "Reverse",
+      permission: PERMISSIONS.swaps.override,
+      visibleForRow: (row) =>
+        row.status === "completed" && row.paymentStatus === "captured" && Number(row.fee) > 0,
+    },
     // Swap transactions are immutable records: no edit or delete.
   ],
   users: [
@@ -408,6 +417,7 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.rolePermissions]: "actions.row.rolePermissions",
   [TABLE_ROW_ACTION_IDS.viewDirectoryResources]: "actions.row.viewDirectoryResources",
   [TABLE_ROW_ACTION_IDS.operateSwap]: "actions.row.operateSwap",
+  [TABLE_ROW_ACTION_IDS.reverseSwap]: "actions.row.reverseSwap",
 };
 
 export function localizeRowActions(

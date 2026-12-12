@@ -63,6 +63,13 @@ export const modalsFr = {
   "modals.deleteWallet.submit": "Supprimer le portefeuille",
   "modals.deleteWallet.confirmAria": "Saisissez DELETE pour confirmer la suppression du portefeuille",
 
+  "modals.reverseSwap.title": "Annuler l'échange #{id}",
+  "modals.reverseSwap.description":
+    "Les frais de {fee} sont remboursés sur le portefeuille du conducteur et l'échange est marqué comme annulé. Les batteries restent où elles sont. Cette action est irréversible.",
+  "modals.reverseSwap.reason": "Motif (facultatif)",
+  "modals.reverseSwap.submit": "Annuler et rembourser",
+  "modals.reverseSwap.submitting": "Remboursement…",
+
   "modals.issueInventory.titleDefault": "Sortie entrepôt",
   "modals.issueInventory.titleBike": "Sortie moto · {label}",
   "modals.issueInventory.titleBatteryStation": "Sortie vers station · {label}",

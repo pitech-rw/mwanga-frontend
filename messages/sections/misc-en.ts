@@ -149,6 +149,7 @@ export const miscEn = {
   "actions.row.assignStationSwapper": "Assign swapper",
   "actions.row.assignRiderFleetOwner": "Assign fleet owner",
   "actions.row.operateSwap": "Continue swap",
+  "actions.row.reverseSwap": "Reverse",
   "actions.row.issueInventoryBike": "Issue to owner",
   "actions.row.issueInventoryBatteryStation": "Issue to station",
   "actions.row.issueInventoryBatteryBike": "Issue to bike",

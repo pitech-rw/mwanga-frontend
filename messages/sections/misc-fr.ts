@@ -151,6 +151,7 @@ export const miscFr = {
   "actions.row.assignStationSwapper": "Affecter échangeur",
   "actions.row.assignRiderFleetOwner": "Affecter le propriétaire",
   "actions.row.operateSwap": "Poursuivre l'échange",
+  "actions.row.reverseSwap": "Annuler et rembourser",
   "actions.row.issueInventoryBike": "Sortir pour propriétaire",
   "actions.row.issueInventoryBatteryStation": "Sortir vers station",
   "actions.row.issueInventoryBatteryBike": "Sortir vers moto",

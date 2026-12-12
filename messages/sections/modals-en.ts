@@ -62,6 +62,13 @@ export const modalsEn = {
   "modals.deleteWallet.submit": "Delete wallet",
   "modals.deleteWallet.confirmAria": "Type DELETE to confirm wallet deletion",
 
+  "modals.reverseSwap.title": "Reverse swap #{id}",
+  "modals.reverseSwap.description":
+    "The {fee} fee is refunded to the rider's wallet and the swap is marked reversed. Batteries stay where they are. This cannot be undone.",
+  "modals.reverseSwap.reason": "Reason (optional)",
+  "modals.reverseSwap.submit": "Reverse swap",
+  "modals.reverseSwap.submitting": "Reversing…",
+
   "modals.issueInventory.titleDefault": "Issue from warehouse",
   "modals.issueInventory.titleBike": "Issue bike · {label}",
   "modals.issueInventory.titleBatteryStation": "Issue to station · {label}",
