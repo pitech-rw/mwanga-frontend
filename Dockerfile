@@ -14,9 +14,18 @@ FROM node:24-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:3005
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIzaSyDVTthFzNKbOyN0ta1NQmYzClBx997lz7s
+# NEXT_PUBLIC_* values are inlined into the browser bundle at build time, so each environment gets its
+# own image (CI tags them <sha>-staging and <sha>-production). Both are required: a build without them
+# would ship a bundle pointing at the wrong API or with maps disabled.
+#   NEXT_PUBLIC_API_URL               differs per environment (GitHub Environment variable)
+#   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY   one key for every environment (repository variable); restrict it
+#                                     by HTTP referrer in Google Cloud, since it is public in the bundle
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+RUN test -n "$NEXT_PUBLIC_API_URL" || { echo "build arg NEXT_PUBLIC_API_URL is required" >&2; exit 1; }; \
+    test -n "$NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" || { echo "build arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is required" >&2; exit 1; }
 RUN npm run build
 
 FROM node:24-slim AS runner
