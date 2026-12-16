@@ -30,6 +30,7 @@ export const TABLE_ROW_ACTION_IDS = {
   walletLedger: "wallet-ledger",
   companyAccountLedger: "company-account-ledger",
   stationOpen: "station-open",
+  warehouseOpen: "warehouse-open",
   walletDelete: "wallet-delete",
   resourceEdit: "resource-edit",
   resourceDelete: "resource-delete",
@@ -282,6 +283,11 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
     genericDelete(PERMISSIONS.stations.delete),
   ],
   warehouses: [
+    {
+      id: TABLE_ROW_ACTION_IDS.warehouseOpen,
+      label: "Open warehouse",
+      permission: PERMISSIONS.inventory.read,
+    },
     genericEdit(PERMISSIONS.warehouses.write),
     genericDelete(PERMISSIONS.warehouses.delete),
   ],
@@ -407,6 +413,7 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.walletLedger]: "actions.row.walletLedger",
   [TABLE_ROW_ACTION_IDS.companyAccountLedger]: "actions.row.companyAccountLedger",
   [TABLE_ROW_ACTION_IDS.stationOpen]: "actions.row.stationOpen",
+  [TABLE_ROW_ACTION_IDS.warehouseOpen]: "actions.row.warehouseOpen",
   [TABLE_ROW_ACTION_IDS.walletDelete]: "actions.row.walletDelete",
   [TABLE_ROW_ACTION_IDS.assignSwapperStation]: "actions.row.assignSwapperStation",
   [TABLE_ROW_ACTION_IDS.assignStationSwapper]: "actions.row.assignStationSwapper",

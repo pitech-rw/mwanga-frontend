@@ -148,6 +148,11 @@ export function userCanAccessStationDetail(permissions: readonly string[]): bool
   return userCanAccessSection("stations", permissions);
 }
 
+/** Whether the user may open a warehouse detail sub-route (stock + movements need inventory read). */
+export function userCanAccessWarehouseDetail(permissions: readonly string[]): boolean {
+  return userCanAccessSection("warehouses", permissions) && userCanAccessSection("inventory", permissions);
+}
+
 export function sectionWritePermission(section: Section): string | null {
   if (!(section in SECTION_WRITE_PERMISSION)) {
     return null;

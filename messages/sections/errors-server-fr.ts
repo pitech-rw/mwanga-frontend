@@ -122,6 +122,8 @@ export const errorsServerFr = {
   "inventory.warehouseInactive": "Entrepôt inactif — réception impossible",
   "inventory.bikeReturnRequiresStation":
     "Retournez une moto à l'entrepôt seulement après enregistrement en station (sans conducteur ni batterie)",
+  "inventory.transferSameWarehouse": "Impossible de transférer le stock vers le même entrepôt",
+  "inventory.transferItemNotInWarehouse": "Un ou plusieurs articles ne sont pas dans cet entrepôt",
   "inventory.duplicateBike": "Une moto avec cette immatriculation, ce châssis ou ce numéro de série existe déjà",
   "inventory.duplicateBattery": "Une batterie avec ce numéro de série existe déjà",
   "inventory.notBike": "Cet enregistrement d'inventaire n'est pas une moto",

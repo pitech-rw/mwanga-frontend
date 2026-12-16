@@ -106,6 +106,33 @@ export function stationDetailHref(pathPrefix: string, stationId: number): string
   return `${base}/stations/${stationId}`;
 }
 
+export type WarehouseDetailSubRoute = {
+  warehouseId: number;
+};
+
+/** `/account/warehouses/:id` — stock, movement history, receive and transfer for one warehouse. */
+export function warehouseDetailSubRoute(pathname: string, pathPrefix: string): WarehouseDetailSubRoute | null {
+  const base = pathPrefix.endsWith("/") ? pathPrefix.slice(0, -1) : pathPrefix;
+  const rest = pathname === base ? "" : pathname.slice(base.length).replace(/^\/+/, "");
+  const parts = rest.split("/").filter(Boolean);
+
+  if (parts.length !== 2 || parts[0] !== "warehouses") {
+    return null;
+  }
+
+  const warehouseId = Number(parts[1]);
+  if (!Number.isInteger(warehouseId) || warehouseId < 1) {
+    return null;
+  }
+
+  return { warehouseId };
+}
+
+export function warehouseDetailHref(pathPrefix: string, warehouseId: number): string {
+  const base = pathPrefix.endsWith("/") ? pathPrefix.slice(0, -1) : pathPrefix;
+  return `${base}/warehouses/${warehouseId}`;
+}
+
 export const PROFILE_TABS = ["details", "location", "security", "privacy"] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
 

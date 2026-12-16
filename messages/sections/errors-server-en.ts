@@ -110,6 +110,8 @@ export const errorsServerEn = {
   "inventory.warehouseInactive": "Warehouse is inactive and cannot accept stock",
   "inventory.bikeReturnRequiresStation":
     "Return a bike to warehouse only after it has been checked in at a station (no rider, no battery onboard)",
+  "inventory.transferSameWarehouse": "Cannot transfer stock to the same warehouse",
+  "inventory.transferItemNotInWarehouse": "One or more items are not in this warehouse",
   "inventory.duplicateBike": "A bike with this plate number, chassis number, or serial already exists",
   "inventory.duplicateBattery": "A battery with this serial number already exists",
   "inventory.notBike": "This inventory record is not a bike",

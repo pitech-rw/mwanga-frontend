@@ -615,6 +615,20 @@ export function buildResourceDetailPayload(
         usedKeys.add("itemCount");
         summary.push([dl(translate, "detail.labels.stockCount" as MessageKey, "Stock count"), String(itemCount)]);
       }
+      if (row.bikeCount != null) {
+        usedKeys.add("bikeCount");
+        summary.push([
+          dl(translate, "detail.labels.bikesInStock" as MessageKey, "Bikes in stock"),
+          String(row.bikeCount),
+        ]);
+      }
+      if (row.batteryCount != null) {
+        usedKeys.add("batteryCount");
+        summary.push([
+          dl(translate, "detail.labels.batteriesInStock" as MessageKey, "Batteries in stock"),
+          String(row.batteryCount),
+        ]);
+      }
       break;
     }
     case "stations": {
