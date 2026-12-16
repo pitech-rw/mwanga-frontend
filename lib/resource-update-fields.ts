@@ -79,6 +79,34 @@ export function getResourceUpdateFields(
 ): FieldSpec[] | null {
   switch (section) {
     case "inventory":
+      // Stock corrections only: location, status and assignments move through transfer / issue / sale.
+      if (row?.kind === "battery") {
+        return [
+          { name: "serialNumber", label: "Serial number", type: "text" },
+          { name: "manufacturer", label: "Manufacturer", type: "text" },
+          { name: "oem", label: "OEM", type: "text" },
+          { name: "model", label: "Model", type: "text" },
+          { name: "batteryType", label: "Battery type", type: "text" },
+          { name: "capacity", label: "Capacity (kWh)", type: "number" },
+          { name: "voltage", label: "Voltage", type: "number" },
+          { name: "notes", label: "Notes", type: "textarea" },
+        ];
+      }
+      if (row?.kind === "bike") {
+        return [
+          { name: "plateNumber", label: "Plate number", type: "text" },
+          { name: "chassisNumber", label: "Chassis number", type: "text" },
+          { name: "model", label: "Model", type: "text" },
+          {
+            name: "image",
+            label: "Bike photo",
+            type: "file",
+            accept: "image/*",
+            uploadKind: "bike",
+          },
+          { name: "notes", label: "Notes", type: "textarea" },
+        ];
+      }
       return [{ name: "notes", label: "Notes", type: "textarea" }];
     case "batteries":
       return [

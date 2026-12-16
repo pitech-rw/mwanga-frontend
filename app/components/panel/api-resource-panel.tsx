@@ -1887,24 +1887,6 @@ function buildRowActionMenuItems(
       continue;
     }
 
-    if (def.id === TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike && openInventoryIssue) {
-      const id = row.id;
-      if (typeof id !== "number") {
-        continue;
-      }
-      items.push({
-        id: def.id,
-        label: def.label,
-        onSelect: () =>
-          openInventoryIssue({
-            inventoryId: id,
-            mode: "battery-bike",
-            label: inventoryAssetLabel(row),
-          }),
-      });
-      continue;
-    }
-
     if (
       runCardAction &&
       (def.id === TABLE_ROW_ACTION_IDS.blockCard ||

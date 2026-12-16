@@ -10,7 +10,11 @@ import type { FieldSpec } from "@/lib/resource-create-config";
 import { getMenuItem } from "@/lib/nav";
 import { localizedMenuItem } from "@/lib/nav-i18n";
 import { localizeField } from "@/lib/i18n/localize";
-import { buildUpdatePatchPayload, initialValuesForUpdate } from "@/lib/resource-edit-payload";
+import {
+  buildUpdatePatchPayload,
+  editableRowForSection,
+  initialValuesForUpdate,
+} from "@/lib/resource-edit-payload";
 import { mergeUserEditExtras, userAccountType } from "@/lib/user-update-fields";
 import { ownerOptionLine, type OwnerListRow } from "@/lib/owner-list-format";
 import { emptyFileState, mergeUploadedFiles } from "@/lib/resource-form-files";
@@ -156,6 +160,7 @@ function EditResourceModalBody({ open, target, onClose, onSaved, onError }: Edit
   }
 
   const { section, id, fields } = target;
+  const editableRow = editableRowForSection(section, target.row);
   const menu = localizedMenuItem(section, t);
   const recordLabel = recordLabelForRow(section, target.row);
   const formId = `edit-resource-${section}-${id}`;
@@ -184,8 +189,8 @@ function EditResourceModalBody({ open, target, onClose, onSaved, onError }: Edit
       file={files[field.name] ?? null}
       onFileChange={(next) => setFiles({ ...files, [field.name]: next })}
       existingFileUrl={
-        field.type === "file" && typeof target.row[field.name] === "string"
-          ? (target.row[field.name] as string)
+        field.type === "file" && typeof editableRow[field.name] === "string"
+          ? (editableRow[field.name] as string)
           : null
       }
     />

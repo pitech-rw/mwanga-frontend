@@ -25,12 +25,31 @@ function toDatetimeLocalValue(iso: unknown): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/**
+ * The record whose values an edit form shows. An inventory row nests its bike or battery;
+ * the form edits those fields alongside the item's own notes.
+ */
+export function editableRowForSection(
+  section: ResourceSection,
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  if (section !== "inventory") {
+    return row;
+  }
+  const asset = row.kind === "battery" ? row.battery : row.bike;
+  if (!asset || typeof asset !== "object") {
+    return row;
+  }
+  return { ...(asset as Record<string, unknown>), id: row.id, notes: row.notes };
+}
+
 /** Initial string values for the generic edit form (checkbox → "true" | "false"). */
 export function initialValuesForUpdate(
   section: ResourceSection,
-  row: Record<string, unknown>,
+  sourceRow: Record<string, unknown>,
   fields: FieldSpec[],
 ): Record<string, string> {
+  const row = editableRowForSection(section, sourceRow);
   const values: Record<string, string> = {};
 
   for (const field of fields) {
@@ -69,14 +88,16 @@ export function initialValuesForUpdate(
 
 /**
  * Builds a PATCH body: only keys the user changed; empty optional fields are omitted.
- * Nullable IDs: clearing `stationId` / `bikeId` (batteries) or `stationId` (users) sends `null`.
+ * Nullable IDs: clearing `stationId` / `bikeId` (batteries) or `stationId` (users) sends `null`,
+ * as does clearing a stock bike's plate number (inventory).
  */
 export function buildUpdatePatchPayload(
   section: ResourceSection,
-  row: Record<string, unknown>,
+  sourceRow: Record<string, unknown>,
   fields: FieldSpec[],
   values: Record<string, string>,
 ): Record<string, unknown> | null {
+  const row = editableRowForSection(section, sourceRow);
   const patch: Record<string, unknown> = {};
   let anyChange = false;
 
@@ -185,6 +206,11 @@ export function buildUpdatePatchPayload(
     }
 
     if (trimmed === "") {
+      // Stock bike plates are optional: clearing the field removes the plate.
+      if (section === "inventory" && field.name === "plateNumber" && origStr(field.name) !== "") {
+        patch[field.name] = null;
+        anyChange = true;
+      }
       continue;
     }
 

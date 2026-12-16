@@ -568,7 +568,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           ) : null}
         </main>
 
-        <RecordDetailModal open={detail !== null} payload={detail} onClose={() => setDetail(null)} />
+        <RecordDetailModal
+          open={detail !== null}
+          payload={detail}
+          permissions={sessionUser?.permissions ?? []}
+          onClose={() => setDetail(null)}
+        />
       </div>
     );
   }
@@ -915,7 +920,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         ) : null}
       </main>
 
-      <RecordDetailModal open={detail !== null} payload={detail} onClose={() => setDetail(null)} />
+      <RecordDetailModal
+          open={detail !== null}
+          payload={detail}
+          permissions={sessionUser?.permissions ?? []}
+          onClose={() => setDetail(null)}
+        />
     </div>
   );
 }

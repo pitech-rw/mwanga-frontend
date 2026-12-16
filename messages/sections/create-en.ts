@@ -100,9 +100,10 @@ export const createEn = {
   "create.owners.intro":
     "Create the sign-in account under Users first (type owner), then select it below to open the fleet wallet.",
   "create.error.selectOwnerPortalUser": "Select an owner portal account.",
-  "create.error.fleetBikeFields": "Each fleet bike needs a plate number, serial number, and model.",
+  "create.error.fleetBikeFields": "Each fleet bike needs a chassis number and model.",
   "create.error.fleetBikeMin": "Add at least one fleet bike, or turn off fleet registration.",
   "create.error.bikePlateModel": "Bikes need a plate number and model.",
+  "create.error.bikeChassisModel": "Bikes need a chassis number and model.",
   "create.error.batterySerial": "Batteries need a serial number and model.",
 
   "create.agents.intro":

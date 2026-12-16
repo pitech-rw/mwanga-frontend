@@ -15,6 +15,7 @@ import {
   isOverdue,
   newIdempotencyKey,
   SALE_PAYMENT_METHODS,
+  saleBikeLabel,
   type SaleDetail,
   type SalePaymentMethod,
 } from "@/lib/sales";
@@ -383,7 +384,7 @@ export function SaleDetailModal({ saleId, initialAction, permissions, onClose, o
               <p className="record-detail-summary-label">{t("sales.detail.summary")}</p>
               <ul className="record-detail-summary-list">
                 {row(t("sales.detail.owner"), sale.owner?.name ?? "—")}
-                {row(t("sales.detail.bike"), sale.bike ? `${sale.bike.plateNumber} · ${sale.bike.model}` : "—")}
+                {row(t("sales.detail.bike"), sale.bike ? `${saleBikeLabel(sale.bike)} · ${sale.bike.model}` : "—")}
                 {row(
                   t("sales.detail.rider"),
                   sale.rider

@@ -155,7 +155,6 @@ export const miscEn = {
   "actions.row.reverseSwap": "Reverse",
   "actions.row.sellInventoryBike": "Sell bike",
   "actions.row.issueInventoryBatteryStation": "Issue to station",
-  "actions.row.issueInventoryBatteryBike": "Issue to bike",
   "actions.row.sendBatteryToInventory": "Send to inventory",
 
   "recordDetail.summary": "Summary",
@@ -238,6 +237,13 @@ export const miscEn = {
 
   "enums.bike": "Bike",
   "enums.battery": "Battery",
+  "enums.receive": "received",
+  "enums.issue_to_owner": "issued to owner",
+  "enums.issue_to_station": "issued to station",
+  "enums.issue_to_bike": "issued to bike",
+  "enums.return_to_stock": "returned to stock",
+  "enums.adjust": "adjusted",
+  "enums.transfer": "transfer",
   "enums.available": "available",
   "enums.reserved": "reserved",
   "enums.active": "active",

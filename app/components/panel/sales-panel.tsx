@@ -12,6 +12,7 @@ import {
   handoverShortfallCents,
   isOverdue,
   SALE_STATUSES,
+  saleBikeLabel,
   type SaleRow,
 } from "@/lib/sales";
 import { userMayUsePermission } from "@/lib/table-row-actions";
@@ -139,9 +140,10 @@ export function SalesPanel({ permissions, onForbidden, onSuccess, onError }: Sal
         key: "bike",
         header: t("sales.col.bike"),
         sortable: true,
-        sortValue: (row) => row.bike?.plateNumber ?? "",
-        searchValue: (row) => [row.bike?.plateNumber ?? "", row.bike?.serialNumber ?? ""].join(" "),
-        render: (row) => row.bike?.plateNumber ?? "—",
+        sortValue: (row) => (row.bike ? saleBikeLabel(row.bike) : ""),
+        searchValue: (row) =>
+          [row.bike?.plateNumber ?? "", row.bike?.chassisNumber ?? "", row.bike?.serialNumber ?? ""].join(" "),
+        render: (row) => saleBikeLabel(row.bike),
       },
       {
         key: "plan",

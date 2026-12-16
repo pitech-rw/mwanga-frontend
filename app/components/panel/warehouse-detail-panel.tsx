@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useT } from "@/app/components/misc/locale";
+import { useLocale } from "@/app/components/misc/locale";
 import { useToast } from "@/app/components/misc/toast";
 import { Badge } from "@/app/components/badge/badge";
 import { CreateResourceModal } from "@/app/components/modal/create-resource-modal";
@@ -15,6 +15,7 @@ import {
 } from "@/app/components/modal/transfer-inventory-modal";
 import { DataTable, type Column } from "@/app/components/table/data-table";
 import { TableRowActionsMenu, type TableRowMenuItem } from "@/app/components/table/table-row-actions-menu";
+import { movementDetailsLabel } from "@/lib/movement-details";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { sectionHref } from "@/lib/nav-path";
@@ -83,7 +84,6 @@ type WarehouseDetailPanelProps = {
 const ISSUE_MODE_BY_ACTION: Partial<Record<string, InventoryIssueTarget["mode"]>> = {
   [TABLE_ROW_ACTION_IDS.sellInventoryBike]: "sell-bike",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation]: "battery-station",
-  [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "battery-bike",
 };
 
 const MOVEMENT_KIND_LABELS: Record<string, string> = {
@@ -104,20 +104,6 @@ function str(value: unknown): string {
   return typeof value === "string" ? value : value == null ? "" : String(value);
 }
 
-/** `transfer_out:WH-0002 note` → `To WH-0002 · note`; other details pass through. */
-function movementDetailsLabel(details: string | null | undefined): string {
-  if (!details) {
-    return "—";
-  }
-  const match = /^transfer_(in|out):(\S+)\s*(.*)$/.exec(details);
-  if (!match) {
-    return details.replace(/_/g, " ");
-  }
-  const [, direction, code, note] = match;
-  const base = direction === "out" ? `To ${code}` : `From ${code}`;
-  return note ? `${base} · ${note}` : base;
-}
-
 function itemLabel(item: InventoryItem): string {
   if (item.kind === "bike") {
     const plate = str(item.bike?.plateNumber).trim();
@@ -128,7 +114,7 @@ function itemLabel(item: InventoryItem): string {
 }
 
 export function WarehouseDetailPanel({ warehouseId, pathPrefix, permissions, onForbidden }: WarehouseDetailPanelProps) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const { notify } = useToast();
   const [warehouse, setWarehouse] = useState<WarehouseDetail | null>(null);
   const [items, setItems] = useState<InventoryItem[]>([]);
@@ -317,11 +303,11 @@ export function WarehouseDetailPanel({ warehouseId, pathPrefix, permissions, onF
             ? `Battery ${m.batterySerial ?? `#${m.batteryId}`}`
             : "—",
         actor: m.actor ? walletUserLabel(m.actor) : "—",
-        details: movementDetailsLabel(m.details),
+        details: movementDetailsLabel(m.details, t, locale),
         when: formatDate(m.createdAt),
         whenSort: m.createdAt,
       })),
-    [movements],
+    [movements, t, locale],
   );
 
   const receivedColumn: Column<Row> = {

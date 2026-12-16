@@ -6,18 +6,34 @@ import type { ResourceDetailPayload } from "@/lib/resource-detail";
 import { Badge, userTypeBadge } from "@/app/components/badge/badge";
 import { IncidentReviewPanel } from "@/app/components/panel/incident-review-panel";
 import { SlideOverDrawer } from "@/app/components/misc/slide-over-drawer";
+import { BatteryDetailModal } from "./battery-detail-modal";
+import { BikeDetailModal } from "./bike-detail-modal";
+import { InventoryDetailModal } from "./inventory-detail-modal";
 
 type RecordDetailModalProps = {
   open: boolean;
   payload: ResourceDetailPayload | null;
+  /** The signed-in user's permissions (gates linked data such as a bike's sales). */
+  permissions?: readonly string[];
   onClose: () => void;
 };
 
 /** Read-only record details open as a side drawer, so the table stays in view. */
-export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalProps) {
+export function RecordDetailModal({ open, payload, permissions = [], onClose }: RecordDetailModalProps) {
   const t = useT();
   if (!payload) {
     return null;
+  }
+
+  // Assets get a full view (figures, details, history); other records use the side drawer.
+  if (payload.section === "bikes") {
+    return <BikeDetailModal open={open} payload={payload} permissions={permissions} onClose={onClose} />;
+  }
+  if (payload.section === "batteries") {
+    return <BatteryDetailModal open={open} payload={payload} onClose={onClose} />;
+  }
+  if (payload.section === "inventory") {
+    return <InventoryDetailModal open={open} payload={payload} permissions={permissions} onClose={onClose} />;
   }
 
   const isStation = payload.section === "stations";

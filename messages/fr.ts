@@ -10,6 +10,7 @@ import { legalFr } from "./sections/legal-fr";
 import { revenueFr } from "./sections/revenue-fr";
 import { swappersFr } from "./sections/swappers-fr";
 import { salesFr } from "./sections/sales-fr";
+import { bikesFr } from "./sections/bikes-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -50,4 +51,5 @@ export const fr = {
   ...revenueFr,
   ...swappersFr,
   ...salesFr,
+  ...bikesFr,
 } as const;

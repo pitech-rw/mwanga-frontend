@@ -71,16 +71,11 @@ export const modalsEn = {
 
   "modals.issueInventory.titleDefault": "Issue from warehouse",
   "modals.issueInventory.titleBatteryStation": "Issue to station · {label}",
-  "modals.issueInventory.titleBatteryBike": "Issue to bike · {label}",
   "modals.issueInventory.description":
     "This removes the asset from warehouse stock and deploys it.",
   "modals.issueInventory.station": "Station",
-  "modals.issueInventory.bike": "Bike",
   "modals.issueInventory.errorStation": "Select a station.",
-  "modals.issueInventory.errorBike": "Select a bike.",
   "modals.issueInventory.selectStation": "Select station…",
-  "modals.issueInventory.selectBike": "Select bike…",
-  "modals.issueInventory.noBikes": "No fleet bikes without a pack",
   "modals.issueInventory.loadingOptions": "Loading options…",
   "modals.issueInventory.transferTitle": "Transfer stock",
   "modals.issueInventory.transferDescription": "Move {count} item(s) to another active warehouse.",

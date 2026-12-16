@@ -157,7 +157,6 @@ export const miscFr = {
   "actions.row.reverseSwap": "Annuler et rembourser",
   "actions.row.sellInventoryBike": "Vendre la moto",
   "actions.row.issueInventoryBatteryStation": "Sortir vers station",
-  "actions.row.issueInventoryBatteryBike": "Sortir vers moto",
   "actions.row.sendBatteryToInventory": "Renvoyer en entrepôt",
 
   "recordDetail.summary": "Résumé",
@@ -240,6 +239,13 @@ export const miscFr = {
 
   "enums.bike": "Moto",
   "enums.battery": "Batterie",
+  "enums.receive": "reçu",
+  "enums.issue_to_owner": "sorti vers propriétaire",
+  "enums.issue_to_station": "sorti vers station",
+  "enums.issue_to_bike": "sorti vers moto",
+  "enums.return_to_stock": "retourné en stock",
+  "enums.adjust": "ajusté",
+  "enums.transfer": "transfert",
   "enums.available": "disponible",
   "enums.reserved": "réservé",
   "enums.active": "actif",

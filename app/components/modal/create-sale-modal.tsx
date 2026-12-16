@@ -135,7 +135,12 @@ export function CreateSaleModal({ open, initialBikeId, onClose, onCreated, onErr
             .filter((bike) => !held.has(bike.id as number) || bike.id === initialBikeId)
             .map((bike) => ({
               id: bike.id as number,
-              plateNumber: typeof bike.plateNumber === "string" ? bike.plateNumber : `#${String(bike.id)}`,
+              plateNumber:
+                typeof bike.plateNumber === "string"
+                  ? bike.plateNumber
+                  : typeof bike.chassisNumber === "string"
+                    ? bike.chassisNumber
+                    : `#${String(bike.id)}`,
               model: typeof bike.model === "string" ? bike.model : "",
             })),
         );

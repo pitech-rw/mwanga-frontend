@@ -101,9 +101,10 @@ export const createFr = {
   "create.owners.intro":
     "Créez d'abord le compte dans Utilisateurs (type propriétaire), puis sélectionnez-le ci-dessous pour ouvrir le portefeuille flotte.",
   "create.error.selectOwnerPortalUser": "Sélectionnez un compte portail propriétaire.",
-  "create.error.fleetBikeFields": "Chaque moto doit avoir immatriculation, numéro de série et modèle.",
+  "create.error.fleetBikeFields": "Chaque moto doit avoir un numéro de châssis et un modèle.",
   "create.error.fleetBikeMin": "Ajoutez au moins une moto, ou désactivez l'enregistrement de flotte.",
   "create.error.bikePlateModel": "Les motos nécessitent une immatriculation et un modèle.",
+  "create.error.bikeChassisModel": "Les motos nécessitent un numéro de châssis et un modèle.",
   "create.error.batterySerial": "Les batteries nécessitent un numéro de série et un modèle.",
 
   "create.agents.intro":
