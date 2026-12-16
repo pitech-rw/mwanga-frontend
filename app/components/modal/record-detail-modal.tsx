@@ -11,18 +11,20 @@ import { BikeDetailModal } from "./bike-detail-modal";
 type RecordDetailModalProps = {
   open: boolean;
   payload: ResourceDetailPayload | null;
+  /** The signed-in user's permissions (gates linked data such as a bike's sales). */
+  permissions?: readonly string[];
   onClose: () => void;
 };
 
 /** Read-only record details open as a side drawer, so the table stays in view. */
-export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalProps) {
+export function RecordDetailModal({ open, payload, permissions = [], onClose }: RecordDetailModalProps) {
   const t = useT();
   if (!payload) {
     return null;
   }
 
   if (payload.section === "bikes") {
-    return <BikeDetailModal open={open} payload={payload} onClose={onClose} />;
+    return <BikeDetailModal open={open} payload={payload} permissions={permissions} onClose={onClose} />;
   }
 
   const isStation = payload.section === "stations";

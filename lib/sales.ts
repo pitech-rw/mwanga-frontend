@@ -46,7 +46,13 @@ export type SaleRow = {
   cancelledAt: string | null;
   createdAt: string;
   owner: { id: number; name: string; phone: string | null; email: string | null; userId: number | null; isRider: boolean } | null;
-  bike: { id: number; plateNumber: string; serialNumber: string; model: string } | null;
+  bike: {
+    id: number;
+    plateNumber: string | null;
+    serialNumber: string | null;
+    chassisNumber: string | null;
+    model: string;
+  } | null;
   salesManager: { id: number; username: string; firstName: string; lastName: string } | null;
   rider: { id: number; username: string; firstName: string; lastName: string } | null;
   buyerRides: boolean;
@@ -69,6 +75,14 @@ export type SaleDetail = SaleRow & {
   schedule: { number: number; dueDate: string; amount: string; cumulativeDue: string }[];
   movements: { id: number; kind: string; bikeId: number | null; batteryId: number | null; createdAt: string }[];
 };
+
+/** A sold bike's label: plate, else chassis (plates are optional), else its id. */
+export function saleBikeLabel(bike: SaleRow["bike"]): string {
+  if (!bike) {
+    return "—";
+  }
+  return bike.plateNumber ?? bike.chassisNumber ?? `#${bike.id}`;
+}
 
 export function formatSaleMoney(
   amount: string | number | null | undefined,
