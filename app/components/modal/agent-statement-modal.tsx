@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { formatCommissionMoney, parseAgentStatement, type AgentStatement } from "@/lib/agent-commissions";
-import { swapRevenueRangeSearch } from "@/lib/swap-revenue";
+import { periodRange, rangeQuery } from "@/lib/periods";
 import { Badge } from "../badge/badge";
 import { useLocale } from "../misc/locale";
 import { periodPresetLabel, type PeriodPreset } from "../misc/period-presets";
@@ -44,7 +44,7 @@ export function AgentStatementModal({ agent, preset, onClose, onForbidden }: Age
     let active = true;
     const load = async () => {
       try {
-        const response = await authFetch(`/reconciliation/agents/${agentId}/statement${swapRevenueRangeSearch(preset)}`);
+        const response = await authFetch(`/reconciliation/agents/${agentId}/statement${rangeQuery(periodRange(preset))}`);
         if (response.status === 401 || response.status === 403) {
           if (active) {
             onForbidden?.();

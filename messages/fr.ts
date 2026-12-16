@@ -9,6 +9,7 @@ import { erasureFr } from "./sections/erasure-fr";
 import { legalFr } from "./sections/legal-fr";
 import { revenueFr } from "./sections/revenue-fr";
 import { commissionsFr } from "./sections/commissions-fr";
+import { periodFr } from "./sections/period-fr";
 import { swappersFr } from "./sections/swappers-fr";
 import { salesFr } from "./sections/sales-fr";
 import { bikesFr } from "./sections/bikes-fr";
@@ -53,6 +54,7 @@ export const fr = {
   ...legalFr,
   ...revenueFr,
   ...commissionsFr,
+  ...periodFr,
   ...swappersFr,
   ...salesFr,
   ...bikesFr,

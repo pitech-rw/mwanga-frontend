@@ -8,7 +8,7 @@ import { parseMyCommissionReport } from "@/lib/agent-commissions";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { DEFAULT_CURRENCY } from "@/lib/default-currency";
-import { swapRevenueRangeSearch } from "@/lib/swap-revenue";
+import { periodRange, rangeQuery } from "@/lib/periods";
 
 type FloatWallet = {
   id: number;
@@ -91,7 +91,7 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
     let active = true;
     const load = async () => {
       try {
-        const response = await authFetch(`/agents/me/commissions${swapRevenueRangeSearch("month")}`);
+        const response = await authFetch(`/agents/me/commissions${rangeQuery(periodRange("month"))}`);
         if (!response.ok) {
           return;
         }

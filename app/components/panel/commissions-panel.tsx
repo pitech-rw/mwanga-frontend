@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
-import { authFetch } from "@/lib/auth";
 import {
   formatCommissionMoney,
   parseAgentCommissionsReport,
   type AgentCommissionSummary,
   type AgentCommissionsReport,
 } from "@/lib/agent-commissions";
-import { swapRevenueRangeSearch } from "@/lib/swap-revenue";
+import { fetchPeriodReport } from "@/lib/period-report";
+import { rangeQuery } from "@/lib/periods";
 import { Badge } from "@/app/components/badge/badge";
 import { useLocale } from "@/app/components/misc/locale";
-import { PeriodPresets, type PeriodPreset } from "@/app/components/misc/period-presets";
+import { PeriodComparison, PeriodPresets, type PeriodPreset } from "@/app/components/misc/period-presets";
 import { AgentStatementModal, type StatementAgent } from "@/app/components/modal/agent-statement-modal";
 import { DataTable, type Column } from "@/app/components/table/data-table";
 
@@ -23,37 +22,36 @@ type CommissionsPanelProps = {
 type Loaded = {
   preset: PeriodPreset;
   report: AgentCommissionsReport | null;
+  /** The period compared with, for the lines under the figures. */
+  previous: AgentCommissionsReport | null;
   error: string | null;
 };
 
 /** Finance view: commission paid to each agent for a period; an agent opens their statement. */
 export function CommissionsPanel({ onForbidden }: CommissionsPanelProps) {
   const { t, locale } = useLocale();
-  const [preset, setPreset] = useState<PeriodPreset>("month");
+  const [preset, setPreset] = useState<PeriodPreset>("today");
+  // Tagged with the period asked for, so one period's figures never show under another.
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [statementAgent, setStatementAgent] = useState<StatementAgent | null>(null);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
-      try {
-        const response = await authFetch(`/reconciliation/agent-commissions${swapRevenueRangeSearch(preset)}`);
-        if (response.status === 401 || response.status === 403) {
-          if (active) {
-            onForbidden?.();
-          }
-          return;
-        }
-        const result = response.ok
-          ? { report: parseAgentCommissionsReport(await response.json()), error: null }
-          : { report: null, error: await userMessageFromResponse("load", response) };
-        if (active) {
-          setLoaded({ preset, ...result });
-        }
-      } catch {
-        if (active) {
-          setLoaded({ preset, report: null, error: userMessageForNetwork("load") });
-        }
+      const result = await fetchPeriodReport(
+        preset,
+        (range) => `/reconciliation/agent-commissions${rangeQuery(range)}`,
+        parseAgentCommissionsReport,
+      );
+      if (!active) {
+        return;
+      }
+      if (result.kind === "forbidden") {
+        onForbidden?.();
+      } else if (result.kind === "error") {
+        setLoaded({ preset, report: null, previous: null, error: result.error });
+      } else {
+        setLoaded({ preset, report: result.current, previous: result.previous, error: null });
       }
     };
     void load();
@@ -64,6 +62,7 @@ export function CommissionsPanel({ onForbidden }: CommissionsPanelProps) {
 
   const current = loaded?.preset === preset ? loaded : null;
   const report = current?.report ?? null;
+  const previous = current?.previous?.totals;
   const error = current?.error ?? null;
 
   const columns = useMemo((): Column<AgentCommissionSummary>[] => {
@@ -111,8 +110,8 @@ export function CommissionsPanel({ onForbidden }: CommissionsPanelProps) {
     ];
   }, [locale, t]);
 
-  const figure = (value: string) => (report ? value : "—");
   const money = (amount: number) => formatCommissionMoney(amount, locale, report?.currency);
+  const count = (value: number) => value.toLocaleString(locale);
 
   return (
     <div className="revenue-screen">
@@ -121,19 +120,36 @@ export function CommissionsPanel({ onForbidden }: CommissionsPanelProps) {
       <section className="stats">
         <article className="card stat">
           <span>{t("commissions.staff.paid")}</span>
-          <strong>{figure(money(report?.totals.commission ?? 0))}</strong>
+          <strong>{report ? money(report.totals.commission) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.totals.commission} previous={previous?.commission} format={money} />
+          ) : null}
         </article>
         <article className="card stat">
           <span>{t("commissions.staff.topUps")}</span>
-          <strong>{figure((report?.totals.topUps ?? 0).toLocaleString(locale))}</strong>
+          <strong>{report ? count(report.totals.topUps) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.totals.topUps} previous={previous?.topUps} format={count} />
+          ) : null}
         </article>
         <article className="card stat">
           <span>{t("commissions.staff.cashCollected")}</span>
-          <strong>{figure(money(report?.totals.cashCollected ?? 0))}</strong>
+          <strong>{report ? money(report.totals.cashCollected) : "—"}</strong>
+          {report ? (
+            <PeriodComparison
+              preset={preset}
+              current={report.totals.cashCollected}
+              previous={previous?.cashCollected}
+              format={money}
+            />
+          ) : null}
         </article>
         <article className="card stat">
           <span>{t("commissions.staff.agents")}</span>
-          <strong>{figure((report?.totals.agents ?? 0).toLocaleString(locale))}</strong>
+          <strong>{report ? count(report.totals.agents) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.totals.agents} previous={previous?.agents} format={count} />
+          ) : null}
         </article>
       </section>
 

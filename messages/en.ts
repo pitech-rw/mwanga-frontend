@@ -9,6 +9,7 @@ import { erasureEn } from "./sections/erasure-en";
 import { legalEn } from "./sections/legal-en";
 import { revenueEn } from "./sections/revenue-en";
 import { commissionsEn } from "./sections/commissions-en";
+import { periodEn } from "./sections/period-en";
 import { swappersEn } from "./sections/swappers-en";
 import { salesEn } from "./sections/sales-en";
 import { bikesEn } from "./sections/bikes-en";
@@ -53,6 +54,7 @@ export const en = {
   ...legalEn,
   ...revenueEn,
   ...commissionsEn,
+  ...periodEn,
   ...swappersEn,
   ...salesEn,
   ...bikesEn,

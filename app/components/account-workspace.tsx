@@ -54,10 +54,11 @@ import {
   stationDetailSubRoute,
   warehouseDetailSubRoute,
 } from "../../lib/nav-path";
+import { periodRange } from "../../lib/periods";
 import {
   formatSwapRevenueMoney,
   parseSwapRevenueTotals,
-  swapRevenueRangeSearch,
+  swapRevenuePath,
 } from "../../lib/swap-revenue";
 import { CompanyAccountTransactionsPanel } from "./panel/company-account-transactions-panel";
 import { StationDetailPanel } from "./panel/station-detail-panel";
@@ -217,9 +218,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         setHealth((await healthResponse.json()) as HealthResponse);
 
         if (userCanAccessSection("revenue", permissions, countPortalType)) {
-          const revenueResponse = await authFetch(
-            `/reconciliation/swap-revenue${swapRevenueRangeSearch("month")}`,
-          );
+          const revenueResponse = await authFetch(swapRevenuePath(periodRange("month")));
           if (revenueResponse.ok) {
             const totals = parseSwapRevenueTotals(await revenueResponse.json());
             if (active) {
