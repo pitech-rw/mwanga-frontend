@@ -83,7 +83,6 @@ type WarehouseDetailPanelProps = {
 const ISSUE_MODE_BY_ACTION: Partial<Record<string, InventoryIssueTarget["mode"]>> = {
   [TABLE_ROW_ACTION_IDS.sellInventoryBike]: "sell-bike",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation]: "battery-station",
-  [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "battery-bike",
 };
 
 const MOVEMENT_KIND_LABELS: Record<string, string> = {

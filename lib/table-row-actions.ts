@@ -39,7 +39,6 @@ export const TABLE_ROW_ACTION_IDS = {
   reverseSwap: "reverse-swap",
   sellInventoryBike: "sell-inventory-bike",
   issueInventoryBatteryStation: "issue-inventory-battery-station",
-  issueInventoryBatteryBike: "issue-inventory-battery-bike",
   sendBatteryToInventory: "send-battery-to-inventory",
   viewDirectoryResources: "view-directory-resources",
 } as const;
@@ -120,12 +119,6 @@ export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly Tabl
     {
       id: TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation,
       label: "Issue to station",
-      permission: PERMISSIONS.inventory.write,
-      visibleForRow: (row) => row.kind === "battery" && batteryRowAssignable(row),
-    },
-    {
-      id: TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike,
-      label: "Issue to bike",
       permission: PERMISSIONS.inventory.write,
       visibleForRow: (row) => row.kind === "battery" && batteryRowAssignable(row),
     },
@@ -422,7 +415,6 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.assignRiderFleetOwner]: "actions.row.assignRiderFleetOwner",
   [TABLE_ROW_ACTION_IDS.sellInventoryBike]: "actions.row.sellInventoryBike",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation]: "actions.row.issueInventoryBatteryStation",
-  [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "actions.row.issueInventoryBatteryBike",
   [TABLE_ROW_ACTION_IDS.sendBatteryToInventory]: "actions.row.sendBatteryToInventory",
   [TABLE_ROW_ACTION_IDS.rolePermissions]: "actions.row.rolePermissions",
   [TABLE_ROW_ACTION_IDS.viewDirectoryResources]: "actions.row.viewDirectoryResources",

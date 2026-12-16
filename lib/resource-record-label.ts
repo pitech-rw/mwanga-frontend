@@ -19,7 +19,7 @@ export function recordLabelForRow(section: ResourceSection, row: Record<string, 
     case "batteries":
       return pick("serialNumber") ?? (idStr || "Battery");
     case "bikes":
-      return pick("plateNumber") ?? (idStr || "Bike");
+      return pick("plateNumber", "chassisNumber") ?? (idStr || "Bike");
     case "cards":
       return pick("token", "serialNumber") ?? (idStr || "Card");
     case "roles":

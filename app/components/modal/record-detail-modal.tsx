@@ -6,6 +6,7 @@ import type { ResourceDetailPayload } from "@/lib/resource-detail";
 import { Badge, userTypeBadge } from "@/app/components/badge/badge";
 import { IncidentReviewPanel } from "@/app/components/panel/incident-review-panel";
 import { SlideOverDrawer } from "@/app/components/misc/slide-over-drawer";
+import { BikeDetailModal } from "./bike-detail-modal";
 
 type RecordDetailModalProps = {
   open: boolean;
@@ -18,6 +19,10 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
   const t = useT();
   if (!payload) {
     return null;
+  }
+
+  if (payload.section === "bikes") {
+    return <BikeDetailModal open={open} payload={payload} onClose={onClose} />;
   }
 
   const isStation = payload.section === "stations";

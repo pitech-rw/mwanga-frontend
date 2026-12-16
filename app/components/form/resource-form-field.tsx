@@ -1,10 +1,13 @@
 "use client";
 
+import { useRef } from "react";
+
 import { useT } from "../misc/locale";
 
 import type { FieldSpec } from "../../../lib/resource-create-config";
 import { FieldPills } from "../badge/field-pills";
 import { PasswordInput } from "../form/password-input";
+import { PickerSelectionStatus } from "../misc/picker-selection-status";
 
 type ResourceFormFieldProps = {
   field: FieldSpec;
@@ -26,6 +29,7 @@ export function ResourceFormField({
   existingFileUrl,
 }: ResourceFormFieldProps) {
   const t = useT();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   return (
     <label className="field">
       <span>
@@ -92,6 +96,7 @@ export function ResourceFormField({
             />
           ) : null}
           <input
+            ref={fileInputRef}
             type="file"
             accept={field.accept ?? "image/*"}
             disabled={disabled}
@@ -101,9 +106,17 @@ export function ResourceFormField({
             }}
           />
           {file ? (
-            <p className="sub" role="status">
-              Selected: {file.name}
-            </p>
+            <PickerSelectionStatus
+              disabled={disabled}
+              onClear={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.value = "";
+                }
+                onFileChange(null);
+              }}
+            >
+              {file.name}
+            </PickerSelectionStatus>
           ) : null}
         </div>
       ) : field.type === "password" ? (

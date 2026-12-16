@@ -155,7 +155,6 @@ export const miscEn = {
   "actions.row.reverseSwap": "Reverse",
   "actions.row.sellInventoryBike": "Sell bike",
   "actions.row.issueInventoryBatteryStation": "Issue to station",
-  "actions.row.issueInventoryBatteryBike": "Issue to bike",
   "actions.row.sendBatteryToInventory": "Send to inventory",
 
   "recordDetail.summary": "Summary",

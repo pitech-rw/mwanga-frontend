@@ -157,7 +157,6 @@ export const miscFr = {
   "actions.row.reverseSwap": "Annuler et rembourser",
   "actions.row.sellInventoryBike": "Vendre la moto",
   "actions.row.issueInventoryBatteryStation": "Sortir vers station",
-  "actions.row.issueInventoryBatteryBike": "Sortir vers moto",
   "actions.row.sendBatteryToInventory": "Renvoyer en entrepôt",
 
   "recordDetail.summary": "Résumé",

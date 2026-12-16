@@ -317,17 +317,18 @@ export function buildResourceDetailPayload(
       }
       if (bike && typeof bike === "object") {
         const b = bike as Record<string, unknown>;
-        const plate = typeof b.plateNumber === "string" ? b.plateNumber : "";
+        const plate =
+          typeof b.plateNumber === "string" ? b.plateNumber : typeof b.chassisNumber === "string" ? b.chassisNumber : "";
         summary.push([dl(translate, "detail.labels.bike" as MessageKey, "Bike"), plate || cellText(bike)]);
       }
       break;
     }
     case "bikes": {
-      const plate = pickString(row, "plateNumber") ?? idStr;
-      headingTitle = `Bike · ${plate}`;
+      const plate = pickString(row, "plateNumber");
+      headingTitle = `Bike · ${plate ?? pickString(row, "chassisNumber") ?? idStr}`;
       description = "Vehicle record. Rider and current battery show in the summary when linked.";
       usedKeys.add("plateNumber");
-      summary.push([dl(translate, "detail.labels.plate" as MessageKey, "Plate"), plate]);
+      summary.push([dl(translate, "detail.labels.plate" as MessageKey, "Plate"), plate ?? "—"]);
       const model = pickString(row, "model");
       if (model) {
         usedKeys.add("model");
@@ -969,7 +970,9 @@ export function buildResourceDetailPayload(
       const bike = row.bike;
       const battery = row.battery;
       if (bike && typeof bike === "object") {
-        const plate = pickString(bike as Record<string, unknown>, "plateNumber");
+        const plate =
+          pickString(bike as Record<string, unknown>, "plateNumber") ??
+          pickString(bike as Record<string, unknown>, "chassisNumber");
         if (plate) {
           summary.push([dl(translate, "detail.labels.bike" as MessageKey, "Bike"), plate]);
         }

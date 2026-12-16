@@ -94,8 +94,8 @@ const CONFIGS: Record<CreatableResourceSection, CreateResourceConfig> = {
           { value: "battery", label: "Battery" },
         ],
       },
-      { name: "plateNumber", label: "Plate number", type: "text", required: true },
-      { name: "chassisNumber", label: "Chassis number", type: "text" },
+      { name: "plateNumber", label: "Plate number", type: "text" },
+      { name: "chassisNumber", label: "Chassis number", type: "text", required: true },
       {
         name: "image",
         label: "Bike photo (optional)",

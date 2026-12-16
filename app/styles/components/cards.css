@@ -210,6 +210,16 @@
     color: var(--color-danger-fg);
   }
 
+  .stat.stat--warning {
+    border-color: var(--color-warning-border);
+    background: var(--color-warning-bg);
+  }
+
+  .stat.stat--warning strong,
+  .stat.stat--warning small {
+    color: var(--color-warning-fg);
+  }
+
   .stat.stat--success strong {
     color: var(--color-success-fg);
   }

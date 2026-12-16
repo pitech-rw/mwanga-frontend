@@ -98,16 +98,6 @@ type StationListRow = {
   createdAt?: string | null;
 };
 
-type BikeCreateListRow = {
-  id: number;
-  plateNumber: string;
-  serialNumber: string;
-  model: string;
-  status?: string;
-  ownerId?: number | null;
-  currentBatteryId?: number | null;
-};
-
 type SwapListUser = {
   id: number;
   username: string;
@@ -126,17 +116,16 @@ type SwapListRow = {
 
 type OwnerBikeDraft = {
   plateNumber: string;
-  serialNumber: string;
   model: string;
   chassisNumber: string;
 };
 
 function emptyOwnerBike(): OwnerBikeDraft {
-  return { plateNumber: "", serialNumber: "", model: "", chassisNumber: "" };
+  return { plateNumber: "", model: "", chassisNumber: "" };
 }
 
 function ownerBikeDraftHasAny(draft: OwnerBikeDraft): boolean {
-  return [draft.plateNumber, draft.serialNumber, draft.model, draft.chassisNumber].some((v) => v.trim() !== "");
+  return [draft.plateNumber, draft.model, draft.chassisNumber].some((v) => v.trim() !== "");
 }
 
 function buildOwnerBikesPayload(drafts: OwnerBikeDraft[]): Record<string, string>[] | null {
@@ -146,16 +135,15 @@ function buildOwnerBikesPayload(drafts: OwnerBikeDraft[]): Record<string, string
     if (!ownerBikeDraftHasAny(draft)) {
       continue;
     }
-    const plateNumber = draft.plateNumber.trim();
-    const serialNumber = draft.serialNumber.trim();
+    const chassisNumber = draft.chassisNumber.trim();
     const model = draft.model.trim();
-    if (!plateNumber || !serialNumber || !model) {
+    if (!chassisNumber || !model) {
       return null;
     }
-    const bike: Record<string, string> = { plateNumber, serialNumber, model };
-    const chassisNumber = draft.chassisNumber.trim();
-    if (chassisNumber) {
-      bike.chassisNumber = chassisNumber;
+    const bike: Record<string, string> = { chassisNumber, model };
+    const plateNumber = draft.plateNumber.trim();
+    if (plateNumber) {
+      bike.plateNumber = plateNumber;
     }
     bikes.push(bike);
   }
@@ -217,16 +205,6 @@ function stationSearchHaystack(station: StationListRow): string {
   return [station.code, station.name, station.status ?? "", String(station.id)].join(" ").toLowerCase();
 }
 
-function bikeEligibleForFleetAttach(bike: BikeCreateListRow): boolean {
-  return bike.ownerId != null && bike.currentBatteryId == null;
-}
-
-function bikeCreateOptionLine(bike: BikeCreateListRow): string {
-  const status =
-    bike.status && bike.status !== "available" ? ` · ${bike.status.replace(/_/g, " ")}` : "";
-  return `${bike.id} · ${bike.plateNumber} — ${bike.model} · ${bike.serialNumber}${status}`;
-}
-
 type InventoryReceiveKind = "bike" | "battery";
 
 type WarehouseListRow = {
@@ -237,7 +215,7 @@ type WarehouseListRow = {
 };
 
 const INVENTORY_BIKE_ONLY_FIELDS = new Set(["plateNumber", "chassisNumber", "image"]);
-const INVENTORY_BATTERY_ONLY_FIELDS = new Set(["manufacturer", "batteryType", "capacity", "soc"]);
+const INVENTORY_BATTERY_ONLY_FIELDS = new Set(["serialNumber", "manufacturer", "batteryType", "capacity", "soc"]);
 
 function inventoryReceiveKind(values: Record<string, string>): InventoryReceiveKind {
   return values.kind?.trim() === "battery" ? "battery" : "bike";
@@ -259,18 +237,6 @@ function inventoryFieldVisible(fieldName: string, kind: InventoryReceiveKind): b
 function warehouseOptionLine(warehouse: WarehouseListRow): string {
   const base = warehouse.code ? `${warehouse.code} — ${warehouse.name}` : warehouse.name;
   return warehouse.status && warehouse.status !== "active" ? `${base} (${warehouse.status})` : base;
-}
-
-function bikeCreateSearchHaystack(bike: BikeCreateListRow): string {
-  return [
-    String(bike.id),
-    bike.plateNumber,
-    bike.serialNumber,
-    bike.model,
-    bike.status ?? "",
-  ]
-    .join(" ")
-    .toLowerCase();
 }
 
 function swapRiderLabel(user: SwapListUser | null | undefined, unknownRider: string): string {
@@ -370,10 +336,6 @@ export function CreateResourceModal({
   const [batteryCreateStationSearch, setBatteryCreateStationSearch] = useState("");
   const [batteryCreateStations, setBatteryCreateStations] = useState<StationListRow[]>([]);
   const [loadingBatteryCreateStations, setLoadingBatteryCreateStations] = useState(false);
-  const [batteryCreateBikeId, setBatteryCreateBikeId] = useState<number | null>(null);
-  const [batteryCreateBikeSearch, setBatteryCreateBikeSearch] = useState("");
-  const [batteryCreateBikes, setBatteryCreateBikes] = useState<BikeCreateListRow[]>([]);
-  const [loadingBatteryCreateBikes, setLoadingBatteryCreateBikes] = useState(false);
   const [inventoryWarehouseId, setInventoryWarehouseId] = useState<number | null>(null);
   const [inventoryWarehouses, setInventoryWarehouses] = useState<WarehouseListRow[]>([]);
   const [loadingInventoryWarehouses, setLoadingInventoryWarehouses] = useState(false);
@@ -422,7 +384,7 @@ export function CreateResourceModal({
         { id: "swap", label: t("create.drawer.tab.relatedSwap") },
       ];
     }
-    if (inventoryReceivesBattery && (batteryAttachTarget === "station" || batteryAttachTarget === "bike")) {
+    if (inventoryReceivesBattery && batteryAttachTarget === "station") {
       return [
         { id: "details", label: t("create.drawer.tab.batteryDetails") },
         { id: "attach", label: t("create.drawer.tab.attachTarget") },
@@ -475,8 +437,6 @@ export function CreateResourceModal({
       setBatteryAttachTarget("inventory");
       setBatteryCreateStationId(null);
       setBatteryCreateStationSearch("");
-      setBatteryCreateBikeId(null);
-      setBatteryCreateBikeSearch("");
       setInventoryWarehouseId(lockedWarehouseId);
       setInventoryWarehouses([]);
       setDrawerTab("details");
@@ -494,7 +454,6 @@ export function CreateResourceModal({
     }
     if (batteryAttachTarget === "inventory") {
       setBatteryCreateStationId(null);
-      setBatteryCreateBikeId(null);
       return;
     }
     setDrawerTab("attach");
@@ -541,51 +500,6 @@ export function CreateResourceModal({
       } finally {
         if (active) {
           setLoadingBatteryCreateStations(false);
-        }
-      }
-    };
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [batteryAttachTarget, inventoryReceivesBattery, open]);
-
-  useEffect(() => {
-    if (!open || !inventoryReceivesBattery || batteryAttachTarget !== "bike") {
-      return;
-    }
-
-    let active = true;
-    setLoadingBatteryCreateBikes(true);
-
-    const load = async () => {
-      try {
-        const response = await authFetch("/bikes");
-        if (!response.ok) {
-          if (active) {
-            setBatteryCreateBikes([]);
-            setError(await userMessageFromResponse("load", response));
-          }
-          return;
-        }
-        const data = (await response.json()) as unknown;
-        if (!active) {
-          return;
-        }
-        const rows = Array.isArray(data) ? (data as BikeCreateListRow[]) : [];
-        if (active) {
-          setBatteryCreateBikes(rows.filter(bikeEligibleForFleetAttach));
-          setError(null);
-        }
-      } catch {
-        if (active) {
-          setBatteryCreateBikes([]);
-          setError(userMessageForNetwork("load"));
-        }
-      } finally {
-        if (active) {
-          setLoadingBatteryCreateBikes(false);
         }
       }
     };
@@ -1058,26 +972,6 @@ export function CreateResourceModal({
     [batteryCreateStationId, batteryCreateStations],
   );
 
-  const filteredBatteryCreateBikes = useMemo(
-    () =>
-      recentPickerOptions(
-        batteryCreateBikes,
-        batteryCreateBikeSearch,
-        batteryCreateBikeId,
-        (bike, needle) => bikeCreateSearchHaystack(bike).includes(needle),
-        true,
-      ),
-    [batteryCreateBikeId, batteryCreateBikeSearch, batteryCreateBikes],
-  );
-
-  const selectedBatteryCreateBike = useMemo(
-    () =>
-      batteryCreateBikeId != null
-        ? batteryCreateBikes.find((bike) => bike.id === batteryCreateBikeId)
-        : undefined,
-    [batteryCreateBikeId, batteryCreateBikes],
-  );
-
   const filteredAgentUsers = useMemo(() => {
     const needle = agentUserSearch.trim().toLowerCase();
     if (!needle) {
@@ -1289,13 +1183,6 @@ export function CreateResourceModal({
       return;
     }
 
-    if (inventoryReceivesBattery && batteryAttachTarget === "bike" && batteryCreateBikeId === null) {
-      setError(t("create.error.selectAttachBike"));
-      setDrawerTab("attach");
-      setSaving(false);
-      return;
-    }
-
     if (registrationUser) {
       const missing = missingRequiredProfile(profileValues);
       if (missing.length > 0) {
@@ -1395,8 +1282,8 @@ export function CreateResourceModal({
         body = buildCreatePayload(config, values);
         body.warehouseId = inventoryWarehouseId;
         if (kind === "bike") {
-          if (!String(body.plateNumber ?? "").trim() || !String(body.model ?? "").trim()) {
-            setError(t("create.error.bikePlateModel"));
+          if (!String(body.chassisNumber ?? "").trim() || !String(body.model ?? "").trim()) {
+            setError(t("create.error.bikeChassisModel"));
             setSaving(false);
             return;
           }
@@ -1499,9 +1386,7 @@ export function CreateResourceModal({
         const issue =
           batteryAttachTarget === "station" && batteryCreateStationId != null
             ? { path: `/inventory/${inventoryItemId}/issue/battery/station`, body: { stationId: batteryCreateStationId } }
-            : batteryAttachTarget === "bike" && batteryCreateBikeId != null
-              ? { path: `/inventory/${inventoryItemId}/issue/battery/bike`, body: { bikeId: batteryCreateBikeId } }
-              : null;
+            : null;
         if (issue && !Number.isNaN(inventoryItemId)) {
           const issueResponse = await authFetch(issue.path, {
             method: "POST",
@@ -2036,7 +1921,6 @@ export function CreateResourceModal({
                 [
                   { id: "inventory", label: t("create.inventory.attach.warehouse") },
                   { id: "station", label: t("create.batteries.attach.station") },
-                  { id: "bike", label: t("create.batteries.attach.bike") },
                 ] as const
               ).map((option) => {
                 const selected = batteryAttachTarget === option.id;
@@ -2118,71 +2002,6 @@ export function CreateResourceModal({
             {selectedBatteryCreateStation ? (
               <PickerSelectionStatus disabled={saving} onClear={() => setBatteryCreateStationId(null)}>
                 {selectedBatteryCreateStation.id} · {stationOptionLine(selectedBatteryCreateStation)}
-              </PickerSelectionStatus>
-            ) : null}
-          </>
-        ) : null}
-
-        {inventoryReceivesBattery && showDrawerPanel("attach") && batteryAttachTarget === "bike" ? (
-          <>
-            <p className="sub">{t("create.batteries.attach.bikeHint")}</p>
-            <label className="field">
-              <span>{t("modals.attachBatteryBike.findBike")}</span>
-              <input
-                type="search"
-                value={batteryCreateBikeSearch}
-                disabled={saving || loadingBatteryCreateBikes}
-                onChange={(event) => setBatteryCreateBikeSearch(event.target.value)}
-                placeholder={t("modals.attachBatteryBike.findBike")}
-                autoComplete="off"
-                aria-label={t("modals.attachBatteryBike.findBike")}
-              />
-            </label>
-            {loadingBatteryCreateBikes ? (
-              <p className="sub">{t("modals.picker.loadingBikes")}</p>
-            ) : (
-              <label className="field">
-                <span>
-                  {t("modals.attachBatteryBike.bikeField")} (
-                  {t("modals.picker.shownCount", { count: filteredBatteryCreateBikes.length })}
-                  {!batteryCreateBikeSearch.trim()
-                    ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT })
-                    : ""}
-                  )
-                  <span className="col-required" aria-hidden="true">
-                    {" "}
-                    *
-                  </span>
-                  <span className="sr-only"> {t("common.requiredSr")}</span>
-                </span>
-                <select
-                  value={batteryCreateBikeId != null ? String(batteryCreateBikeId) : ""}
-                  disabled={saving || filteredBatteryCreateBikes.length === 0}
-                  required
-                  onChange={(event) => {
-                    const v = event.target.value;
-                    setBatteryCreateBikeId(v === "" ? null : Number(v));
-                  }}
-                  size={Math.min(8, Math.max(4, filteredBatteryCreateBikes.length || 4))}
-                  className="station-picker create-wallet-user-select"
-                  aria-label={t("modals.attachBatteryBike.bikeField")}
-                >
-                  <option value="">
-                    {filteredBatteryCreateBikes.length === 0
-                      ? t("modals.attachBikeBattery.noEligible")
-                      : t("modals.attachBatteryBike.errorSelect")}
-                  </option>
-                  {filteredBatteryCreateBikes.map((bike) => (
-                    <option key={bike.id} value={String(bike.id)}>
-                      {bikeCreateOptionLine(bike)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {selectedBatteryCreateBike ? (
-              <PickerSelectionStatus disabled={saving} onClear={() => setBatteryCreateBikeId(null)}>
-                {bikeCreateOptionLine(selectedBatteryCreateBike)}
               </PickerSelectionStatus>
             ) : null}
           </>
@@ -2304,10 +2123,6 @@ export function CreateResourceModal({
                     <label className="field">
                       <span>
                         {t("fields.keys.plateNumber")}
-                        <span className="col-required" aria-hidden="true">
-                          {" "}
-                          *
-                        </span>
                       </span>
                       <input
                         type="text"
@@ -2323,7 +2138,7 @@ export function CreateResourceModal({
                     </label>
                     <label className="field">
                       <span>
-                        {t("fields.keys.serialNumber")}
+                        {t("fields.keys.chassisNumber")}
                         <span className="col-required" aria-hidden="true">
                           {" "}
                           *
@@ -2331,11 +2146,11 @@ export function CreateResourceModal({
                       </span>
                       <input
                         type="text"
-                        value={draft.serialNumber}
+                        value={draft.chassisNumber}
                         onChange={(event) => {
-                          const serialNumber = event.target.value;
+                          const chassisNumber = event.target.value;
                           setOwnerBikes((rows) =>
-                            rows.map((row, i) => (i === index ? { ...row, serialNumber } : row)),
+                            rows.map((row, i) => (i === index ? { ...row, chassisNumber } : row)),
                           );
                         }}
                         autoComplete="off"
@@ -2354,20 +2169,8 @@ export function CreateResourceModal({
                         value={draft.model}
                         onChange={(event) => {
                           const model = event.target.value;
-                          setOwnerBikes((rows) => rows.map((row, i) => (i === index ? { ...row, model } : row)));
-                        }}
-                        autoComplete="off"
-                      />
-                    </label>
-                    <label className="field">
-                      <span>{t("fields.keys.chassisNumber")}</span>
-                      <input
-                        type="text"
-                        value={draft.chassisNumber}
-                        onChange={(event) => {
-                          const chassisNumber = event.target.value;
                           setOwnerBikes((rows) =>
-                            rows.map((row, i) => (i === index ? { ...row, chassisNumber } : row)),
+                            rows.map((row, i) => (i === index ? { ...row, model } : row)),
                           );
                         }}
                         autoComplete="off"
