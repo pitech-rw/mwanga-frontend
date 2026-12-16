@@ -1,8 +1,4 @@
 export const revenueFr = {
-  "revenue.presets.label": "Période",
-  "revenue.presets.month": "Ce mois",
-  "revenue.presets.days": "30 derniers jours",
-  "revenue.presets.all": "Depuis le début",
   "revenue.col.date": "Date",
   "revenue.col.swaps": "Échanges",
   "revenue.col.fees": "Frais",

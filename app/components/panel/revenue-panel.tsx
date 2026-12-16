@@ -1,17 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { authFetch } from "@/lib/auth";
-import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
-import {
-  formatSwapRevenueMoney,
-  swapRevenueRangeSearch,
-  type SwapRevenuePreset,
-} from "@/lib/swap-revenue";
+import { useEffect, useMemo, useState } from "react";
+import { fetchPeriodReport } from "@/lib/period-report";
+import { formatSwapRevenueMoney, swapRevenuePath } from "@/lib/swap-revenue";
 import { DataTable, type Column } from "@/app/components/table/data-table";
-import { useLocale, useT } from "@/app/components/misc/locale";
-
-type RevenuePreset = SwapRevenuePreset;
+import { useLocale } from "@/app/components/misc/locale";
+import { PeriodComparison, PeriodPresets, type PeriodPreset } from "@/app/components/misc/period-presets";
 
 type DailyRow = {
   date: string;
@@ -22,24 +16,56 @@ type DailyRow = {
   netRevenue: number;
 };
 
-type SwapRevenueResponse = {
+type SwapRevenueReport = {
   daily: DailyRow[];
-  totals: {
-    netRevenue: number;
-    netVat: number;
-  };
-  mismatches: unknown[];
+  netRevenue: number;
+  netVat: number;
+  swaps: number;
+  mismatchCount: number;
+};
+
+type Loaded = {
+  preset: PeriodPreset;
+  report: SwapRevenueReport | null;
+  /** The period compared with, for the lines under the figures. */
+  previous: SwapRevenueReport | null;
+  error: string | null;
 };
 
 type RevenuePanelProps = {
   onForbidden?: () => void;
 };
 
-const PRESETS: RevenuePreset[] = ["month", "days", "all"];
-
 function asNumber(value: unknown): number {
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) ? n : 0;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+}
+
+function parseSwapRevenue(data: unknown): SwapRevenueReport {
+  const record = asRecord(data);
+  const totals = asRecord(record.totals);
+  const daily = (Array.isArray(record.daily) ? record.daily : []).map((value): DailyRow => {
+    const row = asRecord(value);
+    return {
+      date: String(row.date),
+      swapsCaptured: asNumber(row.swapsCaptured),
+      feeRevenue: asNumber(row.feeRevenue),
+      vat: asNumber(row.vat),
+      refundedRevenue: asNumber(row.refundedRevenue),
+      netRevenue: asNumber(row.netRevenue),
+    };
+  });
+  return {
+    daily,
+    netRevenue: asNumber(totals.netRevenue),
+    netVat: asNumber(totals.netVat),
+    swaps: daily.reduce((sum, row) => sum + row.swapsCaptured, 0),
+    mismatchCount: Array.isArray(record.mismatches) ? record.mismatches.length : 0,
+  };
 }
 
 function formatDay(isoDate: string, locale: string): string {
@@ -54,59 +80,38 @@ function formatDay(isoDate: string, locale: string): string {
 }
 
 export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
-  const t = useT();
-  const { locale } = useLocale();
-  const [preset, setPreset] = useState<RevenuePreset>("month");
-  const [daily, setDaily] = useState<DailyRow[]>([]);
-  const [netRevenue, setNetRevenue] = useState(0);
-  const [netVat, setNetVat] = useState(0);
-  const [mismatchCount, setMismatchCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await authFetch(`/reconciliation/swap-revenue${swapRevenueRangeSearch(preset)}`);
-      if (response.status === 401 || response.status === 403) {
-        onForbidden?.();
-        return;
-      }
-      if (!response.ok) {
-        setError(await userMessageFromResponse("load", response));
-        setDaily([]);
-        return;
-      }
-      const data = (await response.json()) as SwapRevenueResponse;
-      const rows = Array.isArray(data.daily) ? data.daily : [];
-      setDaily(
-        rows.map((row) => ({
-          date: String(row.date),
-          swapsCaptured: asNumber(row.swapsCaptured),
-          feeRevenue: asNumber(row.feeRevenue),
-          vat: asNumber(row.vat),
-          refundedRevenue: asNumber(row.refundedRevenue),
-          netRevenue: asNumber(row.netRevenue),
-        })),
-      );
-      setNetRevenue(asNumber(data.totals?.netRevenue));
-      setNetVat(asNumber(data.totals?.netVat));
-      setMismatchCount(Array.isArray(data.mismatches) ? data.mismatches.length : 0);
-    } catch {
-      setError(userMessageForNetwork("load"));
-      setDaily([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [onForbidden, preset]);
+  const { t, locale } = useLocale();
+  const [preset, setPreset] = useState<PeriodPreset>("today");
+  // Tagged with the period asked for, so one period's figures never show under another.
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const result = await fetchPeriodReport(preset, swapRevenuePath, parseSwapRevenue);
+      if (!active) {
+        return;
+      }
+      if (result.kind === "forbidden") {
+        onForbidden?.();
+      } else if (result.kind === "error") {
+        setLoaded({ preset, report: null, previous: null, error: result.error });
+      } else {
+        setLoaded({ preset, report: result.current, previous: result.previous, error: null });
+      }
+    };
     void load();
-  }, [load]);
+    return () => {
+      active = false;
+    };
+  }, [preset, onForbidden]);
 
-  const swapCount = daily.reduce((sum, row) => sum + row.swapsCaptured, 0);
-  const figuresPending = (loading && daily.length === 0) || error != null;
+  const current = loaded?.preset === preset ? loaded : null;
+  const report = current?.report ?? null;
+  const previous = current?.previous ?? null;
+  const error = current?.error ?? null;
+  const money = (amount: number) => formatSwapRevenueMoney(amount, locale);
+  const count = (value: number) => value.toLocaleString(locale);
 
   const columns = useMemo((): Column<DailyRow>[] => {
     return [
@@ -160,48 +165,39 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
     ];
   }, [locale, t]);
 
-  const presetLabel: Record<RevenuePreset, string> = {
-    month: t("revenue.presets.month"),
-    days: t("revenue.presets.days"),
-    all: t("revenue.presets.all"),
-  };
-
   return (
     <div className="revenue-screen">
-      <div className="revenue-presets" role="group" aria-label={t("revenue.presets.label")}>
-        {PRESETS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={id === preset ? "btn primary" : "btn"}
-            aria-pressed={id === preset}
-            onClick={() => setPreset(id)}
-          >
-            {presetLabel[id]}
-          </button>
-        ))}
-      </div>
+      <PeriodPresets value={preset} onChange={setPreset} />
 
       <section className="stats">
         <article className="card stat">
           <span>{t("revenue.netFees")}</span>
-          <strong>{figuresPending ? "—" : formatSwapRevenueMoney(netRevenue, locale)}</strong>
+          <strong>{report ? money(report.netRevenue) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.netRevenue} previous={previous?.netRevenue} format={money} />
+          ) : null}
         </article>
         <article className="card stat">
           <span>{t("revenue.vat")}</span>
-          <strong>{figuresPending ? "—" : formatSwapRevenueMoney(netVat, locale)}</strong>
+          <strong>{report ? money(report.netVat) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.netVat} previous={previous?.netVat} format={money} />
+          ) : null}
         </article>
         <article className="card stat">
           <span>{t("revenue.swaps")}</span>
-          <strong>{figuresPending ? "—" : swapCount.toLocaleString(locale)}</strong>
+          <strong>{report ? count(report.swaps) : "—"}</strong>
+          {report ? (
+            <PeriodComparison preset={preset} current={report.swaps} previous={previous?.swaps} format={count} />
+          ) : null}
         </article>
       </section>
 
       <p className="revenue-caption">{t("revenue.caption")}</p>
 
-      {mismatchCount > 0 ? (
+      {report && report.mismatchCount > 0 ? (
         <div className="banner" role="status">
-          <p>{t("revenue.mismatch", { count: mismatchCount })}</p>
+          <p>{t("revenue.mismatch", { count: report.mismatchCount })}</p>
         </div>
       ) : null}
 
@@ -215,9 +211,9 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         <DataTable
           className="data-table-panel"
           columns={columns}
-          rows={daily}
+          rows={report?.daily ?? []}
           rowKey={(row) => row.date}
-          loading={loading}
+          loading={current == null}
           empty={error ? t("table.emptyLoadError") : t("revenue.empty")}
           showSearch={false}
           defaultSortKey="date"

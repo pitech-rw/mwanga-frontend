@@ -126,6 +126,7 @@ export const miscFr = {
   "table.pageOf": "{start}–{end} sur {total}",
   "table.previous": "Précédent",
   "table.next": "Suivant",
+  "table.loadingMore": "Chargement…",
 
   "actions.row.rolePermissions": "Permissions",
   "actions.row.edit": "Modifier",
@@ -285,6 +286,7 @@ export const miscFr = {
   "enums.damaged": "endommagé",
   "enums.float_topup": "recharge flottant",
   "enums.agent_topup": "recharge agent",
+  "enums.agent_commission": "commission agent",
   "enums.swap_fee": "frais d'échange",
   "enums.adjustment": "ajustement",
   "enums.admin": "Administrateur",

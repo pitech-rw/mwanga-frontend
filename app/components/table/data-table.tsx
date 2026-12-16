@@ -52,6 +52,14 @@ type DataTableProps<T> = {
   defaultSortDirection?: SortDirection;
   /** Extra class on the outer `.data-table` wrapper (e.g. panel table styling). */
   className?: string;
+  /**
+   * Server-side batches: `rows` is only what has been fetched so far. When `hasMore` is set, "Next"
+   * on the last loaded page calls `onLoadMore` to fetch the next batch. Search, filters and sort
+   * apply to loaded rows only.
+   */
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 };
 
 function defaultSearchValue<T>(row: T, column: Column<T>): string {
@@ -115,6 +123,9 @@ export function DataTable<T>({
   defaultSortKey = null,
   defaultSortDirection = "asc",
   className,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
 }: DataTableProps<T>) {
   const t = useT();
   const emptyText = empty ?? t("table.empty");
@@ -214,6 +225,20 @@ export function DataTable<T>({
 
   const rangeStart = sortedRows.length === 0 ? 0 : safePage * pageSize + 1;
   const rangeEnd = Math.min(sortedRows.length, (safePage + 1) * pageSize);
+  const canLoadMore = hasMore && onLoadMore !== undefined;
+  const onLastLoadedPage = safePage >= totalPages - 1;
+
+  const goNext = () => {
+    if (onLastLoadedPage) {
+      if (canLoadMore && !loadingMore) {
+        onLoadMore();
+        // Clamped by `safePage` until the batch arrives, then shows its first rows.
+        setPage(safePage + 1);
+      }
+      return;
+    }
+    setPage(safePage + 1);
+  };
 
   return (
     <div className={className ? `data-table ${className}` : "data-table"}>
@@ -365,7 +390,7 @@ export function DataTable<T>({
         <span>
           {sortedRows.length === 0
             ? "0 rows"
-            : `${rangeStart}–${rangeEnd} of ${sortedRows.length}${needle || filtersActive ? " (filtered)" : ""}`}
+            : `${rangeStart}–${rangeEnd} of ${sortedRows.length}${canLoadMore ? "+" : ""}${needle || filtersActive ? " (filtered)" : ""}`}
         </span>
         <div className="data-table-pager">
           <label className="data-table-pagesize">
@@ -389,14 +414,15 @@ export function DataTable<T>({
           </button>
           <span>
             Page {safePage + 1} / {totalPages}
+            {canLoadMore ? "+" : ""}
           </span>
           <button
             type="button"
             className="btn ghost"
-            disabled={safePage >= totalPages - 1}
-            onClick={() => setPage((value) => value + 1)}
+            disabled={loadingMore || (onLastLoadedPage && !canLoadMore)}
+            onClick={goNext}
           >
-            Next
+            {loadingMore ? t("table.loadingMore") : "Next"}
           </button>
         </div>
       </div>

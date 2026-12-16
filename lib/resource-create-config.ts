@@ -5,7 +5,15 @@ import type { ImageUploadKind } from "./upload-image";
 /** Every dashboard section that lists API resources (excludes overview). */
 export type ResourceSection = Exclude<
   Section,
-  "overview" | "topUp" | "agentTransactions" | "erasureRequests" | "revenue" | "swappers" | "sales"
+  | "overview"
+  | "topUp"
+  | "agentTransactions"
+  | "myCommissions"
+  | "erasureRequests"
+  | "revenue"
+  | "commissions"
+  | "swappers"
+  | "sales"
 >;
 
 export function isResourceSection(section: Section): section is ResourceSection {
@@ -13,8 +21,10 @@ export function isResourceSection(section: Section): section is ResourceSection 
     section !== "overview" &&
     section !== "topUp" &&
     section !== "agentTransactions" &&
+    section !== "myCommissions" &&
     section !== "erasureRequests" &&
     section !== "revenue" &&
+    section !== "commissions" &&
     section !== "swappers" &&
     section !== "sales"
   );
@@ -300,8 +310,10 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "overview" ||
     section === "topUp" ||
     section === "agentTransactions" ||
+    section === "myCommissions" ||
     section === "erasureRequests" ||
     section === "revenue" ||
+    section === "commissions" ||
     section === "swappers" ||
     section === "sales" ||
     section === "swaps" ||

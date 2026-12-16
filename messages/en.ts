@@ -8,6 +8,8 @@ import { errorsServerEn } from "./sections/errors-server-en";
 import { erasureEn } from "./sections/erasure-en";
 import { legalEn } from "./sections/legal-en";
 import { revenueEn } from "./sections/revenue-en";
+import { commissionsEn } from "./sections/commissions-en";
+import { periodEn } from "./sections/period-en";
 import { swappersEn } from "./sections/swappers-en";
 import { salesEn } from "./sections/sales-en";
 import { bikesEn } from "./sections/bikes-en";
@@ -16,6 +18,7 @@ const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
   topUp: { label: "Top up", eyebrow: "Agent", title: "Top up" },
   agentTransactions: { label: "My transactions", eyebrow: "Agent", title: "My transactions" },
+  myCommissions: { label: "My commissions", eyebrow: "Agent", title: "My commissions" },
   riders: { label: "Riders", eyebrow: "People", title: "Riders" },
   swappers: { label: "Swappers", eyebrow: "People", title: "Swappers" },
   stations: { label: "Stations", eyebrow: "Network", title: "Stations" },
@@ -34,6 +37,7 @@ const enNavData = {
   companyAccounts: { label: "Company accounts", eyebrow: "Finance", title: "Company accounts" },
   sales: { label: "Sales", eyebrow: "Finance", title: "Bike sales" },
   revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
+  commissions: { label: "Agent commissions", eyebrow: "Finance", title: "Agent commissions" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
 };
@@ -49,6 +53,8 @@ export const en = {
   ...erasureEn,
   ...legalEn,
   ...revenueEn,
+  ...commissionsEn,
+  ...periodEn,
   ...swappersEn,
   ...salesEn,
   ...bikesEn,

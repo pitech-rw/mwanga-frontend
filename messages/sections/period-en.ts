@@ -1,0 +1,16 @@
+export const periodEn = {
+  "period.label": "Period",
+  "period.today": "Today",
+  "period.yesterday": "Yesterday",
+  "period.week": "This week",
+  "period.month": "This month",
+  "period.lastMonth": "Last month",
+  "period.all": "All time",
+  "period.compare.today": "Same time yesterday: {value}",
+  "period.compare.yesterday": "Day before: {value}",
+  "period.compare.week": "Same time last week: {value}",
+  "period.compare.month": "Same time last month: {value}",
+  "period.compare.lastMonth": "Month before: {value}",
+  "period.up": "up",
+  "period.down": "down",
+} as const;

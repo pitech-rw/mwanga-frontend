@@ -24,6 +24,10 @@ export function sectionFromPathname(pathname: string, pathPrefix: string): Secti
     return "agentTransactions";
   }
 
+  if (segment === "my-commissions" || segment === "myCommissions") {
+    return "myCommissions";
+  }
+
   if (segment === "" || segment === "overview") {
     return "overview";
   }
@@ -45,6 +49,9 @@ export function sectionHref(pathPrefix: string, section: Section): string {
   }
   if (section === "agentTransactions") {
     return `${base}/my-transactions`;
+  }
+  if (section === "myCommissions") {
+    return `${base}/my-commissions`;
   }
   return `${base}/${section}`;
 }

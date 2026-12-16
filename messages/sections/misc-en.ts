@@ -124,6 +124,7 @@ export const miscEn = {
   "table.pageOf": "{start}–{end} of {total}",
   "table.previous": "Previous",
   "table.next": "Next",
+  "table.loadingMore": "Loading more…",
 
   "actions.row.rolePermissions": "Permissions",
   "actions.row.edit": "Edit",
@@ -283,6 +284,7 @@ export const miscEn = {
   "enums.damaged": "damaged",
   "enums.float_topup": "float top-up",
   "enums.agent_topup": "agent top-up",
+  "enums.agent_commission": "agent commission",
   "enums.swap_fee": "swap fee",
   "enums.adjustment": "adjustment",
   "enums.admin": "Admin",

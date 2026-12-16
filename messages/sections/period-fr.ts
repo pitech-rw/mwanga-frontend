@@ -1,0 +1,16 @@
+export const periodFr = {
+  "period.label": "Période",
+  "period.today": "Aujourd'hui",
+  "period.yesterday": "Hier",
+  "period.week": "Cette semaine",
+  "period.month": "Ce mois",
+  "period.lastMonth": "Mois dernier",
+  "period.all": "Depuis le début",
+  "period.compare.today": "Hier à la même heure : {value}",
+  "period.compare.yesterday": "Avant-hier : {value}",
+  "period.compare.week": "Semaine dernière au même moment : {value}",
+  "period.compare.month": "Mois dernier au même moment : {value}",
+  "period.compare.lastMonth": "Mois précédent : {value}",
+  "period.up": "en hausse",
+  "period.down": "en baisse",
+} as const;

@@ -8,6 +8,8 @@ import { errorsServerFr } from "./sections/errors-server-fr";
 import { erasureFr } from "./sections/erasure-fr";
 import { legalFr } from "./sections/legal-fr";
 import { revenueFr } from "./sections/revenue-fr";
+import { commissionsFr } from "./sections/commissions-fr";
+import { periodFr } from "./sections/period-fr";
 import { swappersFr } from "./sections/swappers-fr";
 import { salesFr } from "./sections/sales-fr";
 import { bikesFr } from "./sections/bikes-fr";
@@ -16,6 +18,7 @@ const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
   topUp: { label: "Rechargement", eyebrow: "Agent", title: "Rechargement" },
   agentTransactions: { label: "Mes transactions", eyebrow: "Agent", title: "Mes transactions" },
+  myCommissions: { label: "Mes commissions", eyebrow: "Agent", title: "Mes commissions" },
   riders: { label: "Conducteurs", eyebrow: "Personnes", title: "Conducteurs" },
   swappers: { label: "Opérateurs d'échange", eyebrow: "Personnes", title: "Opérateurs d'échange" },
   stations: { label: "Stations", eyebrow: "Réseau", title: "Stations" },
@@ -34,6 +37,7 @@ const frNavData = {
   companyAccounts: { label: "Comptes société", eyebrow: "Finance", title: "Comptes société" },
   sales: { label: "Ventes", eyebrow: "Finance", title: "Ventes de motos" },
   revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
+  commissions: { label: "Commissions agents", eyebrow: "Finance", title: "Commissions des agents" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };
@@ -49,6 +53,8 @@ export const fr = {
   ...erasureFr,
   ...legalFr,
   ...revenueFr,
+  ...commissionsFr,
+  ...periodFr,
   ...swappersFr,
   ...salesFr,
   ...bikesFr,
