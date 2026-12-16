@@ -37,7 +37,7 @@ export const TABLE_ROW_ACTION_IDS = {
   rolePermissions: "role-permissions",
   operateSwap: "operate-swap",
   reverseSwap: "reverse-swap",
-  issueInventoryBike: "issue-inventory-bike",
+  sellInventoryBike: "sell-inventory-bike",
   issueInventoryBatteryStation: "issue-inventory-battery-station",
   issueInventoryBatteryBike: "issue-inventory-battery-bike",
   sendBatteryToInventory: "send-battery-to-inventory",
@@ -111,9 +111,10 @@ function bikeHasInstalledPack(row: Record<string, unknown>): boolean {
 export const TABLE_ROW_ACTIONS_BY_SECTION: Record<ResourceSection, readonly TableRowActionDef[]> = {
   inventory: [
     {
-      id: TABLE_ROW_ACTION_IDS.issueInventoryBike,
-      label: "Issue to owner",
-      permission: PERMISSIONS.inventory.write,
+      // Stock bikes reach owners only through a sale (recorded, paid, then handed over).
+      id: TABLE_ROW_ACTION_IDS.sellInventoryBike,
+      label: "Sell bike",
+      permission: PERMISSIONS.sales.write,
       visibleForRow: (row) => row.kind === "bike",
     },
     {
@@ -377,7 +378,8 @@ export function getAvailableRowActions(section: Section, permissions: readonly s
     section === "agentTransactions" ||
     section === "erasureRequests" ||
     section === "revenue" ||
-    section === "swappers"
+    section === "swappers" ||
+    section === "sales"
   ) {
     return [];
   }
@@ -418,7 +420,7 @@ const ROW_ACTION_MESSAGE_KEYS: Partial<Record<TableRowActionId, MessageKey>> = {
   [TABLE_ROW_ACTION_IDS.assignSwapperStation]: "actions.row.assignSwapperStation",
   [TABLE_ROW_ACTION_IDS.assignStationSwapper]: "actions.row.assignStationSwapper",
   [TABLE_ROW_ACTION_IDS.assignRiderFleetOwner]: "actions.row.assignRiderFleetOwner",
-  [TABLE_ROW_ACTION_IDS.issueInventoryBike]: "actions.row.issueInventoryBike",
+  [TABLE_ROW_ACTION_IDS.sellInventoryBike]: "actions.row.sellInventoryBike",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation]: "actions.row.issueInventoryBatteryStation",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "actions.row.issueInventoryBatteryBike",
   [TABLE_ROW_ACTION_IDS.sendBatteryToInventory]: "actions.row.sendBatteryToInventory",

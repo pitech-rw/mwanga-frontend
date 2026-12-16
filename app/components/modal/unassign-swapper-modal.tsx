@@ -68,7 +68,8 @@ export function UnassignSwapperModal({ target, onClose, onUnassigned, onError }:
   return (
     <Modal
       open
-      variant="panel"
+      size="sm"
+      error={error}
       title={t("swappers.unassignModal.title")}
       description={t("swappers.confirmUnassign", { name: target.name, station: target.station })}
       onClose={onClose}
@@ -77,18 +78,13 @@ export function UnassignSwapperModal({ target, onClose, onUnassigned, onError }:
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
             {t("common.cancel")}
           </button>
-          <button type="submit" form={formId} className="btn primary btn-danger" disabled={saving}>
+          <button type="submit" form={formId} className="btn btn-danger" disabled={saving}>
             {saving ? t("swappers.unassignModal.saving") : t("swappers.action.unassign")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
         <p className="sub">{t("swappers.unassignModal.hint")}</p>
       </form>
     </Modal>

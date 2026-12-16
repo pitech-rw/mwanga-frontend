@@ -121,7 +121,7 @@ export function AssignSwapperStationModal({
       stationId === "" ? { stationId: null } : { stationId: Number(stationId) };
 
     if (stationId !== "" && Number.isNaN(payload.stationId)) {
-      setError("Choose a valid station.");
+      setError(t("modals.assignStation.errorSelect"));
       setSaving(false);
       return;
     }
@@ -155,14 +155,15 @@ export function AssignSwapperStationModal({
   return (
     <Modal
       open={open}
-      variant="panel"
-      title="Assign station"
-      description={`Choose which swap station ${swapperLabel(user)} operates.`}
+      error={error}
+      title={t("modals.assignStation.title")}
+      description={t("modals.assignStation.description", { swapper: swapperLabel(user) })}
       onClose={onClose}
+      busy={saving}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -170,26 +171,20 @@ export function AssignSwapperStationModal({
             className="btn primary"
             disabled={saving || loadingStations}
           >
-            {saving ? "Saving…" : "Save assignment"}
+            {saving ? t("common.saving") : t("common.saveAssignment")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
-          <span>Station</span>
+          <span>{t("modals.assignStation.stationField")}</span>
           <select
             value={stationId}
             disabled={loadingStations || saving}
             onChange={(event) => setStationId(event.target.value)}
           >
-            <option value="">Unassigned</option>
+            <option value="">{t("common.unassigned")}</option>
             {stationOptions.map((station) => (
               <option key={station.id} value={String(station.id)}>
                 {station.code} — {station.name}
@@ -199,7 +194,7 @@ export function AssignSwapperStationModal({
           </select>
         </label>
 
-        {loadingStations ? <p className="sub">Loading stations…</p> : null}
+        {loadingStations ? <p className="sub">{t("modals.picker.loadingStations")}</p> : null}
       </form>
     </Modal>
   );

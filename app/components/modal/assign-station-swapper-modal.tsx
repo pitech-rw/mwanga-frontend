@@ -135,7 +135,7 @@ export function AssignStationSwapperModal({
   return (
     <Modal
       open={open}
-      variant="panel"
+      error={error}
       title={t("modals.assignSwapper.title")}
       description={t("modals.assignSwapper.description", { station: stationLabel(station) })}
       onClose={onClose}
@@ -156,12 +156,6 @@ export function AssignStationSwapperModal({
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <SwapperMultiPicker
           key={station.id}
           swappers={swappers}

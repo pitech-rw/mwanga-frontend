@@ -120,7 +120,7 @@ export function AssignRiderFleetOwnerModal({
     setError(null);
 
     if (ownerId === null) {
-      setError("Select a fleet owner.");
+      setError(t("modals.assignFleetOwner.errorSelect"));
       setSaving(false);
       return;
     }
@@ -154,54 +154,45 @@ export function AssignRiderFleetOwnerModal({
   return (
     <Modal
       open={open}
-      variant="panel"
-      title="Assign fleet owner"
-      description={`Link ${riderLabel(user)} to a fleet proprietor.`}
+      error={error}
+      title={t("modals.assignFleetOwner.title")}
+      description={t("modals.assignFleetOwner.description", { rider: riderLabel(user) })}
       onClose={onClose}
+      busy={saving}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" form={formId} className="btn primary" disabled={saving || loadingOwners || ownerId === null}>
-            {saving ? "Saving…" : "Save assignment"}
+            {saving ? t("common.saving") : t("common.saveAssignment")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
           <span>
-            Find owner
-            <span className="sub">
-              {" "}
-              (showing {RECENT_PICKER_LIMIT} most recent, search for more)
-            </span>
+            {t("modals.assignFleetOwner.findOwner")}
+            <span className="sub"> {t("modals.picker.recentSearchHint", { limit: RECENT_PICKER_LIMIT })}</span>
           </span>
           <input
             type="search"
             value={ownerSearch}
             disabled={loadingOwners || saving}
             onChange={(event) => setOwnerSearch(event.target.value)}
-            placeholder="Search by name, email, or phone…"
+            placeholder={t("modals.picker.searchOwnerContact")}
             autoComplete="off"
-            aria-label="Search fleet owners"
           />
         </label>
 
         {loadingOwners ? (
-          <p className="sub">Loading owners…</p>
+          <p className="sub">{t("modals.picker.loadingOwners")}</p>
         ) : (
           <label className="field">
             <span>
-              Fleet owner ({filteredOwners.length} shown
-              {!ownerSearch.trim() ? ` · ${RECENT_PICKER_LIMIT} most recent` : ""})
+              {t("modals.assignFleetOwner.ownerField")} ({t("modals.picker.shownCount", { count: filteredOwners.length })}
+              {!ownerSearch.trim() ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT }) : ""})
               <span className="col-required" aria-hidden="true">
                 {" "}
                 *
@@ -217,9 +208,8 @@ export function AssignRiderFleetOwnerModal({
               }}
               size={Math.min(8, Math.max(4, filteredOwners.length || 4))}
               className="station-picker create-wallet-user-select"
-              aria-label="Select fleet owner"
             >
-              <option value="">{filteredOwners.length === 0 ? "No matches" : "Choose an owner…"}</option>
+              <option value="">{filteredOwners.length === 0 ? t("common.noMatches") : t("modals.picker.chooseOwner")}</option>
               {filteredOwners.map((owner) => (
                 <option key={owner.id} value={String(owner.id)}>
                   {ownerOptionLine(owner)}

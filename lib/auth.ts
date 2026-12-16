@@ -160,6 +160,9 @@ export function authHeaders(extra?: HeadersInit): HeadersInit {
   return headers;
 }
 
+/** Fired on `window` after any successful write, so derived data (nav badges) can refresh. */
+export const DATA_CHANGED_EVENT = "mwanga:data-changed";
+
 export async function authFetch(path: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
 
@@ -173,10 +176,17 @@ export async function authFetch(path: string, init?: RequestInit): Promise<Respo
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  return fetch(`${getApiUrl()}${path}`, {
+  const response = await fetch(`${getApiUrl()}${path}`, {
     ...init,
     headers,
   });
+
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (response.ok && method !== "GET" && method !== "HEAD" && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(DATA_CHANGED_EVENT));
+  }
+
+  return response;
 }
 
 export async function requestPasswordReset(email: string): Promise<ApiSuccessBody> {

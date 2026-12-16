@@ -75,7 +75,8 @@ export function ReverseSwapModal({ open, target, onClose, onReversed, onError }:
   return (
     <Modal
       open={open}
-      variant="panel"
+      size="sm"
+      error={error}
       title={t("modals.reverseSwap.title", { id: String(target.id) })}
       description={t("modals.reverseSwap.description", { fee })}
       onClose={onClose}
@@ -84,19 +85,13 @@ export function ReverseSwapModal({ open, target, onClose, onReversed, onError }:
           <button type="button" className="btn" onClick={onClose} disabled={submitting}>
             {t("common.cancel")}
           </button>
-          <button type="submit" form={formId} className="btn primary btn-danger" disabled={submitting}>
+          <button type="submit" form={formId} className="btn btn-danger" disabled={submitting}>
             {submitting ? t("modals.reverseSwap.submitting") : t("modals.reverseSwap.submit")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
           <span>{t("modals.reverseSwap.reason")}</span>
           <textarea

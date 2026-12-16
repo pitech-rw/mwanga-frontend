@@ -258,7 +258,7 @@ export function AttachBikeRiderModal({
   return (
     <Modal
       open={open}
-      variant="panel"
+      error={error}
       title="Assign rider"
       description={`Attach a rider to ${bikeHeading(bike)}. Lists active riders of this bike's fleet owner. A rider rides one bike at a time: picking one already on another bike moves them here.`}
       onClose={onClose}
@@ -289,12 +289,6 @@ export function AttachBikeRiderModal({
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={(e) => submit(e, selectedId)}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
           <span>Find rider</span>
           <input

@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "../misc/locale";
+import { useLocale } from "../misc/locale";
 
 import { FormEvent, useEffect, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
@@ -31,7 +31,7 @@ export function AgentWalletTopUpModal({
   onSaved,
   onError,
 }: AgentWalletTopUpModalProps) {
-  const t = useT();
+  const { t, locale } = useLocale();
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -79,20 +79,19 @@ export function AgentWalletTopUpModal({
   }
 
   const formId = "agent-wallet-top-up-form";
-  const kindLabel = target.kind === "owner" ? "Owner" : "Rider";
+  const kind = target.kind === "owner" ? t("modals.agentWalletTopUp.kindOwner") : t("modals.agentWalletTopUp.kindRider");
+  const kindLabel = kind.charAt(0).toLocaleUpperCase(locale) + kind.slice(1);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const add = parseAmount(amount);
     if (add === null) {
-      setError("Enter a positive amount.");
+      setError(t("modals.agentWalletTopUp.errorAmount"));
       return;
     }
 
     if (agentFloatCurrency && target.currency !== agentFloatCurrency) {
-      setError(
-        `Currency mismatch: your float is ${agentFloatCurrency} but this wallet is ${target.currency}.`,
-      );
+      setError(t("modals.agentWalletTopUp.errorCurrency", { float: agentFloatCurrency, wallet: target.currency }));
       return;
     }
 
@@ -131,30 +130,31 @@ export function AgentWalletTopUpModal({
   return (
     <Modal
       open={open}
-      variant="panel"
-      title="Top up wallet"
-      description={`Move float from your balance to this ${kindLabel.toLowerCase()}. ${kindLabel}: ${target.name}. Wallet balance: ${target.currentBalance.toLocaleString()} ${target.currency}`}
+      error={error}
+      title={t("modals.agentWalletTopUp.title")}
+      description={t("modals.agentWalletTopUp.description", {
+        kind,
+        kindLabel,
+        name: target.name,
+        balance: target.currentBalance.toLocaleString(locale),
+        currency: target.currency,
+      })}
       onClose={onClose}
+      busy={saving}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" form={formId} className="btn primary" disabled={saving}>
-            {saving ? "Saving…" : "Apply top-up"}
+            {saving ? t("common.saving") : t("common.applyTopUp")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
-          <span>Amount ({target.currency})</span>
+          <span>{t("modals.agentWalletTopUp.amountCurrency", { currency: target.currency })}</span>
           <input
             type="number"
             min={0}
@@ -162,20 +162,18 @@ export function AgentWalletTopUpModal({
             value={amount}
             disabled={saving}
             onChange={(event) => setAmount(event.target.value)}
-            placeholder="e.g. 5000"
-            aria-label="Top-up amount"
+            placeholder={t("modals.agentWalletTopUp.placeholderAmount")}
           />
         </label>
 
         <label className="field">
-          <span>Notes (optional)</span>
+          <span>{t("modals.agentWalletTopUp.notes")}</span>
           <input
             type="text"
             value={note}
             disabled={saving}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="Internal note for the ledger"
-            aria-label="Top-up notes"
+            placeholder={t("modals.agentWalletTopUp.placeholderNotes")}
           />
         </label>
       </form>

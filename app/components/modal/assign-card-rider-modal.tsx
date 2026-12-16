@@ -215,7 +215,7 @@ export function AssignCardRiderModal({
   return (
     <Modal
       open={open}
-      variant="panel"
+      error={error}
       title="Assign rider"
       description={`Attach a rider to card ${cardHeading(card)}. Lists rider accounts only. Search by user ID, name, username, or email. Only userId is updated.`}
       onClose={onClose}
@@ -244,12 +244,6 @@ export function AssignCardRiderModal({
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={(e) => submit(e, selectedId)}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
           <span>Find rider</span>
           <input

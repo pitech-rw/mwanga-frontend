@@ -66,8 +66,7 @@ export function WalletLedgerModal({ open, account, onClose }: WalletLedgerModalP
   return (
     <Modal
       open={open}
-      variant="panel"
-      size="wide"
+      size="xl"
       title={t("modals.walletLedger.title")}
       description={t("modals.walletLedger.description", { label: account.label })}
       onClose={onClose}

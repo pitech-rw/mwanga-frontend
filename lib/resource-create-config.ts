@@ -5,7 +5,7 @@ import type { ImageUploadKind } from "./upload-image";
 /** Every dashboard section that lists API resources (excludes overview). */
 export type ResourceSection = Exclude<
   Section,
-  "overview" | "topUp" | "agentTransactions" | "erasureRequests" | "revenue" | "swappers"
+  "overview" | "topUp" | "agentTransactions" | "erasureRequests" | "revenue" | "swappers" | "sales"
 >;
 
 export function isResourceSection(section: Section): section is ResourceSection {
@@ -15,7 +15,8 @@ export function isResourceSection(section: Section): section is ResourceSection 
     section !== "agentTransactions" &&
     section !== "erasureRequests" &&
     section !== "revenue" &&
-    section !== "swappers"
+    section !== "swappers" &&
+    section !== "sales"
   );
 }
 
@@ -64,7 +65,7 @@ export type CreateResourceConfig = {
   fields: FieldSpec[];
 };
 
-const USER_TYPES = ["admin", "office", "office_manager", "swapper", "agent", "owner", "rider", "viewer"] as const;
+const USER_TYPES = ["admin", "office", "office_manager", "sales_manager", "swapper", "agent", "owner", "rider", "viewer"] as const;
 
 const VIOLATION_STATUSES = ["open", "under_review", "resolved", "dismissed"] as const;
 const VIOLATION_SEVERITIES = ["low", "medium", "high", "critical"] as const;
@@ -302,6 +303,7 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "erasureRequests" ||
     section === "revenue" ||
     section === "swappers" ||
+    section === "sales" ||
     section === "swaps" ||
     section === "batteries" ||
     section === "bikes" ||

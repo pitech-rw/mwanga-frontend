@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/app/components/misc/locale";
+import type { TranslateFn } from "@/lib/i18n/translate";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
@@ -32,14 +33,14 @@ type AttachBikeBatteryModalProps = {
   onError?: (message: string) => void;
 };
 
-function bikeHeading(bike: BikeBatteryAttachTarget): string {
+function bikeHeading(bike: BikeBatteryAttachTarget, t: TranslateFn): string {
   if (typeof bike.plateNumber === "string" && bike.plateNumber.trim()) {
     return bike.plateNumber;
   }
   if (typeof bike.serialNumber === "string" && bike.serialNumber.trim()) {
     return bike.serialNumber;
   }
-  return `Bike #${bike.id}`;
+  return t("modals.attachBikeBattery.bikeId", { id: bike.id });
 }
 
 /** Free packs only: not at a station and not in use on a bike. */
@@ -163,7 +164,7 @@ export function AttachBikeBatteryModal({
     event.preventDefault();
 
     if (selectedId == null) {
-      setError("Choose a battery.");
+      setError(t("modals.attachBikeBattery.errorSelect"));
       return;
     }
 
@@ -199,14 +200,15 @@ export function AttachBikeBatteryModal({
   return (
     <Modal
       open={open}
-      variant="panel"
-      title="Attach a battery"
-      description={`Optional: assign a pack to ${bikeHeading(bike)}. Only batteries not at a station or on another bike are listed. You can skip and attach later from Batteries.`}
+      error={error}
+      title={t("modals.attachBikeBattery.title")}
+      description={t("modals.attachBikeBattery.description", { bike: bikeHeading(bike, t) })}
       onClose={onClose}
+      busy={saving}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
-            Skip for now
+            {t("common.skipForNow")}
           </button>
           <button
             type="submit"
@@ -214,36 +216,29 @@ export function AttachBikeBatteryModal({
             className="btn primary"
             disabled={saving || loadingBatteries || selectedId == null}
           >
-            {saving ? "Saving…" : "Attach battery"}
+            {saving ? t("common.saving") : t("common.attachBattery")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
-          <span>Find battery</span>
+          <span>{t("modals.attachBikeBattery.findBattery")}</span>
           <input
             type="search"
             value={query}
             disabled={loadingBatteries || saving}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="ID, serial, or model…"
+            placeholder={t("modals.attachBikeBattery.searchPlaceholder")}
             autoComplete="off"
-            aria-label="Search batteries"
           />
         </label>
 
         {loadingBatteries ? (
-          <p className="sub">Loading batteries…</p>
+          <p className="sub">{t("modals.picker.loadingBatteries")}</p>
         ) : (
           <label className="field">
-            <span>Battery ({filteredBatteries.length} shown)</span>
+            <span>{t("modals.attachBikeBattery.batteryField")} ({t("modals.picker.shownCount", { count: filteredBatteries.length })})</span>
             <select
               value={selectedId != null ? String(selectedId) : ""}
               disabled={saving || filteredBatteries.length === 0}
@@ -253,9 +248,8 @@ export function AttachBikeBatteryModal({
               }}
               size={Math.min(8, Math.max(4, filteredBatteries.length || 4))}
               className="station-picker"
-              aria-label="Select battery"
             >
-              <option value="">{filteredBatteries.length === 0 ? "No eligible packs" : "Choose…"}</option>
+              <option value="">{filteredBatteries.length === 0 ? t("modals.attachBikeBattery.noEligible") : t("common.choose")}</option>
               {filteredBatteries.map((battery) => (
                 <option key={battery.id} value={String(battery.id)}>
                   {batteryOptionText(battery)}
@@ -267,7 +261,7 @@ export function AttachBikeBatteryModal({
 
         {selectedBattery ? (
           <p className="sub">
-            Selected: <strong>{batteryOptionText(selectedBattery)}</strong>
+            {t("modals.picker.selectedPrefix")} <strong>{batteryOptionText(selectedBattery)}</strong>
           </p>
         ) : null}
       </form>

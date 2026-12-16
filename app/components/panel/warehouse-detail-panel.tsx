@@ -8,6 +8,7 @@ import { Badge } from "@/app/components/badge/badge";
 import { CreateResourceModal } from "@/app/components/modal/create-resource-modal";
 import { EditResourceModal, type EditResourceTarget } from "@/app/components/modal/edit-resource-modal";
 import { IssueInventoryModal, type InventoryIssueTarget } from "@/app/components/modal/issue-inventory-modal";
+import { CreateSaleModal } from "@/app/components/modal/create-sale-modal";
 import {
   TransferInventoryModal,
   type TransferInventoryItem,
@@ -63,6 +64,8 @@ type Movement = {
   createdAt: string;
   bikeId?: number | null;
   batteryId?: number | null;
+  /** Set on the `issue_to_owner` movement written by a sale's handover. */
+  saleId?: number | null;
   bikePlate?: string | null;
   batterySerial?: string | null;
   actor?: Row | null;
@@ -78,7 +81,7 @@ type WarehouseDetailPanelProps = {
 };
 
 const ISSUE_MODE_BY_ACTION: Partial<Record<string, InventoryIssueTarget["mode"]>> = {
-  [TABLE_ROW_ACTION_IDS.issueInventoryBike]: "bike",
+  [TABLE_ROW_ACTION_IDS.sellInventoryBike]: "sell-bike",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryStation]: "battery-station",
   [TABLE_ROW_ACTION_IDS.issueInventoryBatteryBike]: "battery-bike",
 };
@@ -225,7 +228,12 @@ export function WarehouseDetailPanel({ warehouseId, pathPrefix, permissions, onF
           id: def.id,
           label: def.label,
           onSelect: () =>
-            setIssueTarget({ inventoryId: item.id, mode: ISSUE_MODE_BY_ACTION[def.id]!, label: itemLabel(item) }),
+            setIssueTarget({
+              inventoryId: item.id,
+              mode: ISSUE_MODE_BY_ACTION[def.id]!,
+              label: itemLabel(item),
+              bikeId: item.bike?.id != null ? Number(item.bike.id) : undefined,
+            }),
         }));
       if (canWriteInventory) {
         menu.push({
@@ -302,7 +310,7 @@ export function WarehouseDetailPanel({ warehouseId, pathPrefix, permissions, onF
       movements.map((m) => ({
         id: m.id,
         kind: m.kind,
-        kindLabel: MOVEMENT_KIND_LABELS[m.kind] ?? m.kind,
+        kindLabel: `${MOVEMENT_KIND_LABELS[m.kind] ?? m.kind}${m.saleId != null ? ` (sale #${m.saleId})` : ""}`,
         item: m.bikeId != null
           ? `Bike ${m.bikePlate ?? `#${m.bikeId}`}`
           : m.batteryId != null
@@ -581,8 +589,20 @@ export function WarehouseDetailPanel({ warehouseId, pathPrefix, permissions, onF
         }}
       />
 
+      <CreateSaleModal
+        open={issueTarget?.mode === "sell-bike"}
+        initialBikeId={issueTarget?.bikeId ?? null}
+        onClose={() => setIssueTarget(null)}
+        onCreated={(sale) => {
+          setIssueTarget(null);
+          reload();
+          notify({ title: t("sales.toast.created", { saleNumber: sale.saleNumber }), message: "", tone: "success" });
+        }}
+        onError={(message) => notify({ title: t("sales.toast.failed"), message, tone: "error" })}
+      />
+
       <IssueInventoryModal
-        open={issueTarget !== null}
+        open={issueTarget !== null && issueTarget.mode !== "sell-bike"}
         target={issueTarget}
         onClose={() => setIssueTarget(null)}
         onSaved={() => {

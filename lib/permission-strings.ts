@@ -91,4 +91,10 @@ export const PERMISSIONS = {
     write: "inventory:write",
     delete: "inventory:delete",
   },
+  sales: {
+    read: "sales:read",
+    write: "sales:write",
+    handover: "sales:handover",
+    cancel: "sales:cancel",
+  },
 } as const;

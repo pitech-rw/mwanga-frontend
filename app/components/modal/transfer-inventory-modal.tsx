@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
+import { useT } from "../misc/locale";
 import { Modal } from "./modal";
 
 export type TransferInventoryItem = { id: number; label: string };
@@ -27,6 +28,7 @@ export function TransferInventoryModal({
   onSaved,
   onError,
 }: TransferInventoryModalProps) {
+  const t = useT();
   const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [toWarehouseId, setToWarehouseId] = useState<number | null>(null);
@@ -122,14 +124,15 @@ export function TransferInventoryModal({
   return (
     <Modal
       open={open}
-      title="Transfer stock"
-      description={`Move ${items.length} item${items.length === 1 ? "" : "s"} to another active warehouse.`}
-      onClose={saving ? () => {} : onClose}
-      variant="panel"
+      error={error}
+      title={t("modals.issueInventory.transferTitle")}
+      description={t("modals.issueInventory.transferDescription", { count: items.length })}
+      onClose={onClose}
+      busy={saving}
       footer={
         <>
-          <button type="button" className="btn ghost" onClick={onClose} disabled={saving}>
-            Cancel
+          <button type="button" className="btn" onClick={onClose} disabled={saving}>
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -137,7 +140,7 @@ export function TransferInventoryModal({
             onClick={() => void submit()}
             disabled={saving || toWarehouseId === null || items.length === 0}
           >
-            {saving ? "Transferring…" : "Transfer"}
+            {saving ? t("modals.issueInventory.transferSubmitting") : t("modals.issueInventory.transferSubmit")}
           </button>
         </>
       }
@@ -146,12 +149,12 @@ export function TransferInventoryModal({
         {items.slice(0, 8).map((item) => (
           <li key={item.id}>{item.label}</li>
         ))}
-        {items.length > 8 ? <li>…and {items.length - 8} more</li> : null}
+        {items.length > 8 ? <li>{t("modals.issueInventory.transferMore", { count: items.length - 8 })}</li> : null}
       </ul>
       <label className="field">
-        <span>Destination warehouse</span>
+        <span>{t("modals.issueInventory.transferDestination")}</span>
         {loading ? (
-          <p className="sub">Loading warehouses…</p>
+          <p className="sub">{t("modals.issueInventory.transferLoading")}</p>
         ) : (
           <select
             value={toWarehouseId != null ? String(toWarehouseId) : ""}
@@ -159,7 +162,7 @@ export function TransferInventoryModal({
             onChange={(event) => setToWarehouseId(event.target.value ? Number(event.target.value) : null)}
           >
             <option value="">
-              {warehouses.length === 0 ? "No other active warehouse" : "Choose a warehouse"}
+              {warehouses.length === 0 ? t("modals.issueInventory.transferNone") : t("modals.issueInventory.transferChoose")}
             </option>
             {warehouses.map((wh) => (
               <option key={wh.id} value={String(wh.id)}>
@@ -170,7 +173,7 @@ export function TransferInventoryModal({
         )}
       </label>
       <label className="field">
-        <span>Notes (optional)</span>
+        <span>{t("modals.issueInventory.transferNotes")}</span>
         <textarea
           value={notes}
           maxLength={2000}
@@ -178,7 +181,6 @@ export function TransferInventoryModal({
           onChange={(event) => setNotes(event.target.value)}
         />
       </label>
-      {error ? <p className="resource-error">{error}</p> : null}
     </Modal>
   );
 }
