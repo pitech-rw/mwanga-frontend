@@ -126,6 +126,7 @@ export const miscFr = {
   "table.pageOf": "{start}–{end} sur {total}",
   "table.previous": "Précédent",
   "table.next": "Suivant",
+  "table.loadingMore": "Chargement…",
 
   "actions.row.rolePermissions": "Permissions",
   "actions.row.edit": "Modifier",

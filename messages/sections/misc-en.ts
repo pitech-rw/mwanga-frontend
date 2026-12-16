@@ -124,6 +124,7 @@ export const miscEn = {
   "table.pageOf": "{start}–{end} of {total}",
   "table.previous": "Previous",
   "table.next": "Next",
+  "table.loadingMore": "Loading more…",
 
   "actions.row.rolePermissions": "Permissions",
   "actions.row.edit": "Edit",

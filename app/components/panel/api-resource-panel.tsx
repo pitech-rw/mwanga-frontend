@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getApiUrl } from "../../../lib/api";
 import { userMessageForNetwork, userMessageFromResponse } from "../../../lib/api-errors";
 import { authFetch, type AuthUser } from "../../../lib/auth";
+import { isPaginatedApiPath, nextCursorFrom, pagedApiPath } from "../../../lib/pagination";
 import type { Section } from "../../../lib/nav";
 import { buildResourceDetailPayload, type ResourceDetailPayload } from "../../../lib/resource-detail";
 import type { ResourceSection } from "../../../lib/resource-create-config";
@@ -1147,16 +1148,6 @@ function batteryLocation(row: Row): BatteryLocation | null {
   return null;
 }
 
-/** Deployed bikes only: issued to an owner, a rider, or carrying a pack. Warehouse stock is listed on the Inventory page. */
-function bikeIsDeployed(row: Row): boolean {
-  return row.ownerId != null || row.userId != null || row.currentBatteryId != null;
-}
-
-/** Deployed packs only: at a station or on a bike. Warehouse stock is listed on the Inventory page. */
-function batteryIsDeployed(row: Row): boolean {
-  return row.stationId != null || (row.bike != null && typeof row.bike === "object");
-}
-
 function buildBatteryDataColumns(pathPrefix: string): Column<Row>[] {
   return [
     {
@@ -2211,6 +2202,12 @@ export function ApiResourcePanel({
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  /** Cursor of the next server batch; `null` once the whole list is loaded (or the endpoint isn't paged). */
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  /** Bumped by every first-batch load, so a next batch from a previous load is dropped. */
+  const loadGeneration = useRef(0);
+  const paginated = isPaginatedApiPath(apiPath);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [sessionPermissions, setSessionPermissions] = useState<string[]>([]);
@@ -2288,13 +2285,15 @@ export function ApiResourcePanel({
 
   useEffect(() => {
     let active = true;
+    const generation = ++loadGeneration.current;
 
     const load = async () => {
       setLoading(true);
+      setLoadingMore(false);
       setError(null);
 
       try {
-        const response = await authFetch(apiPath);
+        const response = await authFetch(paginated ? pagedApiPath(apiPath, null) : apiPath);
 
         if (response.status === 401) {
           onForbiddenRef.current?.();
@@ -2304,6 +2303,7 @@ export function ApiResourcePanel({
         if (response.status === 403) {
           if (active) {
             setRows([]);
+            setNextCursor(null);
             setError(await userMessageFromResponse("load", response));
             onRecordsChangeRef.current?.(0);
           }
@@ -2313,6 +2313,7 @@ export function ApiResourcePanel({
         if (!response.ok) {
           if (active) {
             setRows([]);
+            setNextCursor(null);
             setError(await userMessageFromResponse("load", response));
             onRecordsChangeRef.current?.(0);
           }
@@ -2326,18 +2327,24 @@ export function ApiResourcePanel({
         }
 
         const nextRows = Array.isArray(data) ? (data as Row[]) : [];
+        const cursor = paginated ? nextCursorFrom(response) : null;
         setRows(nextRows);
-        const visibleCount =
-          section === "riders"
-            ? nextRows.filter((row) => row.directoryKind !== "owner").length
-            : nextRows.length;
-        onRecordsChangeRef.current?.(visibleCount);
+        setNextCursor(cursor);
+        // Paged lists report from the effect below, once the last batch is in.
+        if (!paginated) {
+          const visibleCount =
+            section === "riders"
+              ? nextRows.filter((row) => row.directoryKind !== "owner").length
+              : nextRows.length;
+          onRecordsChangeRef.current?.(visibleCount);
+        }
       } catch {
-        if (!active) {
+        if (!active || generation !== loadGeneration.current) {
           return;
         }
 
         setRows([]);
+        setNextCursor(null);
         setError(userMessageForNetwork("load"));
         onRecordsChangeRef.current?.(0);
       } finally {
@@ -2352,7 +2359,62 @@ export function ApiResourcePanel({
     return () => {
       active = false;
     };
-  }, [apiPath, reloadKey, reloadToken, section]);
+  }, [apiPath, paginated, reloadKey, reloadToken, section]);
+
+  const loadMore = useCallback(async () => {
+    if (!paginated || nextCursor === null || loadingMore) {
+      return;
+    }
+    const generation = loadGeneration.current;
+    setLoadingMore(true);
+
+    try {
+      const response = await authFetch(pagedApiPath(apiPath, nextCursor));
+
+      if (response.status === 401) {
+        onForbiddenRef.current?.();
+        return;
+      }
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+      if (!response.ok) {
+        setError(await userMessageFromResponse("load", response));
+        return;
+      }
+
+      const data = (await response.json()) as unknown;
+      if (generation !== loadGeneration.current) {
+        return;
+      }
+
+      const batch = Array.isArray(data) ? (data as Row[]) : [];
+      const cursor = nextCursorFrom(response);
+      setRows((current) => {
+        // Rows created since the first batch can shift a keyset page; skip any already shown.
+        const seen = new Set(current.map((row) => row.id));
+        return [...current, ...batch.filter((row) => row.id == null || !seen.has(row.id))];
+      });
+      setNextCursor(cursor);
+      setError(null);
+    } catch {
+      if (generation === loadGeneration.current) {
+        setError(userMessageForNetwork("load"));
+      }
+    } finally {
+      if (generation === loadGeneration.current) {
+        setLoadingMore(false);
+      }
+    }
+  }, [apiPath, loadingMore, nextCursor, paginated]);
+
+  // A partial list would understate the nav count (the workspace takes it from the full list), so a
+  // paged list reports only once its last batch is loaded.
+  useEffect(() => {
+    if (paginated && !loading && nextCursor === null) {
+      onRecordsChangeRef.current?.(rows.length);
+    }
+  }, [loading, nextCursor, paginated, rows.length]);
 
   const openAssign = useCallback((user: SwapperAssignTarget) => {
     setAssignUser(user);
@@ -2520,12 +2582,6 @@ export function ApiResourcePanel({
   const tableRows = useMemo(() => {
     if (section === "riders") {
       return rows.filter((row) => row.directoryKind !== "owner");
-    }
-    if (section === "batteries") {
-      return rows.filter(batteryIsDeployed);
-    }
-    if (section === "bikes") {
-      return rows.filter(bikeIsDeployed);
     }
     return rows;
   }, [rows, section]);
@@ -2697,7 +2753,13 @@ export function ApiResourcePanel({
                   : undefined;
 
   const recordCountLabel = (count: number) =>
-    loading && count > 0 ? "Refreshing…" : loading ? "Loading…" : error ? "Unavailable" : `${count} records`;
+    loading && count > 0
+      ? "Refreshing…"
+      : loading
+        ? "Loading…"
+        : error && count === 0
+          ? "Unavailable"
+          : `${count}${nextCursor !== null ? "+" : ""} records`;
 
   return (
     <>
@@ -2731,6 +2793,9 @@ export function ApiResourcePanel({
           sortOptions={tableSortOptions}
           defaultSortKey={tableDefaultSortKey}
           defaultSortDirection={section === "swaps" ? "desc" : "asc"}
+          hasMore={nextCursor !== null}
+          loadingMore={loadingMore}
+          onLoadMore={() => void loadMore()}
           onRowClick={
             section === "stations"
               ? openStationFromRow
