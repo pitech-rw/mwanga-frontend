@@ -976,6 +976,13 @@ export function buildResourceDetailPayload(
         if (plate) {
           summary.push([dl(translate, "detail.labels.bike" as MessageKey, "Bike"), plate]);
         }
+        pushDetailImage(
+          bike as Record<string, unknown>,
+          "image",
+          dl(translate, "fields.keys.image" as MessageKey, "Photo"),
+          new Set<string>(),
+          images,
+        );
       }
       if (battery && typeof battery === "object") {
         const serial = pickString(battery as Record<string, unknown>, "serialNumber");

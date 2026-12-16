@@ -239,6 +239,13 @@ export const miscFr = {
 
   "enums.bike": "Moto",
   "enums.battery": "Batterie",
+  "enums.receive": "reçu",
+  "enums.issue_to_owner": "sorti vers propriétaire",
+  "enums.issue_to_station": "sorti vers station",
+  "enums.issue_to_bike": "sorti vers moto",
+  "enums.return_to_stock": "retourné en stock",
+  "enums.adjust": "ajusté",
+  "enums.transfer": "transfert",
   "enums.available": "disponible",
   "enums.reserved": "réservé",
   "enums.active": "actif",
