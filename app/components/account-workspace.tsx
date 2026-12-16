@@ -39,6 +39,7 @@ import {
   userCanAccessCompanyAccountTransactions,
   userCanAccessSection,
   userCanAccessStationDetail,
+  userCanAccessWarehouseDetail,
 } from "../../lib/nav-permissions";
 import {
   companyAccountTransactionsSubRoute,
@@ -48,6 +49,7 @@ import {
   sectionFromPathname,
   sectionHref,
   stationDetailSubRoute,
+  warehouseDetailSubRoute,
 } from "../../lib/nav-path";
 import {
   formatSwapRevenueMoney,
@@ -56,6 +58,7 @@ import {
 } from "../../lib/swap-revenue";
 import { CompanyAccountTransactionsPanel } from "./panel/company-account-transactions-panel";
 import { StationDetailPanel } from "./panel/station-detail-panel";
+import { WarehouseDetailPanel } from "./panel/warehouse-detail-panel";
 import type { ResourceDetailPayload } from "../../lib/resource-detail";
 
 type HealthResponse = {
@@ -113,6 +116,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const section = sectionFromPathname(pathname, pathPrefix);
   const companyAccountTx = companyAccountTransactionsSubRoute(pathname, pathPrefix);
   const stationDetail = stationDetailSubRoute(pathname, pathPrefix);
+  const warehouseDetail = warehouseDetailSubRoute(pathname, pathPrefix);
   const profileRoute = profileSubRoute(pathname, pathPrefix);
   const onProfilePage = profileRoute !== null;
   const sessionPermissions = sessionUser?.permissions ?? [];
@@ -157,9 +161,13 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       document.title = `Station #${stationDetail.stationId} — Mwanga`;
       return;
     }
+    if (warehouseDetail) {
+      document.title = `Warehouse #${warehouseDetail.warehouseId} — Mwanga`;
+      return;
+    }
     const label = section === "overview" ? t("workspace.breadcrumbOverview") : item.title;
     document.title = t("meta.titleSignedIn", { section: label });
-  }, [section, companyAccountTx, stationDetail, onProfilePage, t]);
+  }, [section, companyAccountTx, stationDetail, warehouseDetail, onProfilePage, t]);
 
   useEffect(() => {
     if (!getAccessToken()) {
@@ -298,7 +306,9 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       ? t("workspace.breadcrumbTransactions")
       : stationDetail
         ? t("workspace.breadcrumbStationDetail")
-        : section === "overview"
+        : warehouseDetail
+          ? t("workspace.breadcrumbWarehouseDetail")
+          : section === "overview"
           ? t("workspace.breadcrumbOverview")
           : activeMenu.title;
   const breadcrumbLeaf = pageTitle;
@@ -336,7 +346,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       const blocked =
         !userCanAccessSection(section, permissions, "agent") ||
         (companyAccountTx !== null && !userCanAccessCompanyAccountTransactions(permissions)) ||
-        (stationDetail !== null && !userCanAccessStationDetail(permissions));
+        (stationDetail !== null && !userCanAccessStationDetail(permissions)) ||
+        (warehouseDetail !== null && !userCanAccessWarehouseDetail(permissions));
       if (blocked) {
         router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions, { agent: true })));
       }
@@ -347,7 +358,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       const blocked =
         !userCanAccessSection(section, permissions, "owner") ||
         companyAccountTx !== null ||
-        stationDetail !== null;
+        stationDetail !== null ||
+        warehouseDetail !== null;
       if (blocked) {
         router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions, { owner: true })));
       }
@@ -357,7 +369,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     const blockedSection = !userCanAccessSection(section, permissions);
     const blockedSubRoute =
       (companyAccountTx !== null && !userCanAccessCompanyAccountTransactions(permissions)) ||
-      (stationDetail !== null && !userCanAccessStationDetail(permissions));
+      (stationDetail !== null && !userCanAccessStationDetail(permissions)) ||
+      (warehouseDetail !== null && !userCanAccessWarehouseDetail(permissions));
     if (blockedSection || blockedSubRoute) {
       router.replace(sectionHref(pathPrefix, firstAccessibleSection(permissions)));
     }
@@ -368,6 +381,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     section,
     companyAccountTx,
     stationDetail,
+    warehouseDetail,
     router,
     pathPrefix,
     pathname,
@@ -582,6 +596,16 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
                       </li>
                       <li className="topbar-breadcrumb-current">Station detail</li>
                     </>
+                  ) : warehouseDetail ? (
+                    <>
+                      <li>
+                        <Link href={sectionHref(pathPrefix, "warehouses")}>{localizedMenuItem("warehouses", t).label}</Link>
+                      </li>
+                      <li className="topbar-breadcrumb-sep" aria-hidden="true">
+                        /
+                      </li>
+                      <li className="topbar-breadcrumb-current">{t("workspace.breadcrumbWarehouseDetail")}</li>
+                    </>
                   ) : onProfilePage ? (
                     <>
                       <li>
@@ -723,6 +747,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           />
         ) : null}
 
+        {!onProfilePage && warehouseDetail ? (
+          <WarehouseDetailPanel
+            warehouseId={warehouseDetail.warehouseId}
+            pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
+            onForbidden={handleForbidden}
+          />
+        ) : null}
+
         {!onProfilePage && section === "erasureRequests" ? (
           <ErasureRequestsPanel onForbidden={handleForbidden} />
         ) : null}
@@ -747,7 +780,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         activeMenu.apiPath &&
         isResourceSection(section) &&
         !companyAccountTx &&
-        !stationDetail ? (
+        !stationDetail &&
+        !warehouseDetail ? (
           <ApiResourcePanel
             section={section}
             apiPath={activeMenu.apiPath}

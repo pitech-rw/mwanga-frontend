@@ -292,6 +292,24 @@ function buildStationDetailSwapFilters(rows: Row[]): DataTableSelectFilter<Row>[
   ];
 }
 
+const INVENTORY_MOVEMENT_KIND_VALUES = [
+  "receive",
+  "issue_to_owner",
+  "issue_to_station",
+  "issue_to_bike",
+  "return_to_stock",
+  "adjust",
+  "transfer",
+] as const;
+
+function buildWarehouseDetailMovementFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
+  return [
+    enumSelectFilter("kind", "Type", "All types", INVENTORY_MOVEMENT_KIND_VALUES, rows, (row) =>
+      normalizeString(row.kind),
+    ),
+  ];
+}
+
 function buildLedgerTransactionFilters(rows: Row[]): DataTableSelectFilter<Row>[] {
   return [
     enumSelectFilter("kind", "Type", "All types", LEDGER_KIND_VALUES, rows, (row) => normalizeString(row.kind)),
@@ -410,4 +428,5 @@ export {
   buildStationDetailBatteryFilters,
   buildStationDetailOperatorFilters,
   buildStationDetailSwapFilters,
+  buildWarehouseDetailMovementFilters,
 };

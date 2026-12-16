@@ -42,6 +42,8 @@ type CreateResourceModalProps = {
   onClose: () => void;
   onCreated?: (created?: Record<string, unknown>) => void;
   onError?: (message: string) => void;
+  /** Inventory receive only: preselect the asset kind, and preselect + lock the warehouse. */
+  inventoryDefaults?: { warehouseId?: number; kind?: "bike" | "battery" };
 };
 
 type RiderUserRow = AgentUserRow & {
@@ -306,7 +308,16 @@ function swapSearchHaystack(swap: SwapListRow): string {
     .toLowerCase();
 }
 
-export function CreateResourceModal({ open, section, onClose, onCreated, onError }: CreateResourceModalProps) {
+export function CreateResourceModal({
+  open,
+  section,
+  onClose,
+  onCreated,
+  onError,
+  inventoryDefaults,
+}: CreateResourceModalProps) {
+  const lockedWarehouseId = section === "inventory" ? (inventoryDefaults?.warehouseId ?? null) : null;
+  const defaultInventoryKind = section === "inventory" ? inventoryDefaults?.kind : undefined;
   const t = useT();
   const config = useMemo(() => {
     const raw = getCreateConfig(section);
@@ -446,9 +457,11 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
   useEffect(() => {
     const cfg = getCreateConfig(section);
     if (open && cfg) {
-      setValues(
-        section === "riders" || section === "owners" ? {} : emptyValues(cfg),
-      );
+      const initial = section === "riders" || section === "owners" ? {} : emptyValues(cfg);
+      if (defaultInventoryKind) {
+        initial.kind = defaultInventoryKind;
+      }
+      setValues(initial);
       setFiles(emptyFileState(cfg.fields));
       setProfileDraft(EMPTY_PROFILE_DRAFT);
       setError(null);
@@ -475,11 +488,11 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
       setBatteryCreateStationSearch("");
       setBatteryCreateBikeId(null);
       setBatteryCreateBikeSearch("");
-      setInventoryWarehouseId(null);
+      setInventoryWarehouseId(lockedWarehouseId);
       setInventoryWarehouses([]);
       setDrawerTab("details");
     }
-  }, [open, section]);
+  }, [open, section, lockedWarehouseId, defaultInventoryKind]);
 
   useEffect(() => {
     if (!open || section !== "inventory") {
@@ -2351,7 +2364,7 @@ export function CreateResourceModal({ open, section, onClose, onCreated, onError
               ) : (
                 <select
                   value={inventoryWarehouseId != null ? String(inventoryWarehouseId) : ""}
-                  disabled={saving || inventoryWarehouses.length === 0}
+                  disabled={saving || inventoryWarehouses.length === 0 || lockedWarehouseId !== null}
                   required
                   onChange={(event) => {
                     const v = event.target.value;

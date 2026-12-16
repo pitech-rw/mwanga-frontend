@@ -83,7 +83,7 @@ import {
   buildResourceTableSortOptions,
   resourceTableDefaultSortKey,
 } from "../../../lib/resource-table-filters";
-import { stationDetailHref } from "../../../lib/nav-path";
+import { stationDetailHref, warehouseDetailHref } from "../../../lib/nav-path";
 import { formatTableDateTime, isTableDateFieldKey } from "../../../lib/format-datetime";
 import { translate, translateFieldKey, type TranslateFn } from "../../../lib/i18n/translate";
 import { erasedUserLabel, isErasedUser } from "../../../lib/user-display";
@@ -280,6 +280,74 @@ function buildStationDataColumns(
       sortValue: (row) => Number(row.transactionCount ?? 0),
       searchValue: (row) => String(row.transactionCount ?? 0),
       render: (row) => renderCountLink(row, "transactionCount", "#station-swaps-heading"),
+    },
+  ];
+}
+
+function buildWarehouseDataColumns(
+  pathPrefix: string,
+  locale: import("../../../lib/locale-storage").LocaleCode,
+): Column<Row>[] {
+  const countLink = (row: Row, key: "bikeCount" | "batteryCount") => {
+    const id = row.id;
+    const count = Number(row[key] ?? 0);
+    if (typeof id !== "number") {
+      return count.toLocaleString();
+    }
+    return (
+      <Link
+        href={warehouseDetailHref(pathPrefix, id)}
+        className="data-table-maps-link"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {count.toLocaleString()}
+      </Link>
+    );
+  };
+
+  return [
+    {
+      key: "code",
+      header: translateFieldKey(locale, "code"),
+      sortValue: (row) => String(row.code ?? ""),
+      searchValue: (row) => String(row.code ?? ""),
+      render: (row) => cellValue(row.code),
+    },
+    {
+      key: "name",
+      header: translateFieldKey(locale, "name"),
+      sortValue: (row) => String(row.name ?? ""),
+      searchValue: (row) => String(row.name ?? ""),
+      render: (row) => cellValue(row.name),
+    },
+    {
+      key: "address",
+      header: translateFieldKey(locale, "address"),
+      cellClassName: "data-table-cell-ellipsis",
+      sortValue: (row) => String(row.address ?? ""),
+      searchValue: (row) => String(row.address ?? ""),
+      render: (row) => cellValue(row.address),
+    },
+    {
+      key: "status",
+      header: translateFieldKey(locale, "status"),
+      sortValue: (row) => String(row.status ?? ""),
+      searchValue: (row) => String(row.status ?? ""),
+      render: (row) => <Badge status={String(row.status ?? "—")} />,
+    },
+    {
+      key: "bikeCount",
+      header: "Bikes",
+      align: "right",
+      sortValue: (row) => Number(row.bikeCount ?? 0),
+      render: (row) => countLink(row, "bikeCount"),
+    },
+    {
+      key: "batteryCount",
+      header: "Batteries",
+      align: "right",
+      sortValue: (row) => Number(row.batteryCount ?? 0),
+      render: (row) => countLink(row, "batteryCount"),
     },
   ];
 }
@@ -1752,6 +1820,19 @@ function buildRowActionMenuItems(
       continue;
     }
 
+    if (def.id === TABLE_ROW_ACTION_IDS.warehouseOpen) {
+      const id = row.id;
+      if (typeof id !== "number") {
+        continue;
+      }
+      items.push({
+        id: def.id,
+        label: def.label,
+        onSelect: () => navigateToStationDetail(warehouseDetailHref(pathPrefix, id)),
+      });
+      continue;
+    }
+
     if (def.id === TABLE_ROW_ACTION_IDS.walletDelete) {
       const id = row.id;
       if (typeof id !== "number") {
@@ -2548,6 +2629,8 @@ export function ApiResourcePanel({
       base = buildCardDataColumns(t, locale);
     } else if (section === "stations") {
       base = buildStationDataColumns(pathPrefix, locale);
+    } else if (section === "warehouses") {
+      base = buildWarehouseDataColumns(pathPrefix, locale);
     } else if (section === "swaps") {
       base = buildSwapsDataColumns(locale, t, onDetail);
     } else {
@@ -2659,6 +2742,12 @@ export function ApiResourcePanel({
           onRowClick={
             section === "stations"
               ? openStationFromRow
+              : section === "warehouses" && userMayUsePermission(sessionPermissions, PERMISSIONS.inventory.read)
+                ? (row) => {
+                    if (typeof row.id === "number") {
+                      router.push(warehouseDetailHref(pathPrefix, row.id));
+                    }
+                  }
               : onDetail
                 ? (row) => onDetail(buildResourceDetailPayload(section, title, row, cellValue, t, locale))
                 : undefined
