@@ -9,6 +9,7 @@ import { erasureEn } from "./sections/erasure-en";
 import { legalEn } from "./sections/legal-en";
 import { revenueEn } from "./sections/revenue-en";
 import { swappersEn } from "./sections/swappers-en";
+import { salesEn } from "./sections/sales-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
@@ -30,6 +31,7 @@ const enNavData = {
   cards: { label: "Cards", eyebrow: "Access", title: "NFC cards" },
   wallets: { label: "Wallets", eyebrow: "Finance", title: "Wallets" },
   companyAccounts: { label: "Company accounts", eyebrow: "Finance", title: "Company accounts" },
+  sales: { label: "Sales", eyebrow: "Finance", title: "Bike sales" },
   revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
@@ -47,4 +49,5 @@ export const en = {
   ...legalEn,
   ...revenueEn,
   ...swappersEn,
+  ...salesEn,
 } as const;

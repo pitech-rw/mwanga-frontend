@@ -402,8 +402,8 @@ export function DirectoryResourcesModal({
   return (
     <Modal
       open={open}
-      variant="panel"
-      size="wide"
+      error={state.error}
+      size="xl"
       title={t("modals.directoryResources.title")}
       description={description}
       onClose={onClose}
@@ -418,12 +418,6 @@ export function DirectoryResourcesModal({
       ) : null}
 
       {state.loading ? <p className="sub">{t("common.loading")}</p> : null}
-
-      {state.error ? (
-        <div className="login-error" role="alert">
-          {state.error}
-        </div>
-      ) : null}
 
       {!state.loading && !state.error && !noAccess ? (
         <div className="directory-resources">

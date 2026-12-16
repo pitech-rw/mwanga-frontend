@@ -25,6 +25,7 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   warehouses: PERMISSIONS.warehouses.read,
   swaps: PERMISSIONS.swaps.read,
   inventory: PERMISSIONS.inventory.read,
+  sales: PERMISSIONS.sales.read,
   batteries: PERMISSIONS.batteries.read,
   bikes: PERMISSIONS.bikes.read,
   owners: PERMISSIONS.owners.read,

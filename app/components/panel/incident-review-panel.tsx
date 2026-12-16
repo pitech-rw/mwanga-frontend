@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/app/components/misc/locale";
+import { useConfirm } from "@/app/components/modal/confirm-dialog";
 
 import { useCallback, useEffect, useState } from "react";
 import { userMessageFromResponse } from "@/lib/api-errors";
@@ -57,6 +58,7 @@ const TERMINAL = new Set(["damaged", "dismissed"]);
 
 export function IncidentReviewPanel({ incidentId, listStatus, onChanged }: IncidentReviewPanelProps) {
   const t = useT();
+  const [confirm, confirmElement] = useConfirm();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [incident, setIncident] = useState<IncidentRecord | null>(null);
@@ -137,7 +139,13 @@ export function IncidentReviewPanel({ incidentId, listStatus, onChanged }: Incid
   }
 
   async function markDamaged() {
-    if (!window.confirm("Mark this pack as damaged and return it to warehouse? This cannot be undone.")) {
+    const ok = await confirm({
+      title: t("modals.confirm.markDamagedTitle"),
+      message: t("modals.confirm.markDamagedMessage"),
+      confirmLabel: t("common.markDamaged"),
+      danger: true,
+    });
+    if (!ok) {
       return;
     }
     setBusy(true);
@@ -157,7 +165,12 @@ export function IncidentReviewPanel({ incidentId, listStatus, onChanged }: Incid
   }
 
   async function dismissIncident() {
-    if (!window.confirm("Dismiss this incident without warehouse action?")) {
+    const ok = await confirm({
+      title: t("modals.confirm.dismissIncidentTitle"),
+      message: t("modals.confirm.dismissIncidentMessage"),
+      confirmLabel: t("common.dismiss"),
+    });
+    if (!ok) {
       return;
     }
     setBusy(true);
@@ -260,6 +273,7 @@ export function IncidentReviewPanel({ incidentId, listStatus, onChanged }: Incid
       {isTerminal ? (
         <p className="incident-review-muted">This incident is closed ({status.replace(/_/g, " ")}).</p>
       ) : null}
+      {confirmElement}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useLocale, useT } from "@/app/components/misc/locale";
 import { FormEvent, useEffect, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
+import { translateEnumLabel } from "@/lib/i18n/translate";
 import type { WalletTopUpTargetRow } from "@/lib/wallet-row-helpers";
 import { Modal } from "./modal";
 
@@ -20,10 +21,10 @@ type CompanyAccountOption = {
   balance: number | string | null;
 };
 
-function formatAccountBalance(account: CompanyAccountOption): string {
+function formatAccountBalance(account: CompanyAccountOption, locale: string): string {
   const balance = Number(account.balance ?? 0);
   const amount = Number.isFinite(balance)
-    ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    ? balance.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : "—";
   return `${amount} ${account.currency}`;
 }
@@ -119,26 +120,25 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
     event.preventDefault();
     const add = parseAmount(amount);
     if (add === null) {
-      setError("Enter a positive amount to add.");
+      setError(t("modals.walletTopUp.errorAmount"));
       return;
     }
 
     const accountId = Number(companyAccountId);
     if (!companyAccountId || Number.isNaN(accountId) || accountId < 1) {
-      setError("Select the company account that received the transfer.");
+      setError(t("modals.walletTopUp.errorCompany"));
       return;
     }
 
-    const needsReference = fundingMethod !== "cash";
     const paymentRef = externalReference.trim();
-    if (needsReference && paymentRef.length < 2) {
-      setError("Enter the payment reference from the proof of payment.");
+    if (paymentRef.length < 2) {
+      setError(fundingMethod === "cash" ? t("modals.walletTopUp.errorReceipt") : t("modals.walletTopUp.errorReference"));
       return;
     }
 
     const numberUsed = payerPhone.trim();
     if (fundingMethod === "mobile_money" && numberUsed.length < 6) {
-      setError("Enter the mobile money number used for the payment.");
+      setError(t("modals.walletTopUp.errorPhone"));
       return;
     }
 
@@ -152,7 +152,7 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
           amount: add,
           companyAccountId: accountId,
           fundingMethod,
-          ...(needsReference ? { externalReference: paymentRef } : {}),
+          externalReference: paymentRef,
           ...(fundingMethod === "mobile_money" ? { payerPhone: numberUsed } : {}),
           description: description.trim() || undefined,
         }),
@@ -179,90 +179,89 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
   return (
     <Modal
       open={open}
-      variant="panel"
-      title="Top up wallet"
-      description={`Credit float for ${wallet.ownerLabel} after verifying the company payment. Current balance: ${wallet.currentBalance.toLocaleString()} ${wallet.currency}`}
+      error={error}
+      title={t("modals.walletTopUp.title")}
+      description={t("modals.walletTopUp.description", {
+        owner: wallet.ownerLabel,
+        balance: wallet.currentBalance.toLocaleString(locale),
+        currency: wallet.currency,
+      })}
       onClose={onClose}
+      busy={saving}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose} disabled={saving}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button type="submit" form={formId} className="btn primary" disabled={saving}>
-            {saving ? "Saving…" : "Apply top-up"}
+            {saving ? t("common.saving") : t("common.applyTopUp")}
           </button>
         </>
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
-          <span>Company account</span>
+          <span>{t("modals.walletTopUp.companyAccount")}</span>
           <select
             value={companyAccountId}
             disabled={saving || accountsLoading || companyAccounts.length === 0}
             onChange={(event) => setCompanyAccountId(event.target.value)}
-            aria-label="Company account"
           >
-            <option value="">Select account…</option>
+            <option value="">{accountsLoading ? t("common.loading") : t("modals.walletTopUp.selectAccount")}</option>
             {companyAccounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.name}
-                {account.accountNumber ? ` · ${account.accountNumber}` : ""} — Balance: {formatAccountBalance(account)}
+                {t("modals.walletTopUp.accountOption", {
+                  name: account.accountNumber ? `${account.name} · ${account.accountNumber}` : account.name,
+                  balance: formatAccountBalance(account, locale),
+                })}
               </option>
             ))}
           </select>
         </label>
 
         <label className="field">
-          <span>Payment method</span>
+          <span>{t("modals.walletTopUp.method")}</span>
           <select
             value={fundingMethod}
             disabled={saving}
             onChange={(event) => setFundingMethod(event.target.value as FundingMethod)}
-            aria-label="Payment method"
           >
-            <option value="bank_transfer">Bank transfer</option>
-            <option value="mobile_money">Mobile money</option>
-            <option value="cash">Cash</option>
+            {(["bank_transfer", "mobile_money", "cash"] as const).map((method) => (
+              <option key={method} value={method}>
+                {translateEnumLabel(locale, method)}
+              </option>
+            ))}
           </select>
         </label>
 
-        {fundingMethod !== "cash" ? (
-          <label className="field">
-            <span>Payment reference</span>
-            <input
-              type="text"
-              value={externalReference}
-              disabled={saving}
-              onChange={(event) => setExternalReference(event.target.value)}
-              placeholder="e.g. TXN-2026-00412"
-              aria-label="Payment reference"
-            />
-          </label>
-        ) : null}
+        <label className="field">
+          <span>{fundingMethod === "cash" ? t("modals.walletTopUp.receiptNumber") : t("modals.walletTopUp.paymentReference")}</span>
+          <input
+            type="text"
+            value={externalReference}
+            disabled={saving}
+            required
+            maxLength={120}
+            onChange={(event) => setExternalReference(event.target.value)}
+            placeholder={fundingMethod === "cash" ? t("modals.walletTopUp.placeholderReceipt") : t("modals.walletTopUp.placeholderBank")}
+          />
+        </label>
 
         {fundingMethod === "mobile_money" ? (
           <label className="field">
-            <span>Number used</span>
+            <span>{t("modals.walletTopUp.numberUsed")}</span>
             <input
               type="text"
               value={payerPhone}
               disabled={saving}
               onChange={(event) => setPayerPhone(event.target.value)}
-              placeholder="e.g. 243800000000"
-              aria-label="Mobile money number used"
+              placeholder={t("modals.walletTopUp.placeholderPhone")}
             />
           </label>
         ) : null}
 
         <label className="field">
-          <span>Amount to add ({wallet.currency})</span>
+          <span>{t("modals.walletTopUp.amountCurrency", { currency: wallet.currency })}</span>
           <input
             type="number"
             min={0}
@@ -270,20 +269,18 @@ export function WalletTopUpModal({ open, wallet, onClose, onSaved, onError }: Wa
             value={amount}
             disabled={saving}
             onChange={(event) => setAmount(event.target.value)}
-            placeholder="e.g. 5000"
-            aria-label="Top-up amount"
+            placeholder={t("modals.walletTopUp.placeholderAmount")}
           />
         </label>
 
         <label className="field">
-          <span>Notes (optional)</span>
+          <span>{t("modals.walletTopUp.notes")}</span>
           <input
             type="text"
             value={description}
             disabled={saving}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Internal note"
-            aria-label="Top-up description"
+            placeholder={t("modals.walletTopUp.placeholderNotes")}
           />
         </label>
       </form>

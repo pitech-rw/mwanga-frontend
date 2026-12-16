@@ -422,7 +422,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
         {error ? (
-          <div className="login-error" role="alert">
+          <div className="alert alert--danger" role="alert">
             {error}
           </div>
         ) : null}
@@ -431,7 +431,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
           <>
             <div className="create-attach-target">
               <p className="sub">{t("create.batteries.attachIntro")}</p>
-              <div className="drawer-tabs" role="radiogroup" aria-label={t("create.batteries.attachIntro")}>
+              <div className="segmented" role="radiogroup" aria-label={t("create.batteries.attachIntro")}>
                 {(
                   [
                     { id: "inventory", label: t("create.batteries.attach.inventory") },
@@ -447,7 +447,7 @@ export function EditBatteryModal({ open, target, onClose, onSaved, onError }: Ed
                       role="radio"
                       aria-checked={selected}
                       disabled={saving || batteryCreateAttachOptionDisabled(option.id, batteryStatus)}
-                      className={selected ? "drawer-tab drawer-tab-active" : "drawer-tab"}
+                      className="segmented-option"
                       onClick={() => setBatteryAttachTarget(option.id)}
                     >
                       {option.label}

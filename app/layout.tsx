@@ -42,7 +42,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
         <LocaleProvider>
           <ThemeProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              {/* Modals and drawers portal outside this root and make it inert while open (use-dialog-layer). */}
+              <div id="app-root">{children}</div>
+            </ToastProvider>
           </ThemeProvider>
         </LocaleProvider>
       </body>

@@ -54,3 +54,8 @@ export function translateFieldKey(locale: LocaleCode, key: string): string {
     .replace(/^./, (c) => c.toUpperCase())
     .trim();
 }
+/** Enum label for a menu or heading: translated, first letter capitalised ("Bank transfer"). */
+export function translateEnumLabel(locale: LocaleCode, slug: string): string {
+  const label = translateEnum(locale, slug);
+  return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+}

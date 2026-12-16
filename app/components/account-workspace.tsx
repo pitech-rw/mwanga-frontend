@@ -19,11 +19,12 @@ import { localizedMenuItem } from "../../lib/nav-i18n";
 import { useTheme } from "./misc/theme";
 import { useToast } from "./misc/toast";
 import { getApiUrl } from "../../lib/api";
-import { authFetch, clearSession, getAccessToken, getStoredUser, type AuthUser } from "../../lib/auth";
+import { authFetch, DATA_CHANGED_EVENT, clearSession, getAccessToken, getStoredUser, type AuthUser } from "../../lib/auth";
 import { ProfilePanel } from "./panel/profile-panel";
 import { ErasureRequestsPanel } from "./panel/erasure-requests-panel";
 import { RevenuePanel } from "./panel/revenue-panel";
 import { SwappersPanel } from "./panel/swappers-panel";
+import { SalesPanel } from "./panel/sales-panel";
 import {
   AGENT_API_MENU_ITEMS,
   API_MENU_ITEMS,
@@ -194,8 +195,6 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     const permissions = sessionUser?.permissions ?? [];
     const countPortalType =
       isOwnerUser ? "owner" : isAgentUser ? "agent" : null;
-    const baseCountItems = isAgentUser ? AGENT_API_MENU_ITEMS : isOwnerUser ? OWNER_API_MENU_ITEMS : API_MENU_ITEMS;
-    const countMenuItems = filterMenuItems(baseCountItems, permissions, countPortalType);
 
     const load = async () => {
       if (!getAccessToken()) {
@@ -214,21 +213,6 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         }
 
         setHealth((await healthResponse.json()) as HealthResponse);
-
-        const countResults = await Promise.all(
-          countMenuItems.map(async (item) => {
-            const response = await authFetch(item.apiPath);
-
-            if (!response.ok) {
-              return [item.id, 0] as const;
-            }
-
-            const data = (await response.json()) as unknown;
-            return [item.id, Array.isArray(data) ? data.length : 0] as const;
-          }),
-        );
-
-        setCounts(Object.fromEntries(countResults) as Partial<Record<Section, number>>);
 
         if (userCanAccessSection("revenue", permissions, countPortalType)) {
           const revenueResponse = await authFetch(
@@ -263,6 +247,79 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
       active = false;
     };
   }, [notify, sessionReady, sessionUser?.permissions, sessionUser?.type, t]);
+
+  // Nav badges: reload after any write, when the tab is shown again, and periodically for other users' changes.
+  useEffect(() => {
+    if (!sessionReady) {
+      return;
+    }
+
+    const userType = sessionUser?.type;
+    const portalType = userType === "owner" ? "owner" : userType === "agent" ? "agent" : null;
+    const baseItems =
+      userType === "agent" ? AGENT_API_MENU_ITEMS : userType === "owner" ? OWNER_API_MENU_ITEMS : API_MENU_ITEMS;
+    const items = filterMenuItems(baseItems, sessionUser?.permissions ?? [], portalType);
+
+    let active = true;
+    let latestRun = 0;
+    let debounce: number | undefined;
+
+    const refresh = async () => {
+      if (!getAccessToken()) {
+        return;
+      }
+      const run = ++latestRun;
+      const results = await Promise.all(
+        items.map(async (item) => {
+          try {
+            const response = await authFetch(item.apiPath);
+            if (!response.ok) {
+              return null;
+            }
+            const data = (await response.json()) as unknown;
+            if (!Array.isArray(data)) {
+              return null;
+            }
+            // Same rule as the riders table, which hides owner-riders.
+            const rows =
+              item.id === "riders"
+                ? data.filter((row) => (row as { directoryKind?: string }).directoryKind !== "owner")
+                : data;
+            return [item.id, rows.length] as const;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (active && run === latestRun) {
+        // A failed request keeps the previous number.
+        setCounts((current) => ({ ...current, ...Object.fromEntries(results.filter((entry) => entry !== null)) }));
+      }
+    };
+
+    const schedule = () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => void refresh(), 300);
+    };
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") {
+        schedule();
+      }
+    };
+
+    void refresh();
+    const interval = window.setInterval(refreshIfVisible, 30_000);
+    window.addEventListener(DATA_CHANGED_EVENT, schedule);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+
+    return () => {
+      active = false;
+      window.clearTimeout(debounce);
+      window.clearInterval(interval);
+      window.removeEventListener(DATA_CHANGED_EVENT, schedule);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [sessionReady, sessionUser?.permissions, sessionUser?.type]);
 
   const signOut = () => {
     clearSession();
@@ -762,6 +819,15 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "revenue" ? (
           <RevenuePanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "sales" ? (
+          <SalesPanel
+            permissions={sessionPermissions}
+            onForbidden={handleForbidden}
+            onSuccess={(message) => notify({ title: message, message: "", tone: "success" })}
+            onError={(message) => notify({ title: t("sales.toast.failed"), message, tone: "error" })}
+          />
         ) : null}
 
         {!onProfilePage && section === "swappers" ? (

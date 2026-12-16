@@ -353,7 +353,6 @@ export function CreateResourceModal({
    */
   const [profileDraft, setProfileDraft] = useState<ProfileDraft>(EMPTY_PROFILE_DRAFT);
   /** Receiving a bike: issue it straight to the fleet owner picked on the Assignment tab. */
-  const [bikeIssueToOwner, setBikeIssueToOwner] = useState(false);
   const [userStationId, setUserStationId] = useState<number | null>(null);
   const [userStationSearch, setUserStationSearch] = useState("");
   const [userStations, setUserStations] = useState<StationListRow[]>([]);
@@ -381,15 +380,8 @@ export function CreateResourceModal({
   const [drawerTab, setDrawerTab] = useState("details");
   /** Receiving a battery into the warehouse can also issue it straight to a station or fleet bike. */
   const inventoryReceivesBattery = section === "inventory" && inventoryReceiveKind(values) === "battery";
-  const inventoryReceivesBike = section === "inventory" && inventoryReceiveKind(values) === "bike";
 
   const drawerTabs = useMemo((): SlideOverDrawerTab[] => {
-    if (inventoryReceivesBike && bikeIssueToOwner) {
-      return [
-        { id: "details", label: t("create.drawer.tab.bikeDetails") },
-        { id: "assignment", label: t("create.drawer.tab.assignment") },
-      ];
-    }
     if (section === "agents") {
       return [
         { id: "details", label: t("create.drawer.tab.account") },
@@ -439,9 +431,7 @@ export function CreateResourceModal({
     return [];
   }, [
     batteryAttachTarget,
-    bikeIssueToOwner,
     inventoryReceivesBattery,
-    inventoryReceivesBike,
     section,
     t,
     values.type,
@@ -476,7 +466,6 @@ export function CreateResourceModal({
       setRegisterOwnerFleet(false);
       setOwnerIsRider(false);
       setOwnerBikes([emptyOwnerBike()]);
-      setBikeIssueToOwner(false);
       setUserStationId(null);
       setUserStationSearch("");
       setStationSwapperIds(new Set());
@@ -765,51 +754,6 @@ export function CreateResourceModal({
   }, [open, section]);
 
   useEffect(() => {
-    if (
-      !open ||
-      !inventoryReceivesBike
-    ) {
-      return;
-    }
-
-    let active = true;
-    setLoadingWalletUsers(true);
-
-    const load = async () => {
-      try {
-        const response = await authFetch("/owners");
-        if (!response.ok) {
-          if (active) {
-            setWalletOwners([]);
-            setError(await userMessageFromResponse("load", response));
-          }
-          return;
-        }
-        const data = (await response.json()) as unknown;
-        if (!active) {
-          return;
-        }
-        setWalletOwners(Array.isArray(data) ? (data as OwnerListRow[]) : []);
-        setError(null);
-      } catch {
-        if (active) {
-          setWalletOwners([]);
-          setError(userMessageForNetwork("load"));
-        }
-      } finally {
-        if (active) {
-          setLoadingWalletUsers(false);
-        }
-      }
-    };
-
-    void load();
-    return () => {
-      active = false;
-    };
-  }, [inventoryReceivesBike, open, section]);
-
-  useEffect(() => {
     if (!open || section !== "users") {
       return;
     }
@@ -1051,9 +995,9 @@ export function CreateResourceModal({
       walletOwnerSearch,
       walletOwnerId,
       (owner, needle) => ownerListSearchHaystack(owner).includes(needle),
-      inventoryReceivesBike,
+      false,
     );
-  }, [inventoryReceivesBike, walletOwnerId, walletOwnerSearch, walletOwners]);
+  }, [walletOwnerId, walletOwnerSearch, walletOwners]);
 
   const selectedWalletOwner = useMemo(
     () => (walletOwnerId != null ? walletOwners.find((o) => o.id === walletOwnerId) : undefined),
@@ -1226,7 +1170,6 @@ export function CreateResourceModal({
     return null;
   }
 
-  const bikeOwnerPicker = inventoryReceivesBike && bikeIssueToOwner;
   const directoryRiderFleetPicker = config.section === "riders";
   const userCreateAccountType = config.section === "users" ? values.type?.trim() ?? "" : "";
   const userCreateAccountTypeChosen = userCreateAccountType !== "";
@@ -1235,7 +1178,6 @@ export function CreateResourceModal({
   const submitDisabled =
     saving ||
     (config.section === "users" && !userCreateAccountTypeChosen) ||
-    (bikeOwnerPicker && loadingWalletUsers) ||
     (config.section === "agents" && (agentUserId === null || loadingAgentUsers)) ||
     (config.section === "riders" &&
       (directoryRiderUserId === null ||
@@ -1338,13 +1280,6 @@ export function CreateResourceModal({
         setSaving(false);
         return;
       }
-    }
-
-    if (bikeOwnerPicker && walletOwnerId === null) {
-      setError(t("create.error.selectFleetOwner"));
-      setDrawerTab("assignment");
-      setSaving(false);
-      return;
     }
 
     if (inventoryReceivesBattery && batteryAttachTarget === "station" && batteryCreateStationId === null) {
@@ -1559,25 +1494,6 @@ export function CreateResourceModal({
         }
       }
 
-      if (bikeOwnerPicker && walletOwnerId !== null && created?.id != null) {
-        const inventoryItemId = Number(created.id);
-        if (!Number.isNaN(inventoryItemId)) {
-          const issueResponse = await authFetch(`/inventory/${inventoryItemId}/issue/bike`, {
-            method: "POST",
-            body: JSON.stringify({ ownerId: walletOwnerId }),
-          });
-          if (!issueResponse.ok) {
-            // The bike is received (in warehouse stock); only the issue step failed.
-            const message = await userMessageFromResponse("create", issueResponse);
-            const detail = t("create.error.bikeReceivedIssueFailed");
-            setError(message ? `${detail} ${message}` : detail);
-            onCreated?.(created);
-            onError?.(detail);
-            return;
-          }
-        }
-      }
-
       if (inventoryReceivesBattery && created?.id != null && batteryAttachTarget !== "inventory") {
         const inventoryItemId = Number(created.id);
         const issue =
@@ -1668,7 +1584,7 @@ export function CreateResourceModal({
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
         {error ? (
-          <div className="login-error" role="alert">
+          <div className="alert alert--danger" role="alert">
             {error}
           </div>
         ) : null}
@@ -1960,13 +1876,12 @@ export function CreateResourceModal({
           </>
         ) : null}
 
-        {directoryRiderFleetPicker ||
-        (bikeOwnerPicker && (!useDrawerTabs || showDrawerPanel("assignment"))) ? (
+        {directoryRiderFleetPicker ? (
           <>
             <label className="field">
               <span>
                 {t("modals.picker.findOwner")}
-                {directoryRiderFleetPicker || bikeOwnerPicker ? (
+                {directoryRiderFleetPicker ? (
                   <>
                     <span className="col-required" aria-hidden="true">
                       {" "}
@@ -1998,11 +1913,8 @@ export function CreateResourceModal({
               <label className="field">
                 <span>
                   {t("modals.picker.fleetOwner")} ({t("modals.picker.shownCount", { count: filteredWalletOwners.length })}
-                  {bikeOwnerPicker && !walletOwnerSearch.trim()
-                    ? t("modals.picker.shownRecentSuffix", { limit: RECENT_PICKER_LIMIT })
-                    : ""}
                   )
-                  {directoryRiderFleetPicker || bikeOwnerPicker ? (
+                  {directoryRiderFleetPicker ? (
                     <>
                       <span className="col-required" aria-hidden="true">
                         {" "}
@@ -2015,7 +1927,7 @@ export function CreateResourceModal({
                 <select
                   value={walletOwnerId != null ? String(walletOwnerId) : ""}
                   disabled={saving || filteredWalletOwners.length === 0}
-                  required={directoryRiderFleetPicker || bikeOwnerPicker}
+                  required={directoryRiderFleetPicker}
                   onChange={(event) => {
                     const v = event.target.value;
                     setWalletOwnerId(v === "" ? null : Number(v));
@@ -2116,46 +2028,10 @@ export function CreateResourceModal({
           </>
         ) : null}
 
-        {inventoryReceivesBike && showDrawerPanel("details") ? (
-          <div className="create-attach-target">
-            <p className="sub">{t("create.inventory.attachIntro")}</p>
-            <div className="drawer-tabs" role="radiogroup" aria-label={t("create.inventory.attachIntro")}>
-              {(
-                [
-                  { id: "warehouse", owner: false, label: t("create.inventory.attach.warehouse") },
-                  { id: "owner", owner: true, label: t("create.inventory.attach.fleetOwner") },
-                ] as const
-              ).map((option) => {
-                const selected = bikeIssueToOwner === option.owner;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    disabled={saving}
-                    className={selected ? "drawer-tab drawer-tab-active" : "drawer-tab"}
-                    onClick={() => {
-                      setBikeIssueToOwner(option.owner);
-                      if (!option.owner) {
-                        setWalletOwnerId(null);
-                      } else {
-                        setDrawerTab("assignment");
-                      }
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
         {inventoryReceivesBattery && showDrawerPanel("details") ? (
           <div className="create-attach-target">
             <p className="sub">{t("create.inventory.attachIntro")}</p>
-            <div className="drawer-tabs" role="radiogroup" aria-label={t("create.inventory.attachIntro")}>
+            <div className="segmented" role="radiogroup" aria-label={t("create.inventory.attachIntro")}>
               {(
                 [
                   { id: "inventory", label: t("create.inventory.attach.warehouse") },
@@ -2171,7 +2047,7 @@ export function CreateResourceModal({
                     role="radio"
                     aria-checked={selected}
                     disabled={saving}
-                    className={selected ? "drawer-tab drawer-tab-active" : "drawer-tab"}
+                    className="segmented-option"
                     onClick={() => setBatteryAttachTarget(option.id)}
                   >
                     {option.label}

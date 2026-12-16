@@ -177,4 +177,40 @@
     color: var(--color-text-tertiary);
     font-size: var(--text-xs);
   }
+
+  /* ---------- Compact key figures (modals, drawers) ---------- */
+  .stats.stats--compact {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .stats--compact .stat {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .stats--compact .stat strong {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-xl);
+  }
+
+  .stats--compact .stat small {
+    display: block;
+    margin-top: var(--space-0-5);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .stat.stat--danger {
+    border-color: var(--color-danger-border);
+    background: var(--color-danger-bg);
+  }
+
+  .stat.stat--danger strong,
+  .stat.stat--danger small {
+    color: var(--color-danger-fg);
+  }
+
+  .stat.stat--success strong {
+    color: var(--color-success-fg);
+  }
 }

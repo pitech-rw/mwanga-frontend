@@ -246,7 +246,7 @@ function EditResourceModalBody({ open, target, onClose, onSaved, onError }: Edit
   return (
     <Modal
       open={open}
-      variant="panel"
+      error={error}
       title={t("modals.edit.title", { label: menu.label })}
       description={t("modals.edit.description", { record: recordLabel })}
       onClose={onClose}
@@ -267,12 +267,6 @@ function EditResourceModalBody({ open, target, onClose, onSaved, onError }: Edit
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         {section === "stations" ? (
           <fieldset className="edit-station-location">
             <legend className="sub">{t("create.drawer.tab.location")}</legend>

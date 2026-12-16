@@ -140,7 +140,8 @@ export function EditRolePermissionsModal({
   return (
     <Modal
       open={open}
-      variant="panel"
+      size="lg"
+      error={error}
       onClose={onClose}
       title={t("modals.rolePermissions.title")}
       description={
@@ -165,12 +166,6 @@ export function EditRolePermissionsModal({
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={onSubmit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         {loading ? <p className="sub">{t("table.loading")}</p> : null}
 
         {!loading && groups.length > 0 ? (

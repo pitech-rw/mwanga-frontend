@@ -5,7 +5,7 @@ import { useT } from "@/app/components/misc/locale";
 import type { ResourceDetailPayload } from "@/lib/resource-detail";
 import { Badge, userTypeBadge } from "@/app/components/badge/badge";
 import { IncidentReviewPanel } from "@/app/components/panel/incident-review-panel";
-import { Modal } from "./modal";
+import { SlideOverDrawer } from "@/app/components/misc/slide-over-drawer";
 
 type RecordDetailModalProps = {
   open: boolean;
@@ -13,6 +13,7 @@ type RecordDetailModalProps = {
   onClose: () => void;
 };
 
+/** Read-only record details open as a side drawer, so the table stays in view. */
 export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalProps) {
   const t = useT();
   if (!payload) {
@@ -33,18 +34,15 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
   };
 
   return (
-    <Modal
+    <SlideOverDrawer
       open={open}
-      variant="panel"
       title={payload.headingTitle}
       description={modalDescription}
       onClose={onClose}
       footer={
-        <>
-          <button type="button" className="btn" onClick={onClose}>
-            {t("common.close")}
-          </button>
-        </>
+        <button type="button" className="btn" onClick={onClose}>
+          {t("common.close")}
+        </button>
       }
     >
       <div className="record-detail record-detail-panel">
@@ -116,6 +114,6 @@ export function RecordDetailModal({ open, payload, onClose }: RecordDetailModalP
           />
         ) : null}
       </div>
-    </Modal>
+    </SlideOverDrawer>
   );
 }

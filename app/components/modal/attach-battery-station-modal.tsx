@@ -179,7 +179,7 @@ export function AttachBatteryStationModal({
   return (
     <Modal
       open={open}
-      variant="panel"
+      error={error}
       title={t("modals.attachBatteryStation.title")}
       description={t("modals.attachBatteryStation.description", { battery: batteryHeading(battery) })}
       onClose={onClose}
@@ -200,12 +200,6 @@ export function AttachBatteryStationModal({
       }
     >
       <form id={formId} className="form form-modal-panel" onSubmit={submit}>
-        {error ? (
-          <div className="login-error" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         <label className="field">
           <span>{t("modals.attachBatteryStation.findStation")}</span>
           <input

@@ -9,6 +9,7 @@ const userTypeTone: Record<string, { tone: string; labelSlug: string }> = {
   office: { tone: "type-office", labelSlug: "office" },
   office_manager: { tone: "type-manager", labelSlug: "office_manager" },
   "office manager": { tone: "type-manager", labelSlug: "office_manager" },
+  sales_manager: { tone: "type-manager", labelSlug: "sales_manager" },
   swapper: { tone: "type-swapper", labelSlug: "swapper" },
   agent: { tone: "type-agent", labelSlug: "agent" },
   owner: { tone: "type-owner", labelSlug: "owner" },

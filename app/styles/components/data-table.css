@@ -286,21 +286,21 @@
     text-overflow: ellipsis;
   }
 
-  .modal-panel--wide .data-table-ledger table.data th:nth-child(3),
-  .modal-panel--wide .data-table-ledger table.data td.ledger-col-reference {
+  .modal--xl .data-table-ledger table.data th:nth-child(3),
+  .modal--xl .data-table-ledger table.data td.ledger-col-reference {
     max-width: min(16ch, 14vw);
     width: 13%;
   }
 
-  .modal-panel--wide .data-table-ledger table.data th:nth-child(4),
-  .modal-panel--wide .data-table-ledger table.data td.ledger-col-description {
+  .modal--xl .data-table-ledger table.data th:nth-child(4),
+  .modal--xl .data-table-ledger table.data td.ledger-col-description {
     max-width: min(28ch, 24vw);
     width: 20%;
   }
 
-  .modal-panel--wide .data-table-ledger table.data th:nth-child(5),
-  .modal-panel--wide .data-table-ledger table.data th:nth-child(6),
-  .modal-panel--wide .data-table-ledger table.data td.ledger-col-amount {
+  .modal--xl .data-table-ledger table.data th:nth-child(5),
+  .modal--xl .data-table-ledger table.data th:nth-child(6),
+  .modal--xl .data-table-ledger table.data td.ledger-col-amount {
     width: 14%;
     max-width: 14%;
   }

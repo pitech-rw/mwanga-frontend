@@ -53,6 +53,8 @@ import {
 } from "../modal/assign-card-rider-modal";
 import { AttachBatteryStationModal, type BatteryAttachTarget } from "../modal/attach-battery-station-modal";
 import { IssueInventoryModal, type InventoryIssueTarget } from "../modal/issue-inventory-modal";
+import { CreateSaleModal } from "../modal/create-sale-modal";
+import { useConfirm } from "../modal/confirm-dialog";
 import {
   AssociateOwnerRiderModal,
   type OwnerRiderAssociateTarget,
@@ -1847,9 +1849,10 @@ function buildRowActionMenuItems(
       continue;
     }
 
-    if (def.id === TABLE_ROW_ACTION_IDS.issueInventoryBike && openInventoryIssue) {
+    if (def.id === TABLE_ROW_ACTION_IDS.sellInventoryBike && openInventoryIssue) {
       const id = row.id;
-      if (typeof id !== "number") {
+      const bikeId = row.bikeId;
+      if (typeof id !== "number" || typeof bikeId !== "number") {
         continue;
       }
       items.push({
@@ -1858,7 +1861,8 @@ function buildRowActionMenuItems(
         onSelect: () =>
           openInventoryIssue({
             inventoryId: id,
-            mode: "bike",
+            mode: "sell-bike",
+            bikeId,
             label: inventoryAssetLabel(row),
           }),
       });
@@ -2220,6 +2224,7 @@ export function ApiResourcePanel({
   reloadKey = 0,
 }: ApiResourcePanelProps) {
   const t = useT();
+  const [confirm, confirmElement] = useConfirm();
   const { locale } = useLocale();
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>([]);
@@ -2495,7 +2500,12 @@ export function ApiResourcePanel({
     async (card: { id: number; serialNumber?: string }, action: CardRowAction) => {
       if (
         action === "unlink" &&
-        !window.confirm(t("actions.row.unlinkCardConfirm", { serial: card.serialNumber ?? `#${card.id}` }))
+        !(await confirm({
+          title: t("modals.confirm.unlinkCardTitle"),
+          message: t("actions.row.unlinkCardConfirm", { serial: card.serialNumber ?? `#${card.id}` }),
+          confirmLabel: t("actions.row.unlinkCard"),
+          danger: true,
+        }))
       ) {
         return;
       }
@@ -2511,7 +2521,7 @@ export function ApiResourcePanel({
         onResourceEditError?.(userMessageForNetwork("create"));
       }
     },
-    [onResourceEditError, onResourceEditSuccess, reload, t],
+    [confirm, onResourceEditError, onResourceEditSuccess, reload, t],
   );
 
   const reverseSwap = useCallback((swap: Row) => {
@@ -2917,8 +2927,19 @@ export function ApiResourcePanel({
         onError={onResourceEditError}
       />
 
+      <CreateSaleModal
+        open={inventoryIssue?.mode === "sell-bike"}
+        initialBikeId={inventoryIssue?.bikeId ?? null}
+        onClose={() => setInventoryIssue(null)}
+        onCreated={() => {
+          reload();
+          onCreateSuccess?.();
+        }}
+        onError={onCreateError}
+      />
+
       <IssueInventoryModal
-        open={inventoryIssue !== null}
+        open={inventoryIssue !== null && inventoryIssue.mode !== "sell-bike"}
         target={inventoryIssue}
         onClose={() => setInventoryIssue(null)}
         onSaved={() => {
@@ -2962,6 +2983,7 @@ export function ApiResourcePanel({
         }}
         onError={onResourceDeleteError}
       />
+      {confirmElement}
     </>
   );
 }

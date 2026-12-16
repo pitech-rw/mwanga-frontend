@@ -20,6 +20,7 @@ export type Section =
   | "companyAccounts"
   | "revenue"
   | "inventory"
+  | "sales"
   | "erasureRequests";
 
 export type MenuItem = {
@@ -166,6 +167,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     eyebrow: "Finance",
     title: "Company accounts",
   },
+  sales: {
+    id: "sales",
+    label: "Sales",
+    apiPath: "/sales",
+    eyebrow: "Sales",
+    title: "Bike sales",
+  },
   revenue: {
     id: "revenue",
     label: "Revenue",
@@ -212,7 +220,7 @@ const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: 
     label: "People & access",
     sections: ["users", "riders", "swappers", "owners", "erasureRequests", "roles", "cards"],
   },
-  { groupKey: "finance", label: "Finance", sections: ["wallets", "companyAccounts", "revenue"] },
+  { groupKey: "finance", label: "Finance", sections: ["sales", "wallets", "companyAccounts", "revenue"] },
 ];
 
 export const NAV_MENU_GROUPS: NavMenuGroup[] = NAV_GROUP_SECTIONS.map(({ groupKey, label, sections }) => ({
@@ -248,12 +256,13 @@ export const AGENT_API_MENU_ITEMS = AGENT_NAV_ITEMS.filter(
   (item): item is MenuItem & { apiPath: string } => item.apiPath !== null,
 );
 
-/** Fleet owner portal — scoped fleet bikes, riders, and wallet. */
+/** Fleet owner portal — scoped fleet bikes, riders, wallet, and the bikes they bought. */
 export const OWNER_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.overview,
   MENU_ITEM_MAP.bikes,
   MENU_ITEM_MAP.riders,
   MENU_ITEM_MAP.wallets,
+  MENU_ITEM_MAP.sales,
 ];
 
 export const OWNER_PORTAL_SECTIONS = OWNER_NAV_ITEMS.map((item) => item.id);

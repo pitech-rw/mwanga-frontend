@@ -4,6 +4,7 @@ export const USER_ACCOUNT_TYPES = [
   "admin",
   "office",
   "office_manager",
+  "sales_manager",
   "swapper",
   "agent",
   "owner",

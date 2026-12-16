@@ -263,8 +263,8 @@
     min-width: 0;
   }
 
-  .create-attach-target .drawer-tabs {
-    padding: 0;
+  .create-attach-target .segmented {
+    align-self: flex-start;
   }
 
   /* ---------- Locale switch (segmented control) ---------- */
