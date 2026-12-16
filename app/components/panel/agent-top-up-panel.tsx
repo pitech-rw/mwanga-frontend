@@ -2,10 +2,13 @@
 
 import { useT } from "@/app/components/misc/locale";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { parseMyCommissionReport } from "@/lib/agent-commissions";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { DEFAULT_CURRENCY } from "@/lib/default-currency";
+import { swapRevenueRangeSearch } from "@/lib/swap-revenue";
 
 type FloatWallet = {
   id: number;
@@ -23,6 +26,19 @@ type TopUpTarget = {
 type AgentTopUpResponse = {
   transaction: { externalReference?: string | null };
   receipt: { receiptNumber: string } | null;
+  /** Paid into the agent's float with the top-up; `null` when none was due. */
+  commission?: { amount: string | number; rateBps: number; currency: string } | null;
+};
+
+type MonthCommission = {
+  amount: number;
+  currency: string;
+  rateBps: number;
+};
+
+type AgentTopUpPanelProps = {
+  /** "My commissions" page, linked from the monthly commission line. */
+  commissionsHref?: string;
 };
 
 function money(value: string | number): string {
@@ -33,7 +49,7 @@ function money(value: string | number): string {
   return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-export function AgentTopUpPanel() {
+export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
   const t = useT();
   const [wallet, setWallet] = useState<FloatWallet | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -45,6 +61,8 @@ export function AgentTopUpPanel() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [monthCommission, setMonthCommission] = useState<MonthCommission | null>(null);
+  const [commissionReload, setCommissionReload] = useState(0);
 
   const loadFloat = useCallback(async () => {
     const response = await authFetch("/wallets");
@@ -68,6 +86,28 @@ export function AgentTopUpPanel() {
       active = false;
     };
   }, [loadFloat]);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await authFetch(`/agents/me/commissions${swapRevenueRangeSearch("month")}`);
+        if (!response.ok) {
+          return;
+        }
+        const report = parseMyCommissionReport(await response.json());
+        if (active) {
+          setMonthCommission({ amount: report.totals.commission, currency: report.currency, rateBps: report.rateBps });
+        }
+      } catch {
+        // The monthly line is a convenience: leave it out when it cannot load.
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [commissionReload]);
 
   const runLookup = async () => {
     const trimmed = lookup.trim();
@@ -130,9 +170,19 @@ export function AgentTopUpPanel() {
       const created = (await response.json()) as AgentTopUpResponse;
       const reference =
         created.receipt?.receiptNumber ?? created.transaction.externalReference ?? null;
+      const commission = created.commission && Number(created.commission.amount) > 0 ? created.commission : null;
       setNotice(
-        reference ? `Topped up ${target.name} · ${reference}` : `Topped up ${target.name}`,
+        [
+          `Topped up ${target.name}`,
+          reference,
+          commission
+            ? t("commissions.topUp.notice", { amount: `${money(commission.amount)} ${commission.currency}` })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       );
+      setCommissionReload((value) => value + 1);
       setAmount("");
       setNote("");
       setLookup("");
@@ -158,6 +208,19 @@ export function AgentTopUpPanel() {
             {" · "}
             Look up a rider or owner by phone or name, then move float.
           </p>
+          {monthCommission && (monthCommission.rateBps > 0 || monthCommission.amount > 0) ? (
+            <p className="sub">
+              {t("commissions.topUp.month", {
+                amount: `${money(monthCommission.amount)} ${monthCommission.currency}`,
+              })}
+              {commissionsHref ? (
+                <>
+                  {" · "}
+                  <Link href={commissionsHref}>{t("commissions.topUp.viewAll")}</Link>
+                </>
+              ) : null}
+            </p>
+          ) : null}
         </div>
       </div>
       {loadError ? <p className="login-error">{loadError}</p> : null}

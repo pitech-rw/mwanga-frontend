@@ -24,7 +24,7 @@ const VIOLATION_SEVERITY_VALUES = ["low", "medium", "high", "critical"] as const
 
 const INVENTORY_KIND_VALUES = ["bike", "battery"] as const;
 
-const LEDGER_KIND_VALUES = ["float_topup", "agent_topup", "swap_fee", "adjustment"] as const;
+const LEDGER_KIND_VALUES = ["float_topup", "agent_topup", "agent_commission", "swap_fee", "adjustment"] as const;
 
 const SECTIONS_WITH_TABLE_FILTERS: Section[] = [
   "riders",

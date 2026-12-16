@@ -1,12 +1,13 @@
 const sections = [
-  "overview", "topUp", "agentTransactions", "riders", "swappers", "stations", "warehouses", "swaps", "inventory", "batteries",
-  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "violations", "incidents",
+  "overview", "topUp", "agentTransactions", "myCommissions", "riders", "swappers", "stations", "warehouses", "swaps", "inventory", "batteries",
+  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "commissions", "violations", "incidents",
 ] as const;
 
 const enNav: Record<string, { label: string; eyebrow: string; title: string }> = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
   topUp: { label: "Top up", eyebrow: "Agent", title: "Top up" },
   agentTransactions: { label: "My transactions", eyebrow: "Agent", title: "My transactions" },
+  myCommissions: { label: "My commissions", eyebrow: "Agent", title: "My commissions" },
   riders: { label: "Riders", eyebrow: "People", title: "Riders" },
   swappers: { label: "Swappers", eyebrow: "People", title: "Swappers" },
   stations: { label: "Stations", eyebrow: "Network", title: "Stations" },
@@ -25,6 +26,7 @@ const enNav: Record<string, { label: string; eyebrow: string; title: string }> =
   companyAccounts: { label: "Company accounts", eyebrow: "Finance", title: "Company accounts" },
   sales: { label: "Sales", eyebrow: "Finance", title: "Bike sales" },
   revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
+  commissions: { label: "Agent commissions", eyebrow: "Finance", title: "Agent commissions" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
 };
@@ -33,6 +35,7 @@ const frNav: Record<string, { label: string; eyebrow: string; title: string }> =
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
   topUp: { label: "Rechargement", eyebrow: "Agent", title: "Rechargement" },
   agentTransactions: { label: "Mes transactions", eyebrow: "Agent", title: "Mes transactions" },
+  myCommissions: { label: "Mes commissions", eyebrow: "Agent", title: "Mes commissions" },
   riders: { label: "Conducteurs", eyebrow: "Personnes", title: "Conducteurs" },
   swappers: { label: "Opérateurs d'échange", eyebrow: "Personnes", title: "Opérateurs d'échange" },
   stations: { label: "Stations", eyebrow: "Réseau", title: "Stations" },
@@ -51,6 +54,7 @@ const frNav: Record<string, { label: string; eyebrow: string; title: string }> =
   companyAccounts: { label: "Comptes société", eyebrow: "Finance", title: "Comptes société" },
   sales: { label: "Ventes", eyebrow: "Finance", title: "Ventes de motos" },
   revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
+  commissions: { label: "Commissions agents", eyebrow: "Finance", title: "Commissions des agents" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };

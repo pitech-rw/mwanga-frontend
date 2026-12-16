@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiResourcePanel } from "./panel/api-resource-panel";
 import { AgentTopUpPanel } from "./panel/agent-top-up-panel";
 import { AgentTransactionsPanel } from "./panel/agent-transactions-panel";
+import { AgentCommissionsPanel } from "./panel/agent-commissions-panel";
 import { AgentSidebarNav } from "./nav/agent-sidebar-nav";
 import { OwnerSidebarNav } from "./nav/owner-sidebar-nav";
 import { AccountMenu } from "./account-menu";
@@ -23,6 +24,7 @@ import { authFetch, DATA_CHANGED_EVENT, clearSession, getAccessToken, getStoredU
 import { ProfilePanel } from "./panel/profile-panel";
 import { ErasureRequestsPanel } from "./panel/erasure-requests-panel";
 import { RevenuePanel } from "./panel/revenue-panel";
+import { CommissionsPanel } from "./panel/commissions-panel";
 import { SwappersPanel } from "./panel/swappers-panel";
 import { SalesPanel } from "./panel/sales-panel";
 import {
@@ -371,7 +373,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const breadcrumbLeaf = pageTitle;
   const isAgent = sessionReady && sessionUser?.type === "agent";
   const isOwner = sessionReady && sessionUser?.type === "owner";
-  type AgentSection = "topUp" | "agentTransactions" | "riders" | "owners";
+  type AgentSection = "topUp" | "agentTransactions" | "myCommissions" | "riders" | "owners";
   const agentSection: AgentSection =
     section === "owners"
       ? "owners"
@@ -379,7 +381,9 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         ? "riders"
         : section === "agentTransactions"
           ? "agentTransactions"
-          : "topUp";
+          : section === "myCommissions"
+            ? "myCommissions"
+            : "topUp";
 
   useEffect(() => {
     if (!sessionReady) {
@@ -544,9 +548,17 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
               onAccountErased={handleForbidden}
             />
           ) : agentSection === "topUp" ? (
-            <AgentTopUpPanel />
+            <AgentTopUpPanel
+              commissionsHref={
+                userCanAccessSection("myCommissions", sessionPermissions, "agent")
+                  ? sectionHref(pathPrefix, "myCommissions")
+                  : undefined
+              }
+            />
           ) : agentSection === "agentTransactions" ? (
             <AgentTransactionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
+          ) : agentSection === "myCommissions" ? (
+            <AgentCommissionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
           ) : agentMenu.apiPath ? (
             <ApiResourcePanel
               section={agentSection}
@@ -824,6 +836,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "revenue" ? (
           <RevenuePanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "commissions" ? (
+          <CommissionsPanel onForbidden={handleForbidden} />
         ) : null}
 
         {!onProfilePage && section === "sales" ? (

@@ -286,6 +286,7 @@ export const miscFr = {
   "enums.damaged": "endommagé",
   "enums.float_topup": "recharge flottant",
   "enums.agent_topup": "recharge agent",
+  "enums.agent_commission": "commission agent",
   "enums.swap_fee": "frais d'échange",
   "enums.adjustment": "ajustement",
   "enums.admin": "Administrateur",

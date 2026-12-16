@@ -2,6 +2,7 @@ export type Section =
   | "overview"
   | "topUp"
   | "agentTransactions"
+  | "myCommissions"
   | "riders"
   | "swappers"
   | "batteries"
@@ -19,6 +20,7 @@ export type Section =
   | "wallets"
   | "companyAccounts"
   | "revenue"
+  | "commissions"
   | "inventory"
   | "sales"
   | "erasureRequests";
@@ -61,6 +63,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     apiPath: "/agents/me/transactions",
     eyebrow: "Agent",
     title: "My transactions",
+  },
+  myCommissions: {
+    id: "myCommissions",
+    label: "My commissions",
+    apiPath: null,
+    eyebrow: "Agent",
+    title: "My commissions",
   },
   riders: {
     id: "riders",
@@ -181,6 +190,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     eyebrow: "Finance",
     title: "Swap revenue",
   },
+  commissions: {
+    id: "commissions",
+    label: "Agent commissions",
+    apiPath: null,
+    eyebrow: "Finance",
+    title: "Agent commissions",
+  },
   violations: {
     id: "violations",
     label: "Violations",
@@ -220,7 +236,7 @@ const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: 
     label: "People & access",
     sections: ["users", "riders", "swappers", "owners", "erasureRequests", "roles", "cards"],
   },
-  { groupKey: "finance", label: "Finance", sections: ["sales", "wallets", "companyAccounts", "revenue"] },
+  { groupKey: "finance", label: "Finance", sections: ["sales", "wallets", "companyAccounts", "revenue", "commissions"] },
 ];
 
 export const NAV_MENU_GROUPS: NavMenuGroup[] = NAV_GROUP_SECTIONS.map(({ groupKey, label, sections }) => ({
@@ -248,6 +264,7 @@ export function getMenuItem(section: Section): MenuItem {
 export const AGENT_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.topUp,
   MENU_ITEM_MAP.agentTransactions,
+  MENU_ITEM_MAP.myCommissions,
   MENU_ITEM_MAP.riders,
   MENU_ITEM_MAP.owners,
 ];

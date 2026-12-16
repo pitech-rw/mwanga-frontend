@@ -288,6 +288,16 @@ export function IconCoins(props: IconProps) {
   );
 }
 
+export function IconPercent(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <line x1="19" x2="5" y1="5" y2="19" />
+      <circle cx="6.5" cy="6.5" r="2.5" />
+      <circle cx="17.5" cy="17.5" r="2.5" />
+    </IconBase>
+  );
+}
+
 export function IconEye(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -312,6 +322,7 @@ const NAV_ICON_MAP = {
   overview: IconLayoutDashboard,
   topUp: IconWallet,
   agentTransactions: IconArrowLeftRight,
+  myCommissions: IconPercent,
   riders: IconUsers,
   swappers: IconUser,
   inventory: IconBoxes,
@@ -330,6 +341,7 @@ const NAV_ICON_MAP = {
   wallets: IconWallet,
   companyAccounts: IconLandmark,
   revenue: IconCoins,
+  commissions: IconPercent,
   sales: IconTag,
   erasureRequests: IconShield,
 } as const satisfies Record<Section, (props: IconProps) => React.JSX.Element>;

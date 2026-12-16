@@ -284,6 +284,7 @@ export const miscEn = {
   "enums.damaged": "damaged",
   "enums.float_topup": "float top-up",
   "enums.agent_topup": "agent top-up",
+  "enums.agent_commission": "agent commission",
   "enums.swap_fee": "swap fee",
   "enums.adjustment": "adjustment",
   "enums.admin": "Admin",

@@ -66,7 +66,7 @@ export function AgentTransactionsPanel({ reloadKey = 0, onForbidden }: AgentTran
       <div className="panel-head">
         <div>
           <h2>My transactions</h2>
-          <p className="sub">Top-ups you sent from your float to rider and owner wallets.</p>
+          <p className="sub">{t("commissions.transactions.subtitle")}</p>
         </div>
       </div>
       <LedgerTransactionList transactions={transactions} loading={loading} error={error} />

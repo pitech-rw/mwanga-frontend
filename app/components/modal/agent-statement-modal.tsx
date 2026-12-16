@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
+import { authFetch } from "@/lib/auth";
+import { formatCommissionMoney, parseAgentStatement, type AgentStatement } from "@/lib/agent-commissions";
+import { swapRevenueRangeSearch } from "@/lib/swap-revenue";
+import { Badge } from "../badge/badge";
+import { useLocale } from "../misc/locale";
+import { periodPresetLabel, type PeriodPreset } from "../misc/period-presets";
+import { SlideOverDrawer } from "../misc/slide-over-drawer";
+import { DetailPanel } from "./detail-parts";
+
+export type StatementAgent = { id: number; name: string; status: string };
+
+type AgentStatementModalProps = {
+  /** `null` = closed. */
+  agent: StatementAgent | null;
+  preset: PeriodPreset;
+  onClose: () => void;
+  onForbidden?: () => void;
+};
+
+type Loaded = {
+  agentId: number;
+  preset: PeriodPreset;
+  statement: AgentStatement | null;
+  error: string | null;
+};
+
+/**
+ * One agent's float statement for a period: what they bought, paid out and earned, and whether the
+ * receipts agree with the ledger. Read-only, so it opens as a side drawer over the list.
+ */
+export function AgentStatementModal({ agent, preset, onClose, onForbidden }: AgentStatementModalProps) {
+  const { t, locale } = useLocale();
+  const agentId = agent?.id ?? null;
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+
+  useEffect(() => {
+    if (agentId == null) {
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await authFetch(`/reconciliation/agents/${agentId}/statement${swapRevenueRangeSearch(preset)}`);
+        if (response.status === 401 || response.status === 403) {
+          if (active) {
+            onForbidden?.();
+          }
+          return;
+        }
+        const result = response.ok
+          ? { statement: parseAgentStatement(await response.json()), error: null }
+          : { statement: null, error: await userMessageFromResponse("load", response) };
+        if (active) {
+          setLoaded({ agentId, preset, ...result });
+        }
+      } catch {
+        if (active) {
+          setLoaded({ agentId, preset, statement: null, error: userMessageForNetwork("load") });
+        }
+      }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [agentId, preset, onForbidden]);
+
+  const current = loaded && loaded.agentId === agentId && loaded.preset === preset ? loaded : null;
+  const statement = current?.statement ?? null;
+  const money = (amount: number) => formatCommissionMoney(amount, locale, statement?.currency);
+  const check = (ok: boolean): ReactNode => (
+    <span className={`badge ${ok ? "charge" : "danger"}`}>
+      {ok ? t("commissions.statement.match") : t("commissions.statement.mismatch")}
+    </span>
+  );
+
+  return (
+    <SlideOverDrawer
+      open={agent !== null}
+      title={t("commissions.statement.title", { name: agent?.name ?? "" })}
+      description={periodPresetLabel(preset, t)}
+      headerExtra={agent?.status ? <Badge status={agent.status} /> : null}
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn" onClick={onClose}>
+          {t("common.close")}
+        </button>
+      }
+    >
+      {current == null ? (
+        <p className="sub">{t("commissions.statement.loading")}</p>
+      ) : current.error ? (
+        <div className="alert alert--danger" role="alert">
+          {current.error}
+        </div>
+      ) : statement ? (
+        <div className="record-detail record-detail-panel">
+          <DetailPanel
+            title={t("commissions.statement.float")}
+            rows={[
+              [t("commissions.statement.floatBought"), money(statement.floatBought)],
+              [t("commissions.statement.cashCollected"), money(statement.cashCollectedLedger)],
+              [t("commissions.statement.commissionEarned"), money(statement.commissionEarnedLedger)],
+              [t("commissions.statement.other"), money(statement.otherMovements)],
+              [t("commissions.statement.floatOnHand"), money(statement.floatOnHand)],
+            ]}
+          />
+          <DetailPanel
+            title={t("commissions.statement.receipts")}
+            rows={[
+              [t("commissions.statement.receiptCount"), statement.receiptCount.toLocaleString(locale)],
+              [t("commissions.statement.cashOnReceipts"), money(statement.cashCollectedReceipts)],
+              [t("commissions.statement.walletCredit"), money(statement.walletCreditIssued)],
+              [t("commissions.statement.promo"), money(statement.promoAbsorbedByCompany)],
+              [t("commissions.statement.commissionOnReceipts"), money(statement.commissionOnReceipts)],
+            ]}
+          />
+          <DetailPanel
+            title={t("commissions.statement.checks")}
+            rows={[
+              [t("commissions.statement.receiptsMatch"), check(statement.receiptsMatchLedger)],
+              [t("commissions.statement.commissionMatch"), check(statement.commissionMatchesLedger)],
+              [
+                t("commissions.statement.reconciled"),
+                statement.reconciled == null ? t("commissions.statement.allTimeOnly") : check(statement.reconciled),
+              ],
+            ]}
+          />
+        </div>
+      ) : null}
+    </SlideOverDrawer>
+  );
+}

@@ -165,6 +165,7 @@ export const errorsServerEn = {
   "ledger.salePaymentAccounts": "Invalid accounts for a sale payment",
   "ledger.salePaymentReferenceRequired": "Cash payments need the receipt number; mobile money and bank transfer payments need their reference",
   "ledger.salePaymentCurrencyMismatch": "The payment currency does not match the sale",
+  "ledger.agentCommissionAccounts": "Agent commission must debit a system account and credit the agent's float",
 
   "sales.ownerNotFound": "Owner with id {ownerId} not found",
   "sales.ownerInactive": "This owner is not active",
@@ -205,6 +206,7 @@ export const errorsServerEn = {
   "receipts.receiptNotFound": "Receipt not found",
   "receipts.riderWalletRequired": "Top-ups can only go to a rider or owner wallet",
   "receipts.walletCreditZero": "The wallet credit must be greater than zero",
+  "receipts.commissionConfigInvalid": "The agent commission setting {setting} is invalid. Ask an administrator to fix the server configuration.",
 
   "agents.duplicateAgent": "An agent with this portal user or wallet already exists",
   "agents.duplicatePortalUser": "An agent with this portal user already exists",
