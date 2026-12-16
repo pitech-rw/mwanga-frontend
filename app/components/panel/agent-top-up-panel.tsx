@@ -21,6 +21,8 @@ type TopUpTarget = {
   name: string;
   walletId: number;
   currency: string;
+  /** Last 3 digits of the holder's phone; null when they have none. */
+  phoneHint: string | null;
 };
 
 type AgentTopUpResponse = {
@@ -49,12 +51,25 @@ function money(value: string | number): string {
   return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function describeTarget(target: TopUpTarget): string {
+  return [
+    target.kind === "rider" ? "Rider" : "Owner",
+    target.name,
+    target.phoneHint ? `phone …${target.phoneHint}` : null,
+    target.currency,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
   const t = useT();
   const [wallet, setWallet] = useState<FloatWallet | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lookup, setLookup] = useState("");
   const [target, setTarget] = useState<TopUpTarget | null>(null);
+  /** Matches from the last lookup; `null` before any lookup. */
+  const [matches, setMatches] = useState<TopUpTarget[] | null>(null);
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
@@ -114,6 +129,7 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
     setFormError(null);
     setNotice(null);
     setTarget(null);
+    setMatches(null);
     if (trimmed.length < 2) {
       setFormError("Enter a phone number or name (at least 2 characters).");
       return;
@@ -125,7 +141,9 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
         setFormError(await userMessageFromResponse("load", response));
         return;
       }
-      setTarget((await response.json()) as TopUpTarget);
+      const found = (await response.json()) as TopUpTarget[];
+      setMatches(found);
+      setTarget(found.length === 1 ? found[0] : null);
     } catch {
       setFormError(userMessageForNetwork("load"));
     } finally {
@@ -187,6 +205,7 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
       setNote("");
       setLookup("");
       setTarget(null);
+      setMatches(null);
       await loadFloat();
     } catch {
       setFormError(userMessageForNetwork("create"));
@@ -241,6 +260,7 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
             onChange={(event) => {
               setLookup(event.target.value);
               setTarget(null);
+              setMatches(null);
             }}
             placeholder="Phone or rider / owner name"
             aria-label="Rider or owner phone or name"
@@ -249,9 +269,30 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
         <button type="button" className="btn" onClick={runLookup} disabled={saving || lookingUp}>
           {lookingUp ? "Looking up…" : "Find wallet"}
         </button>
+        {matches && matches.length === 0 ? <p>No rider or owner matches that phone or name.</p> : null}
+        {matches && matches.length > 1 ? (
+          <fieldset className="field">
+            <legend>
+              {matches.length} matches{matches.length >= 20 ? " (showing the first 20, refine your search)" : ""}: pick
+              one
+            </legend>
+            {matches.map((match) => (
+              <label key={match.walletId}>
+                <input
+                  type="radio"
+                  name="top-up-target"
+                  checked={target?.walletId === match.walletId}
+                  disabled={saving}
+                  onChange={() => setTarget(match)}
+                />{" "}
+                {describeTarget(match)}
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
         {target ? (
           <p>
-            {target.kind === "rider" ? "Rider" : "Owner"} · {target.name} · {target.currency}
+            Selected: {describeTarget(target)}
             {wallet && target.currency !== wallet.currency ? (
               <span className="login-error"> — does not match your float currency ({wallet.currency})</span>
             ) : null}
