@@ -220,6 +220,36 @@
     font-size: var(--text-lg);
   }
 
+  .station-detail-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .station-detail-info .station-detail-photo {
+    margin-bottom: 0;
+  }
+
+  .station-detail-info dl {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+  }
+
+  .station-detail-info dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .station-detail-info dd {
+    margin: var(--space-1) 0 0;
+    font-weight: 500;
+  }
+
   /* ---------- Profile ---------- */
   .profile-page {
     max-width: 640px;

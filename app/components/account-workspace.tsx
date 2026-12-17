@@ -816,6 +816,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           <StationDetailPanel
             stationId={stationDetail.stationId}
             pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
             onForbidden={handleForbidden}
           />
         ) : null}
