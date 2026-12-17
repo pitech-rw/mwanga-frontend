@@ -49,8 +49,8 @@ export function DetailPanel({ title, rows }: { title: string; rows: ([string, Re
       <ul className="record-detail-summary-list">
         {rows
           .filter((row): row is [string, ReactNode] => row != null)
-          .map(([label, value]) => (
-            <li key={label}>
+          .map(([label, value], index) => (
+            <li key={`${index}-${label}`}>
               <span>{label}</span>
               <strong>{value}</strong>
             </li>

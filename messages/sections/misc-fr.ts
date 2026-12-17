@@ -318,4 +318,9 @@ export const miscFr = {
 
   "recordDetail.details": "Détails",
   "recordDetail.otherFields": "Autres champs",
+  "recordDetail.figures": "Chiffres clés",
+  "recordDetail.record": "Fiche",
+  "recordDetail.recordId": "ID",
+  "recordDetail.added": "Ajouté le",
+  "recordDetail.updated": "Dernière mise à jour",
 } as const;
