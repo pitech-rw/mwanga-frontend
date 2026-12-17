@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { authFetch } from "@/lib/auth";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { formatTableDateTime } from "@/lib/format-datetime";
@@ -76,6 +76,12 @@ export function SwappersPanel({
   const [assignTarget, setAssignTarget] = useState<SwapperAssignTarget | null>(null);
   const [unassignTarget, setUnassignTarget] = useState<UnassignSwapperTarget | null>(null);
   const canAssign = userMayUsePermission(permissions, PERMISSIONS.users.write);
+  // Read through a ref so a new callback from the parent (it re-renders when the nav counts
+  // refresh every 30s) never re-runs the load effect and flashes the table.
+  const onForbiddenRef = useRef(onForbidden);
+  useEffect(() => {
+    onForbiddenRef.current = onForbidden;
+  }, [onForbidden]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -83,7 +89,7 @@ export function SwappersPanel({
     try {
       const response = await authFetch("/users/swappers");
       if (response.status === 401) {
-        onForbidden?.();
+        onForbiddenRef.current?.();
         return;
       }
       if (!response.ok) {
@@ -99,7 +105,7 @@ export function SwappersPanel({
     } finally {
       setLoading(false);
     }
-  }, [onForbidden]);
+  }, []);
 
   useEffect(() => {
     queueMicrotask(() => void load());

@@ -204,6 +204,7 @@ export const errorsServerEn = {
   "receipts.invalidLocale": "Unsupported receipt language",
   "receipts.receiptAccessDenied": "You can only reprint receipts you issued",
   "receipts.receiptNotFound": "Receipt not found",
+  "lookup.notFound": "No transaction has this number",
   "receipts.riderWalletRequired": "Top-ups can only go to a rider or owner wallet",
   "receipts.walletCreditZero": "The wallet credit must be greater than zero",
   "receipts.commissionConfigInvalid": "The agent commission setting {setting} is invalid. Ask an administrator to fix the server configuration.",

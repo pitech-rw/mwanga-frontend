@@ -1,18 +1,27 @@
 "use client";
 
 import { useLocale } from "@/app/components/misc/locale";
+import { ReceiptView } from "@/app/components/misc/receipt-view";
 import { SlideOverDrawer } from "@/app/components/misc/slide-over-drawer";
 import type { LedgerTransactionRow } from "@/app/components/misc/ledger-transaction-list";
+import type { ReceiptSource } from "@/lib/agent-receipts";
 import { translateEnum } from "@/lib/i18n/translate";
 
 type LedgerTransactionDetailModalProps = {
   open: boolean;
   transaction: LedgerTransactionRow | null;
+  /** When set, an agent top-up shows its receipt (the top-up's reference is the receipt number). */
+  receiptSource?: ReceiptSource;
   onClose: () => void;
 };
 
 /** Read-only, so it opens as a side drawer: the transaction list stays in view. */
-export function LedgerTransactionDetailModal({ open, transaction, onClose }: LedgerTransactionDetailModalProps) {
+export function LedgerTransactionDetailModal({
+  open,
+  transaction,
+  receiptSource,
+  onClose,
+}: LedgerTransactionDetailModalProps) {
   const { t, locale } = useLocale();
   if (!transaction) {
     return null;
@@ -38,11 +47,12 @@ export function LedgerTransactionDetailModal({ open, transaction, onClose }: Led
   const ref = transaction.externalReference?.trim();
   const kind = translateEnum(locale, transaction.kind);
   const method = transaction.fundingMethod?.trim();
+  const receiptNumber = receiptSource && transaction.kind === "agent_topup" && ref ? ref : null;
 
   return (
     <SlideOverDrawer
       open={open}
-      title={ref ? t("modals.ledgerTx.titleRef", { ref }) : t("modals.ledgerTx.titleId", { id: transaction.id })}
+      title={t("modals.ledgerTx.titleRef", { ref: transaction.reference })}
       description={kind}
       onClose={onClose}
       footer={
@@ -55,6 +65,10 @@ export function LedgerTransactionDetailModal({ open, transaction, onClose }: Led
         <div className="record-detail-summary" role="region" aria-label={t("recordDetail.summary")}>
           <p className="record-detail-summary-label">{t("recordDetail.summary")}</p>
           <ul className="record-detail-summary-list">
+            <li>
+              <span>{t("modals.ledgerTx.entryReference")}</span>
+              <strong className="mono">{transaction.reference}</strong>
+            </li>
             <li>
               <span>{t("modals.ledgerTx.transactionId")}</span>
               <strong>{transaction.id}</strong>
@@ -78,9 +92,15 @@ export function LedgerTransactionDetailModal({ open, transaction, onClose }: Led
               </li>
             ) : null}
             <li>
-              <span>{t("modals.ledgerTx.reference")}</span>
-              <strong>{ref ?? "—"}</strong>
+              <span>{t("modals.ledgerTx.externalReference")}</span>
+              <strong>{ref || "—"}</strong>
             </li>
+            {transaction.reversesTransactionId != null ? (
+              <li>
+                <span>{t("modals.ledgerTx.reverses")}</span>
+                <strong>{t("modals.ledgerTx.reversesId", { id: transaction.reversesTransactionId })}</strong>
+              </li>
+            ) : null}
             <li>
               <span>{t("modals.ledgerTx.description")}</span>
               <strong>{transaction.description?.trim() || "—"}</strong>
@@ -112,6 +132,13 @@ export function LedgerTransactionDetailModal({ open, transaction, onClose }: Led
               </table>
             </div>
           </>
+        ) : null}
+
+        {receiptNumber && receiptSource ? (
+          <section aria-label={t("receipts.title")}>
+            <p className="record-detail-fields-label">{t("receipts.title")}</p>
+            <ReceiptView key={receiptNumber} receiptNumber={receiptNumber} source={receiptSource} />
+          </section>
         ) : null}
       </div>
     </SlideOverDrawer>

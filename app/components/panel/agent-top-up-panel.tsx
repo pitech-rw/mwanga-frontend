@@ -4,7 +4,10 @@ import { useT } from "@/app/components/misc/locale";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { Modal } from "@/app/components/modal/modal";
+import { printReceipt } from "@/app/components/misc/receipt-view";
 import { parseMyCommissionReport } from "@/lib/agent-commissions";
+import { parseReceiptDocument, receiptReprintPath, type ReceiptDocument } from "@/lib/agent-receipts";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
 import { authFetch } from "@/lib/auth";
 import { DEFAULT_CURRENCY } from "@/lib/default-currency";
@@ -27,7 +30,8 @@ type TopUpTarget = {
 
 type AgentTopUpResponse = {
   transaction: { externalReference?: string | null };
-  receipt: { receiptNumber: string } | null;
+  /** The receipt as issued (the original print); `null` when none was issued. */
+  receipt: ({ receiptNumber: string } & Record<string, unknown>) | null;
   /** Paid into the agent's float with the top-up; `null` when none was due. */
   commission?: { amount: string | number; rateBps: number; currency: string } | null;
 };
@@ -51,6 +55,7 @@ function money(value: string | number): string {
   return amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/** One-line summary, used in the list of matches to pick from. */
 function describeTarget(target: TopUpTarget): string {
   return [
     target.kind === "rider" ? "Rider" : "Owner",
@@ -75,9 +80,19 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
   const [lookingUp, setLookingUp] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  /** The last completed top-up; shown in a modal until dismissed. */
+  const [result, setResult] = useState<{
+    name: string;
+    amount: string;
+    reference: string | null;
+    commission: string | null;
+  } | null>(null);
   const [monthCommission, setMonthCommission] = useState<MonthCommission | null>(null);
   const [commissionReload, setCommissionReload] = useState(0);
+  /** Receipt of the top-up just applied; `printed` once the original has gone to the printer. */
+  const [lastReceipt, setLastReceipt] = useState<{ document: ReceiptDocument; printed: boolean } | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [printError, setPrintError] = useState<string | null>(null);
 
   const loadFloat = useCallback(async () => {
     const response = await authFetch("/wallets");
@@ -127,7 +142,9 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
   const runLookup = async () => {
     const trimmed = lookup.trim();
     setFormError(null);
-    setNotice(null);
+    setResult(null);
+    setLastReceipt(null);
+    setPrintError(null);
     setTarget(null);
     setMatches(null);
     if (trimmed.length < 2) {
@@ -154,7 +171,9 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setFormError(null);
-    setNotice(null);
+    setResult(null);
+    setLastReceipt(null);
+    setPrintError(null);
     if (!target) {
       setFormError("Look up a rider or owner before applying the top-up.");
       return;
@@ -189,17 +208,13 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
       const reference =
         created.receipt?.receiptNumber ?? created.transaction.externalReference ?? null;
       const commission = created.commission && Number(created.commission.amount) > 0 ? created.commission : null;
-      setNotice(
-        [
-          `Topped up ${target.name}`,
-          reference,
-          commission
-            ? t("commissions.topUp.notice", { amount: `${money(commission.amount)} ${commission.currency}` })
-            : null,
-        ]
-          .filter(Boolean)
-          .join(" · "),
-      );
+      setResult({
+        name: target.name,
+        amount: `${money(parsed)} ${target.currency}`,
+        reference,
+        commission: commission ? `${money(commission.amount)} ${commission.currency}` : null,
+      });
+      setLastReceipt(created.receipt ? { document: parseReceiptDocument(created.receipt), printed: false } : null);
       setCommissionReload((value) => value + 1);
       setAmount("");
       setNote("");
@@ -214,6 +229,38 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
     }
   };
 
+  /** The first print is the original receipt; any later one goes through the counted reprint. */
+  const printLastReceipt = async () => {
+    if (!lastReceipt) {
+      return;
+    }
+    setPrintError(null);
+    if (!lastReceipt.printed) {
+      printReceipt(lastReceipt.document);
+      setLastReceipt({ ...lastReceipt, printed: true });
+      return;
+    }
+    setPrinting(true);
+    try {
+      const response = await authFetch(receiptReprintPath(lastReceipt.document.receiptNumber));
+      if (!response.ok) {
+        setPrintError(await userMessageFromResponse("load", response));
+        return;
+      }
+      printReceipt(parseReceiptDocument(await response.json()));
+    } catch {
+      setPrintError(userMessageForNetwork("load"));
+    } finally {
+      setPrinting(false);
+    }
+  };
+
+  const closeResult = () => {
+    setResult(null);
+    setLastReceipt(null);
+    setPrintError(null);
+  };
+
   return (
     <article className="card panel agent-top-up">
       <div className="panel-head">
@@ -224,8 +271,6 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
             <strong>
               {wallet ? `${money(wallet.balance)} ${wallet.currency}` : loadError ? "—" : "…"}
             </strong>
-            {" · "}
-            Look up a rider or owner by phone or name, then move float.
           </p>
           {monthCommission && (monthCommission.rateBps > 0 || monthCommission.amount > 0) ? (
             <p className="sub">
@@ -249,7 +294,6 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
             {formError}
           </div>
         ) : null}
-        {notice ? <p>{notice}</p> : null}
 
         <label className="field">
           <span>Phone or name</span>
@@ -291,12 +335,22 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
           </fieldset>
         ) : null}
         {target ? (
-          <p>
-            Selected: {describeTarget(target)}
-            {wallet && target.currency !== wallet.currency ? (
-              <span className="login-error"> — does not match your float currency ({wallet.currency})</span>
-            ) : null}
-          </p>
+          <div className="top-up-target" role="status" aria-live="polite">
+            <span className="top-up-target-avatar" aria-hidden="true">
+              {target.name.trim().slice(0, 1).toUpperCase() || "?"}
+            </span>
+            <div className="top-up-target-body">
+              <strong>{target.name}</strong>
+              <span className="top-up-target-meta">
+                <span className="badge">{target.kind === "rider" ? "Rider" : "Owner"}</span>
+                {target.phoneHint ? <span>phone …{target.phoneHint}</span> : null}
+                <span>{target.currency}</span>
+              </span>
+              {wallet && target.currency !== wallet.currency ? (
+                <span className="login-error">Does not match your float currency ({wallet.currency})</span>
+              ) : null}
+            </div>
+          </div>
         ) : null}
 
         <label className="field">
@@ -332,6 +386,64 @@ export function AgentTopUpPanel({ commissionsHref }: AgentTopUpPanelProps) {
           {saving ? "Saving…" : "Apply top-up"}
         </button>
       </form>
+
+      <Modal
+        open={result !== null}
+        title="Top-up complete"
+        size="sm"
+        error={printError}
+        onClose={closeResult}
+        footer={
+          <>
+            <button type="button" className="btn" onClick={closeResult}>
+              {t("common.close")}
+            </button>
+            {lastReceipt ? (
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => void printLastReceipt()}
+                disabled={printing}
+              >
+                {printing ? t("receipts.printing") : t("receipts.printReceipt")}
+              </button>
+            ) : null}
+          </>
+        }
+      >
+        {result ? (
+          <>
+            <dl className="top-up-result">
+              <div>
+                <dt>Wallet</dt>
+                <dd>{result.name}</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd>{result.amount}</dd>
+              </div>
+              {result.reference ? (
+                <div>
+                  <dt>Reference</dt>
+                  <dd>{result.reference}</dd>
+                </div>
+              ) : null}
+              {result.commission ? (
+                <div>
+                  <dt>Your commission</dt>
+                  <dd>+{result.commission}</dd>
+                </div>
+              ) : null}
+            </dl>
+            {lastReceipt ? (
+              <p className="sub receipt-hint">
+                {t("receipts.paperHint")}
+                {lastReceipt.printed ? ` ${t("receipts.printCounts")}` : ""}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+      </Modal>
     </article>
   );
 }

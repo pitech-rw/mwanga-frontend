@@ -59,4 +59,18 @@ export const commissionsEn = {
 
   "commissions.transactions.subtitle":
     "Top-ups you sent from your float to rider and owner wallets, and the commission paid into your float for each.",
+
+  "commissions.statement.topUps": "Top-ups in this period",
+  "commissions.statement.topUpsTruncated": "Only the {count} most recent top-ups are listed.",
+
+  "receipts.title": "Receipt",
+  "receipts.titleNumber": "Receipt {number}",
+  "receipts.loading": "Loading receipt…",
+  "receipts.unavailable": "This receipt could not be shown.",
+  "receipts.print": "Print",
+  "receipts.printing": "Preparing…",
+  "receipts.printReceipt": "Print receipt",
+  "receipts.printCounts": "Printing again records a duplicate.",
+  "receipts.paperHint": "Using a standard printer? In the print dialog, change the paper size from A4 to a small one such as Index 3x5.",
+  "receipts.back": "Back to statement",
 } as const;

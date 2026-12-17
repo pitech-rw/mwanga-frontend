@@ -59,4 +59,18 @@ export const commissionsFr = {
 
   "commissions.transactions.subtitle":
     "Les recharges envoyées depuis votre flottant vers les portefeuilles conducteurs et propriétaires, et la commission versée sur votre flottant pour chacune.",
+
+  "commissions.statement.topUps": "Recharges de la période",
+  "commissions.statement.topUpsTruncated": "Seules les {count} recharges les plus récentes sont listées.",
+
+  "receipts.title": "Reçu",
+  "receipts.titleNumber": "Reçu {number}",
+  "receipts.loading": "Chargement du reçu…",
+  "receipts.unavailable": "Ce reçu ne peut pas être affiché.",
+  "receipts.print": "Imprimer",
+  "receipts.printing": "Préparation…",
+  "receipts.printReceipt": "Imprimer le reçu",
+  "receipts.printCounts": "Une nouvelle impression est enregistrée comme duplicata.",
+  "receipts.paperHint": "Imprimante standard ? Dans la fenêtre d'impression, remplacez le format A4 par un petit format, par exemple Index 3x5.",
+  "receipts.back": "Retour au relevé",
 } as const;

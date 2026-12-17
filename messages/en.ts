@@ -13,6 +13,7 @@ import { periodEn } from "./sections/period-en";
 import { swappersEn } from "./sections/swappers-en";
 import { salesEn } from "./sections/sales-en";
 import { bikesEn } from "./sections/bikes-en";
+import { lookupEn } from "./sections/lookup-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
@@ -38,6 +39,7 @@ const enNavData = {
   sales: { label: "Sales", eyebrow: "Finance", title: "Bike sales" },
   revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
   commissions: { label: "Agent commissions", eyebrow: "Finance", title: "Agent commissions" },
+  transactionLookup: { label: "Transaction lookup", eyebrow: "Support", title: "Transaction lookup" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
 };
@@ -58,4 +60,5 @@ export const en = {
   ...swappersEn,
   ...salesEn,
   ...bikesEn,
+  ...lookupEn,
 } as const;

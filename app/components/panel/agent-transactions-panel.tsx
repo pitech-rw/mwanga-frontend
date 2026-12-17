@@ -69,7 +69,7 @@ export function AgentTransactionsPanel({ reloadKey = 0, onForbidden }: AgentTran
           <p className="sub">{t("commissions.transactions.subtitle")}</p>
         </div>
       </div>
-      <LedgerTransactionList transactions={transactions} loading={loading} error={error} />
+      <LedgerTransactionList transactions={transactions} loading={loading} error={error} receiptSource="agent" />
     </article>
   );
 }

@@ -5,6 +5,7 @@ import { Badge } from "../badge/badge";
 import { buildLedgerTransactionFilters, sortOptionsFromColumns } from "../../../lib/resource-table-filters";
 import { DataTable, type Column } from "../table/data-table";
 import { LedgerTransactionDetailModal } from "../modal/ledger-transaction-detail-modal";
+import type { ReceiptSource } from "../../../lib/agent-receipts";
 
 type LedgerLine = {
   direction: string;
@@ -17,7 +18,12 @@ type LedgerLine = {
 export type LedgerTransactionRow = {
   id: number;
   kind: string;
+  /** Our own entry reference, `ltx_<ULID>`. */
+  reference: string;
+  /** The counterparty's reference: cash receipt number, mobile money or bank id. */
   externalReference?: string | null;
+  /** Set on a refund: the transaction it reverses. */
+  reversesTransactionId?: number | null;
   fundingMethod?: string | null;
   payerPhone?: string | null;
   description?: string | null;
@@ -65,6 +71,14 @@ function lineForDirection(tx: LedgerTransactionRow, direction: "debit" | "credit
   return tx.lines?.find((line) => line.direction === direction);
 }
 
+/**
+ * `ltx_…T6Y8B0D`: a ULID starts with its timestamp, so neighbouring rows share a prefix and only the
+ * random tail tells them apart in a narrow cell. The full value is in the tooltip and the search.
+ */
+export function shortLedgerReference(reference: string): string {
+  return reference.length > 16 ? `${reference.slice(0, 4)}…${reference.slice(-8)}` : reference;
+}
+
 function ellipsisCell(value: string): ReactNode {
   if (!value || value === "—") {
     return "—";
@@ -82,6 +96,8 @@ type LedgerTransactionListProps = {
   error?: string | null;
   emptyMessage?: string;
   searchPlaceholder?: string;
+  /** Set when the viewer may read agent top-up receipts: the detail drawer then shows the receipt. */
+  receiptSource?: ReceiptSource;
 };
 
 export function LedgerTransactionList({
@@ -90,6 +106,7 @@ export function LedgerTransactionList({
   error = null,
   emptyMessage = "No ledger transactions yet.",
   searchPlaceholder = "Search transactions…",
+  receiptSource,
 }: LedgerTransactionListProps) {
   const [detail, setDetail] = useState<LedgerTransactionRow | null>(null);
 
@@ -116,6 +133,18 @@ export function LedgerTransactionList({
         render: (row) => <Badge status={formatKind(row.kind)} />,
       },
       {
+        key: "reference",
+        header: "Entry",
+        cellClassName: "data-table-cell-ellipsis ledger-col-entry",
+        sortValue: (row) => row.reference,
+        searchValue: (row) => row.reference,
+        render: (row) => (
+          <span className="data-table-ellipsis-inner mono" title={row.reference}>
+            {shortLedgerReference(row.reference)}
+          </span>
+        ),
+      },
+      {
         key: "fundingMethod",
         header: "Method",
         cellClassName: "data-table-cell-ellipsis ledger-col-method",
@@ -132,7 +161,7 @@ export function LedgerTransactionList({
       },
       {
         key: "externalReference",
-        header: "Reference",
+        header: "External ref",
         cellClassName: "data-table-cell-ellipsis ledger-col-reference",
         sortValue: (row) => row.externalReference ?? "",
         searchValue: (row) => row.externalReference ?? "",
@@ -196,6 +225,7 @@ export function LedgerTransactionList({
       <LedgerTransactionDetailModal
         open={detail !== null}
         transaction={detail}
+        receiptSource={receiptSource}
         onClose={() => setDetail(null)}
       />
     </>

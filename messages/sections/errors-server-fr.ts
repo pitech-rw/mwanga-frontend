@@ -217,6 +217,7 @@ export const errorsServerFr = {
   "receipts.invalidLocale": "Langue de reçu non prise en charge",
   "receipts.receiptAccessDenied": "Vous ne pouvez réimprimer que les reçus que vous avez émis",
   "receipts.receiptNotFound": "Reçu introuvable",
+  "lookup.notFound": "Aucune transaction ne porte ce numéro",
   "receipts.riderWalletRequired": "Les recharges ne peuvent aller qu'à un portefeuille conducteur ou propriétaire",
   "receipts.walletCreditZero": "Le crédit du portefeuille doit être supérieur à zéro",
   "receipts.commissionConfigInvalid": "Le paramètre de commission agent {setting} n'est pas valide. Demandez à un administrateur de corriger la configuration du serveur.",

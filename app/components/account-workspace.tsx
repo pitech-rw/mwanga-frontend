@@ -25,6 +25,7 @@ import { ProfilePanel } from "./panel/profile-panel";
 import { ErasureRequestsPanel } from "./panel/erasure-requests-panel";
 import { RevenuePanel } from "./panel/revenue-panel";
 import { CommissionsPanel } from "./panel/commissions-panel";
+import { TransactionLookupPanel } from "./panel/transaction-lookup-panel";
 import { SwappersPanel } from "./panel/swappers-panel";
 import { SalesPanel } from "./panel/sales-panel";
 import {
@@ -347,10 +348,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     [notify, t],
   );
 
-  const handleForbidden = () => {
+  // Stable: panels list it as an effect dependency, so a new function on every render (the nav
+  // counts refresh every 30s) would make them refetch and flash their loading state.
+  const handleForbidden = useCallback(() => {
     clearSession();
     router.replace("/");
-  };
+  }, [router]);
 
   const bumpResourceReload = useCallback(() => {
     setResourceReloadKey((k) => k + 1);
@@ -816,6 +819,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           <StationDetailPanel
             stationId={stationDetail.stationId}
             pathPrefix={pathPrefix}
+            permissions={sessionPermissions}
             onForbidden={handleForbidden}
           />
         ) : null}
@@ -839,6 +843,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "commissions" ? (
           <CommissionsPanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "transactionLookup" ? (
+          <TransactionLookupPanel permissions={sessionPermissions} onForbidden={handleForbidden} />
         ) : null}
 
         {!onProfilePage && section === "sales" ? (

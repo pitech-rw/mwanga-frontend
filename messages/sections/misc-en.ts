@@ -316,4 +316,9 @@ export const miscEn = {
 
   "recordDetail.details": "Details",
   "recordDetail.otherFields": "Other fields",
+  "recordDetail.figures": "Key figures",
+  "recordDetail.record": "Record",
+  "recordDetail.recordId": "ID",
+  "recordDetail.added": "Added",
+  "recordDetail.updated": "Last updated",
 } as const;

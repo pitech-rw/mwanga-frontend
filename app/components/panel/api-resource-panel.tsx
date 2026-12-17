@@ -274,7 +274,7 @@ function buildStationDataColumns(
       align: "right",
       sortValue: (row) => Number(row.batteryCount ?? 0),
       searchValue: (row) => String(row.batteryCount ?? 0),
-      render: (row) => renderCountLink(row, "batteryCount", "#station-batteries-heading"),
+      render: (row) => renderCountLink(row, "batteryCount", "#station-batteries"),
     },
     {
       key: "transactionCount",
@@ -282,7 +282,7 @@ function buildStationDataColumns(
       align: "right",
       sortValue: (row) => Number(row.transactionCount ?? 0),
       searchValue: (row) => String(row.transactionCount ?? 0),
-      render: (row) => renderCountLink(row, "transactionCount", "#station-swaps-heading"),
+      render: (row) => renderCountLink(row, "transactionCount", "#station-swaps"),
     },
   ];
 }
