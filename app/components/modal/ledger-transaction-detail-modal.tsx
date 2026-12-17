@@ -52,7 +52,7 @@ export function LedgerTransactionDetailModal({
   return (
     <SlideOverDrawer
       open={open}
-      title={ref ? t("modals.ledgerTx.titleRef", { ref }) : t("modals.ledgerTx.titleId", { id: transaction.id })}
+      title={t("modals.ledgerTx.titleRef", { ref: transaction.reference })}
       description={kind}
       onClose={onClose}
       footer={
@@ -65,6 +65,10 @@ export function LedgerTransactionDetailModal({
         <div className="record-detail-summary" role="region" aria-label={t("recordDetail.summary")}>
           <p className="record-detail-summary-label">{t("recordDetail.summary")}</p>
           <ul className="record-detail-summary-list">
+            <li>
+              <span>{t("modals.ledgerTx.entryReference")}</span>
+              <strong className="mono">{transaction.reference}</strong>
+            </li>
             <li>
               <span>{t("modals.ledgerTx.transactionId")}</span>
               <strong>{transaction.id}</strong>
@@ -88,9 +92,15 @@ export function LedgerTransactionDetailModal({
               </li>
             ) : null}
             <li>
-              <span>{t("modals.ledgerTx.reference")}</span>
-              <strong>{ref ?? "—"}</strong>
+              <span>{t("modals.ledgerTx.externalReference")}</span>
+              <strong>{ref || "—"}</strong>
             </li>
+            {transaction.reversesTransactionId != null ? (
+              <li>
+                <span>{t("modals.ledgerTx.reverses")}</span>
+                <strong>{t("modals.ledgerTx.reversesId", { id: transaction.reversesTransactionId })}</strong>
+              </li>
+            ) : null}
             <li>
               <span>{t("modals.ledgerTx.description")}</span>
               <strong>{transaction.description?.trim() || "—"}</strong>

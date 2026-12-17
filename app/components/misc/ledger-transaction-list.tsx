@@ -18,7 +18,12 @@ type LedgerLine = {
 export type LedgerTransactionRow = {
   id: number;
   kind: string;
+  /** Our own entry reference, `ltx_<ULID>`. */
+  reference: string;
+  /** The counterparty's reference: cash receipt number, mobile money or bank id. */
   externalReference?: string | null;
+  /** Set on a refund: the transaction it reverses. */
+  reversesTransactionId?: number | null;
   fundingMethod?: string | null;
   payerPhone?: string | null;
   description?: string | null;
@@ -64,6 +69,14 @@ function lineCell(line: LedgerLine | undefined): string {
 
 function lineForDirection(tx: LedgerTransactionRow, direction: "debit" | "credit"): LedgerLine | undefined {
   return tx.lines?.find((line) => line.direction === direction);
+}
+
+/**
+ * `ltx_…T6Y8B0D`: a ULID starts with its timestamp, so neighbouring rows share a prefix and only the
+ * random tail tells them apart in a narrow cell. The full value is in the tooltip and the search.
+ */
+export function shortLedgerReference(reference: string): string {
+  return reference.length > 16 ? `${reference.slice(0, 4)}…${reference.slice(-8)}` : reference;
 }
 
 function ellipsisCell(value: string): ReactNode {
@@ -120,6 +133,18 @@ export function LedgerTransactionList({
         render: (row) => <Badge status={formatKind(row.kind)} />,
       },
       {
+        key: "reference",
+        header: "Entry",
+        cellClassName: "data-table-cell-ellipsis ledger-col-entry",
+        sortValue: (row) => row.reference,
+        searchValue: (row) => row.reference,
+        render: (row) => (
+          <span className="data-table-ellipsis-inner mono" title={row.reference}>
+            {shortLedgerReference(row.reference)}
+          </span>
+        ),
+      },
+      {
         key: "fundingMethod",
         header: "Method",
         cellClassName: "data-table-cell-ellipsis ledger-col-method",
@@ -136,7 +161,7 @@ export function LedgerTransactionList({
       },
       {
         key: "externalReference",
-        header: "Reference",
+        header: "External ref",
         cellClassName: "data-table-cell-ellipsis ledger-col-reference",
         sortValue: (row) => row.externalReference ?? "",
         searchValue: (row) => row.externalReference ?? "",
