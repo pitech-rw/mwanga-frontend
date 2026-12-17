@@ -28,7 +28,7 @@ function escapeHtml(text: string): string {
 }
 
 /** Prints only the receipt, laid out for 58mm paper, through a hidden frame. */
-function printReceipt(receipt: ReceiptDocument): void {
+export function printReceipt(receipt: ReceiptDocument): void {
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
@@ -139,6 +139,7 @@ export function ReceiptView({ receiptNumber, source }: ReceiptViewProps) {
         </button>
         {source === "agent" ? <span className="sub">{t("receipts.printCounts")}</span> : null}
       </div>
+      <p className="sub receipt-hint">{t("receipts.paperHint")}</p>
     </div>
   );
 }

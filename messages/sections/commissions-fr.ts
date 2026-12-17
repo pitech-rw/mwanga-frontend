@@ -69,6 +69,8 @@ export const commissionsFr = {
   "receipts.unavailable": "Ce reçu ne peut pas être affiché.",
   "receipts.print": "Imprimer",
   "receipts.printing": "Préparation…",
+  "receipts.printReceipt": "Imprimer le reçu",
   "receipts.printCounts": "Une nouvelle impression est enregistrée comme duplicata.",
+  "receipts.paperHint": "Imprimante standard ? Dans la fenêtre d'impression, remplacez le format A4 par un petit format, par exemple Index 3x5.",
   "receipts.back": "Retour au relevé",
 } as const;

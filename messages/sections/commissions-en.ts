@@ -69,6 +69,8 @@ export const commissionsEn = {
   "receipts.unavailable": "This receipt could not be shown.",
   "receipts.print": "Print",
   "receipts.printing": "Preparing…",
+  "receipts.printReceipt": "Print receipt",
   "receipts.printCounts": "Printing again records a duplicate.",
+  "receipts.paperHint": "Using a standard printer? In the print dialog, change the paper size from A4 to a small one such as Index 3x5.",
   "receipts.back": "Back to statement",
 } as const;
