@@ -12,6 +12,7 @@ export type ResourceSection = Exclude<
   | "erasureRequests"
   | "revenue"
   | "commissions"
+  | "transactionLookup"
   | "swappers"
   | "sales"
 >;
@@ -25,6 +26,7 @@ export function isResourceSection(section: Section): section is ResourceSection 
     section !== "erasureRequests" &&
     section !== "revenue" &&
     section !== "commissions" &&
+    section !== "transactionLookup" &&
     section !== "swappers" &&
     section !== "sales"
   );
@@ -314,6 +316,7 @@ export function getCreateConfig(section: Section): CreateResourceConfig | null {
     section === "erasureRequests" ||
     section === "revenue" ||
     section === "commissions" ||
+    section === "transactionLookup" ||
     section === "swappers" ||
     section === "sales" ||
     section === "swaps" ||

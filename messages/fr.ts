@@ -13,6 +13,7 @@ import { periodFr } from "./sections/period-fr";
 import { swappersFr } from "./sections/swappers-fr";
 import { salesFr } from "./sections/sales-fr";
 import { bikesFr } from "./sections/bikes-fr";
+import { lookupFr } from "./sections/lookup-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -38,6 +39,7 @@ const frNavData = {
   sales: { label: "Ventes", eyebrow: "Finance", title: "Ventes de motos" },
   revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
   commissions: { label: "Commissions agents", eyebrow: "Finance", title: "Commissions des agents" },
+  transactionLookup: { label: "Recherche de transaction", eyebrow: "Support", title: "Recherche de transaction" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };
@@ -58,4 +60,5 @@ export const fr = {
   ...swappersFr,
   ...salesFr,
   ...bikesFr,
+  ...lookupFr,
 } as const;

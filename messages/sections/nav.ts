@@ -1,6 +1,6 @@
 const sections = [
   "overview", "topUp", "agentTransactions", "myCommissions", "riders", "swappers", "stations", "warehouses", "swaps", "inventory", "batteries",
-  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "commissions", "violations", "incidents",
+  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "commissions", "transactionLookup", "violations", "incidents",
 ] as const;
 
 const enNav: Record<string, { label: string; eyebrow: string; title: string }> = {
@@ -27,6 +27,7 @@ const enNav: Record<string, { label: string; eyebrow: string; title: string }> =
   sales: { label: "Sales", eyebrow: "Finance", title: "Bike sales" },
   revenue: { label: "Revenue", eyebrow: "Finance", title: "Swap revenue" },
   commissions: { label: "Agent commissions", eyebrow: "Finance", title: "Agent commissions" },
+  transactionLookup: { label: "Transaction lookup", eyebrow: "Support", title: "Transaction lookup" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
 };
@@ -55,6 +56,7 @@ const frNav: Record<string, { label: string; eyebrow: string; title: string }> =
   sales: { label: "Ventes", eyebrow: "Finance", title: "Ventes de motos" },
   revenue: { label: "Revenus", eyebrow: "Finance", title: "Revenus des échanges" },
   commissions: { label: "Commissions agents", eyebrow: "Finance", title: "Commissions des agents" },
+  transactionLookup: { label: "Recherche de transaction", eyebrow: "Support", title: "Recherche de transaction" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
 };

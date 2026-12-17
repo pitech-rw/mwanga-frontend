@@ -21,6 +21,7 @@ export type Section =
   | "companyAccounts"
   | "revenue"
   | "commissions"
+  | "transactionLookup"
   | "inventory"
   | "sales"
   | "erasureRequests";
@@ -197,6 +198,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     eyebrow: "Finance",
     title: "Agent commissions",
   },
+  transactionLookup: {
+    id: "transactionLookup",
+    label: "Transaction lookup",
+    apiPath: null,
+    eyebrow: "Support",
+    title: "Transaction lookup",
+  },
   violations: {
     id: "violations",
     label: "Violations",
@@ -236,7 +244,11 @@ const NAV_GROUP_SECTIONS: { groupKey: NavMenuGroupKey; label: string; sections: 
     label: "People & access",
     sections: ["users", "riders", "swappers", "owners", "erasureRequests", "roles", "cards"],
   },
-  { groupKey: "finance", label: "Finance", sections: ["sales", "wallets", "companyAccounts", "revenue", "commissions"] },
+  {
+    groupKey: "finance",
+    label: "Finance",
+    sections: ["transactionLookup", "sales", "wallets", "companyAccounts", "revenue", "commissions"],
+  },
 ];
 
 export const NAV_MENU_GROUPS: NavMenuGroup[] = NAV_GROUP_SECTIONS.map(({ groupKey, label, sections }) => ({

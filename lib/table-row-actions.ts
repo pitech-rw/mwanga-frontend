@@ -373,6 +373,7 @@ export function getAvailableRowActions(section: Section, permissions: readonly s
     section === "erasureRequests" ||
     section === "revenue" ||
     section === "commissions" ||
+    section === "transactionLookup" ||
     section === "swappers" ||
     section === "sales"
   ) {

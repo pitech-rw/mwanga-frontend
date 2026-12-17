@@ -342,6 +342,7 @@ const NAV_ICON_MAP = {
   companyAccounts: IconLandmark,
   revenue: IconCoins,
   commissions: IconPercent,
+  transactionLookup: IconSearch,
   sales: IconTag,
   erasureRequests: IconShield,
 } as const satisfies Record<Section, (props: IconProps) => React.JSX.Element>;

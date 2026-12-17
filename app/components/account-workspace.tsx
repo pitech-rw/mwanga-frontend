@@ -25,6 +25,7 @@ import { ProfilePanel } from "./panel/profile-panel";
 import { ErasureRequestsPanel } from "./panel/erasure-requests-panel";
 import { RevenuePanel } from "./panel/revenue-panel";
 import { CommissionsPanel } from "./panel/commissions-panel";
+import { TransactionLookupPanel } from "./panel/transaction-lookup-panel";
 import { SwappersPanel } from "./panel/swappers-panel";
 import { SalesPanel } from "./panel/sales-panel";
 import {
@@ -842,6 +843,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
 
         {!onProfilePage && section === "commissions" ? (
           <CommissionsPanel onForbidden={handleForbidden} />
+        ) : null}
+
+        {!onProfilePage && section === "transactionLookup" ? (
+          <TransactionLookupPanel permissions={sessionPermissions} onForbidden={handleForbidden} />
         ) : null}
 
         {!onProfilePage && section === "sales" ? (

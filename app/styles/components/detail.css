@@ -539,6 +539,53 @@
   }
 
   /* ---------- Agent top-up receipt ---------- */
+  /* ---------- Transaction lookup (support) ---------- */
+  .lookup-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .lookup-search .lookup-search-field {
+    width: min(460px, 100%);
+    flex: 1 1 280px;
+  }
+
+  .lookup-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .lookup-head h2 {
+    margin: 0;
+  }
+
+  .lookup-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .lookup-result--single {
+    grid-template-columns: minmax(0, 42rem);
+  }
+
+  .lookup-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 960px) {
+    .lookup-result {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .receipt-view {
     display: flex;
     flex-direction: column;
