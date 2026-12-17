@@ -519,7 +519,6 @@ export function StationDetailPanel({ stationId, pathPrefix, permissions, onForbi
 
   const availableCount = batteryRows.filter((row) => row.status === "available").length;
   const completedSwaps = swapRows.filter((row) => row.status === "completed").length;
-  const hasCoords = station?.latitude != null && station?.longitude != null;
 
   const openEdit = () => {
     if (!station) {
@@ -543,33 +542,7 @@ export function StationDetailPanel({ stationId, pathPrefix, permissions, onForbi
     <article className="card panel station-detail-panel">
       <div className="panel-head">
         <div>
-          <h2>{stationLabel}</h2>
-          {station ? (
-            <p className="sub">
-              <Badge status={station.status} />
-              {station.address ? ` · ${station.address}` : ""}
-            </p>
-          ) : null}
-        </div>
-        <div className="panel-head-actions">
-          {canManageUsers ? (
-            <button
-              type="button"
-              className="btn primary"
-              disabled={!station}
-              onClick={() => station && setAssignTarget({ id: station.id, code: station.code, name: station.name })}
-            >
-              {t("actions.row.assignStationSwapper")}
-            </button>
-          ) : null}
-          {canEditStation ? (
-            <button type="button" className="btn" disabled={!station} onClick={openEdit}>
-              {t("actions.row.edit")}
-            </button>
-          ) : null}
-          <Link className="btn ghost" href={sectionHref(pathPrefix, "stations")}>
-            Back to stations
-          </Link>
+          <h2>{station ? station.name : stationLabel}</h2>
         </div>
       </div>
 
@@ -581,45 +554,6 @@ export function StationDetailPanel({ stationId, pathPrefix, permissions, onForbi
         {stat("Operators", operatorRows.length)}
         {stat("Completed swaps", completedSwaps)}
       </section>
-
-      {station ? (
-        <section className="card station-detail-info" aria-label="Station details">
-          {station.photo ? (
-            // eslint-disable-next-line @next/next/no-img-element -- served from API uploads
-            <img src={station.photo} alt={`Photo of ${station.name}`} className="station-detail-photo" />
-          ) : null}
-          <dl>
-            <div>
-              <dt>Code</dt>
-              <dd>{station.code}</dd>
-            </div>
-            <div>
-              <dt>Model</dt>
-              <dd>{station.model || "—"}</dd>
-            </div>
-            <div>
-              <dt>Address</dt>
-              <dd>{station.address || "—"}</dd>
-            </div>
-            <div>
-              <dt>Location</dt>
-              <dd>
-                {hasCoords ? (
-                  <a
-                    href={`https://www.google.com/maps?q=${station.latitude},${station.longitude}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {station.latitude}, {station.longitude}
-                  </a>
-                ) : (
-                  "—"
-                )}
-              </dd>
-            </div>
-          </dl>
-        </section>
-      ) : null}
 
       <div className="drawer-tabs" role="tablist" aria-label="Station views">
         {(

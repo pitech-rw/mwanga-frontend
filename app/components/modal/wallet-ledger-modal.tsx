@@ -4,7 +4,9 @@ import { useT } from "@/app/components/misc/locale";
 
 import { useEffect, useState } from "react";
 import { userMessageForNetwork, userMessageFromResponse } from "@/lib/api-errors";
-import { authFetch } from "@/lib/auth";
+import { authFetch, getStoredUser } from "@/lib/auth";
+import { PERMISSIONS } from "@/lib/permission-strings";
+import { userMayUsePermission } from "@/lib/table-row-actions";
 import type { AccountLedgerTarget } from "@/lib/wallet-row-helpers";
 import { LedgerTransactionList, type LedgerTransactionRow } from "@/app/components/misc/ledger-transaction-list";
 import { Modal } from "./modal";
@@ -63,6 +65,9 @@ export function WalletLedgerModal({ open, account, onClose }: WalletLedgerModalP
     return null;
   }
 
+  // Opened from a click, so the stored session is there to read.
+  const canReadReceipts = userMayUsePermission(getStoredUser()?.permissions ?? [], PERMISSIONS.receipts.read);
+
   return (
     <Modal
       open={open}
@@ -76,7 +81,12 @@ export function WalletLedgerModal({ open, account, onClose }: WalletLedgerModalP
         </button>
       }
     >
-      <LedgerTransactionList transactions={transactions} loading={loading} error={error} />
+      <LedgerTransactionList
+        transactions={transactions}
+        loading={loading}
+        error={error}
+        receiptSource={canReadReceipts ? "backOffice" : undefined}
+      />
     </Modal>
   );
 }

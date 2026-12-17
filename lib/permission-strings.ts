@@ -69,6 +69,9 @@ export const PERMISSIONS = {
   reconciliation: {
     read: "reconciliation:read",
   },
+  receipts: {
+    read: "receipts:read",
+  },
   swaps: {
     read: "swaps:read",
     operate: "swaps:operate",

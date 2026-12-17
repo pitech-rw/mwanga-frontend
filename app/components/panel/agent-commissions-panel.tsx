@@ -13,6 +13,8 @@ import { fetchPeriodReport } from "@/lib/period-report";
 import { rangeQuery } from "@/lib/periods";
 import { useLocale } from "@/app/components/misc/locale";
 import { PeriodComparison, PeriodPresets, type PeriodPreset } from "@/app/components/misc/period-presets";
+import { ReceiptView } from "@/app/components/misc/receipt-view";
+import { SlideOverDrawer } from "@/app/components/misc/slide-over-drawer";
 import { formatLocalDateTime } from "@/app/components/modal/detail-parts";
 import { DataTable, type Column } from "@/app/components/table/data-table";
 
@@ -36,6 +38,7 @@ export function AgentCommissionsPanel({ reloadKey = 0, onForbidden }: AgentCommi
   const [preset, setPreset] = useState<PeriodPreset>("today");
   // Tagged with what was asked for, so one period's figures never show under another.
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [receiptNumber, setReceiptNumber] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -186,8 +189,22 @@ export function AgentCommissionsPanel({ reloadKey = 0, onForbidden }: AgentCommi
           defaultSortDirection="desc"
           defaultPageSize={25}
           pageSizeOptions={[25, 50, 100]}
+          onRowClick={(row) => setReceiptNumber(row.receiptNumber)}
         />
       </article>
+
+      <SlideOverDrawer
+        open={receiptNumber !== null}
+        title={t("receipts.titleNumber", { number: receiptNumber ?? "" })}
+        onClose={() => setReceiptNumber(null)}
+        footer={
+          <button type="button" className="btn" onClick={() => setReceiptNumber(null)}>
+            {t("common.close")}
+          </button>
+        }
+      >
+        {receiptNumber ? <ReceiptView key={receiptNumber} receiptNumber={receiptNumber} source="agent" /> : null}
+      </SlideOverDrawer>
     </div>
   );
 }

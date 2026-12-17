@@ -5,6 +5,7 @@ import { Badge } from "../badge/badge";
 import { buildLedgerTransactionFilters, sortOptionsFromColumns } from "../../../lib/resource-table-filters";
 import { DataTable, type Column } from "../table/data-table";
 import { LedgerTransactionDetailModal } from "../modal/ledger-transaction-detail-modal";
+import type { ReceiptSource } from "../../../lib/agent-receipts";
 
 type LedgerLine = {
   direction: string;
@@ -82,6 +83,8 @@ type LedgerTransactionListProps = {
   error?: string | null;
   emptyMessage?: string;
   searchPlaceholder?: string;
+  /** Set when the viewer may read agent top-up receipts: the detail drawer then shows the receipt. */
+  receiptSource?: ReceiptSource;
 };
 
 export function LedgerTransactionList({
@@ -90,6 +93,7 @@ export function LedgerTransactionList({
   error = null,
   emptyMessage = "No ledger transactions yet.",
   searchPlaceholder = "Search transactions…",
+  receiptSource,
 }: LedgerTransactionListProps) {
   const [detail, setDetail] = useState<LedgerTransactionRow | null>(null);
 
@@ -196,6 +200,7 @@ export function LedgerTransactionList({
       <LedgerTransactionDetailModal
         open={detail !== null}
         transaction={detail}
+        receiptSource={receiptSource}
         onClose={() => setDetail(null)}
       />
     </>

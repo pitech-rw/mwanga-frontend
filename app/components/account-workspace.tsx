@@ -347,10 +347,12 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     [notify, t],
   );
 
-  const handleForbidden = () => {
+  // Stable: panels list it as an effect dependency, so a new function on every render (the nav
+  // counts refresh every 30s) would make them refetch and flash their loading state.
+  const handleForbidden = useCallback(() => {
     clearSession();
     router.replace("/");
-  };
+  }, [router]);
 
   const bumpResourceReload = useCallback(() => {
     setResourceReloadKey((k) => k + 1);
