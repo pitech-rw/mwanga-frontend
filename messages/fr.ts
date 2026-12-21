@@ -14,6 +14,7 @@ import { swappersFr } from "./sections/swappers-fr";
 import { salesFr } from "./sections/sales-fr";
 import { bikesFr } from "./sections/bikes-fr";
 import { lookupFr } from "./sections/lookup-fr";
+import { dashboardFr } from "./sections/dashboard-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -61,4 +62,5 @@ export const fr = {
   ...salesFr,
   ...bikesFr,
   ...lookupFr,
+  ...dashboardFr,
 } as const;

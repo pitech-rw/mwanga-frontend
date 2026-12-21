@@ -19,4 +19,5 @@
 @import "./styles/components/overlays.css";
 @import "./styles/components/detail.css";
 @import "./styles/components/auth.css";
+@import "./styles/components/dashboard.css";
 @import "./styles/utilities.css";

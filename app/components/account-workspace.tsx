@@ -15,7 +15,7 @@ import { SidebarNav } from "./nav/sidebar-nav";
 import { IconBell, IconChevronLeft, IconChevronRight } from "./icons/icon-set";
 import { RecordDetailModal } from "./modal/record-detail-modal";
 import { LocaleSwitch } from "./misc/locale-switch";
-import { useLocale, useT } from "./misc/locale";
+import { useT } from "./misc/locale";
 import { localizedMenuItem } from "../../lib/nav-i18n";
 import { useTheme } from "./misc/theme";
 import { useToast } from "./misc/toast";
@@ -55,12 +55,8 @@ import {
   stationDetailSubRoute,
   warehouseDetailSubRoute,
 } from "../../lib/nav-path";
-import { periodRange } from "../../lib/periods";
-import {
-  formatSwapRevenueMoney,
-  parseSwapRevenueTotals,
-  swapRevenuePath,
-} from "../../lib/swap-revenue";
+import { dashboardTabs } from "../../lib/dashboard";
+import { DashboardPanel } from "./panel/dashboard/dashboard-panel";
 import { CompanyAccountTransactionsPanel } from "./panel/company-account-transactions-panel";
 import { StationDetailPanel } from "./panel/station-detail-panel";
 import { WarehouseDetailPanel } from "./panel/warehouse-detail-panel";
@@ -102,7 +98,6 @@ function SidebarBrandLink({ pathPrefix }: { pathPrefix: string }) {
 
 export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const t = useT();
-  const { locale } = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
@@ -117,7 +112,6 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const [resourceReloadKey, setResourceReloadKey] = useState(0);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [overviewMonthNetRevenue, setOverviewMonthNetRevenue] = useState<number | null>(null);
   const section = sectionFromPathname(pathname, pathPrefix);
   const companyAccountTx = companyAccountTransactionsSubRoute(pathname, pathPrefix);
   const stationDetail = stationDetailSubRoute(pathname, pathPrefix);
@@ -127,6 +121,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const sessionPermissions = sessionUser?.permissions ?? [];
   const portalUserType =
     sessionUser?.type === "owner" ? "owner" : sessionUser?.type === "agent" ? "agent" : null;
+  /** Staff see the product dashboard on Overview; portal users, and staff with no tab, keep the record counts. */
+  const overviewDashboardTabs = portalUserType ? [] : dashboardTabs(sessionPermissions, sessionUser?.type);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -194,11 +190,6 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     }
 
     let active = true;
-    const isAgentUser = sessionUser?.type === "agent";
-    const isOwnerUser = sessionUser?.type === "owner";
-    const permissions = sessionUser?.permissions ?? [];
-    const countPortalType =
-      isOwnerUser ? "owner" : isAgentUser ? "agent" : null;
 
     const load = async () => {
       if (!getAccessToken()) {
@@ -217,21 +208,6 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
         }
 
         setHealth((await healthResponse.json()) as HealthResponse);
-
-        if (userCanAccessSection("revenue", permissions, countPortalType)) {
-          const revenueResponse = await authFetch(swapRevenuePath(periodRange("month")));
-          if (revenueResponse.ok) {
-            const totals = parseSwapRevenueTotals(await revenueResponse.json());
-            if (active) {
-              setOverviewMonthNetRevenue(totals.netRevenue);
-            }
-          } else if (active) {
-            setOverviewMonthNetRevenue(null);
-          }
-        } else if (active) {
-          setOverviewMonthNetRevenue(null);
-        }
-
         setApiError(null);
       } catch (error) {
         if (!active) {
@@ -248,7 +224,7 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
     return () => {
       active = false;
     };
-  }, [notify, sessionReady, sessionUser?.permissions, sessionUser?.type, t]);
+  }, [notify, sessionReady, t]);
 
   // Nav badges: reload after any write, when the tab is shown again, and periodically for other users' changes.
   useEffect(() => {
@@ -751,60 +727,54 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
           />
         ) : null}
 
-        {!onProfilePage && section === "overview" ? (
-          <section className="stats">
-            {userCanAccessSection("batteries", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>Batteries</span>
-                <strong>{counts.batteries != null ? counts.batteries.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("bikes", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>Bikes</span>
-                <strong>{counts.bikes != null ? counts.bikes.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("riders", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>{localizedMenuItem("riders", t).label}</span>
-                <strong>{counts.riders != null ? counts.riders.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("wallets", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>{localizedMenuItem("wallets", t).label}</span>
-                <strong>{counts.wallets != null ? counts.wallets.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("swaps", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>Swaps</span>
-                <strong>{counts.swaps != null ? counts.swaps.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("stations", sessionPermissions, portalUserType) ? (
-              <article className="card stat">
-                <span>Stations</span>
-                <strong>{counts.stations != null ? counts.stations.toLocaleString() : "—"}</strong>
-              </article>
-            ) : null}
-            {userCanAccessSection("revenue", sessionPermissions, portalUserType) ? (
-              <Link
-                className="card stat stat-link"
-                href={sectionHref(pathPrefix, "revenue")}
-                aria-label={localizedMenuItem("revenue", t).title}
-              >
-                <span>{t("revenue.netFees")}</span>
-                <strong>
-                  {overviewMonthNetRevenue != null
-                    ? formatSwapRevenueMoney(overviewMonthNetRevenue, locale)
-                    : "—"}
-                </strong>
-                <em>{t("revenue.overviewPeriod")}</em>
-              </Link>
-            ) : null}
-          </section>
+        {!onProfilePage && section === "overview" && sessionReady ? (
+          overviewDashboardTabs.length > 0 ? (
+            <DashboardPanel
+              pathPrefix={pathPrefix}
+              permissions={sessionPermissions}
+              userType={sessionUser?.type}
+              onForbidden={handleForbidden}
+            />
+          ) : (
+            <section className="stats">
+              {userCanAccessSection("batteries", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>Batteries</span>
+                  <strong>{counts.batteries != null ? counts.batteries.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+              {userCanAccessSection("bikes", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>Bikes</span>
+                  <strong>{counts.bikes != null ? counts.bikes.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+              {userCanAccessSection("riders", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>{localizedMenuItem("riders", t).label}</span>
+                  <strong>{counts.riders != null ? counts.riders.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+              {userCanAccessSection("wallets", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>{localizedMenuItem("wallets", t).label}</span>
+                  <strong>{counts.wallets != null ? counts.wallets.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+              {userCanAccessSection("swaps", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>Swaps</span>
+                  <strong>{counts.swaps != null ? counts.swaps.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+              {userCanAccessSection("stations", sessionPermissions, portalUserType) ? (
+                <article className="card stat">
+                  <span>Stations</span>
+                  <strong>{counts.stations != null ? counts.stations.toLocaleString() : "—"}</strong>
+                </article>
+              ) : null}
+            </section>
+          )
         ) : null}
 
         {!onProfilePage && companyAccountTx ? (
