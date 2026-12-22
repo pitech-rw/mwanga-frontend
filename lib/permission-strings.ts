@@ -69,6 +69,10 @@ export const PERMISSIONS = {
   reconciliation: {
     read: "reconciliation:read",
   },
+  /** Overview, Riders and Stations dashboard tabs (Finance needs `reconciliation:read`, Sales `sales:read`). */
+  dashboard: {
+    read: "dashboard:read",
+  },
   receipts: {
     read: "receipts:read",
   },

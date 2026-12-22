@@ -14,6 +14,7 @@ import { swappersEn } from "./sections/swappers-en";
 import { salesEn } from "./sections/sales-en";
 import { bikesEn } from "./sections/bikes-en";
 import { lookupEn } from "./sections/lookup-en";
+import { dashboardEn } from "./sections/dashboard-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
@@ -61,4 +62,5 @@ export const en = {
   ...salesEn,
   ...bikesEn,
   ...lookupEn,
+  ...dashboardEn,
 } as const;
