@@ -15,6 +15,7 @@ import { salesFr } from "./sections/sales-fr";
 import { bikesFr } from "./sections/bikes-fr";
 import { lookupFr } from "./sections/lookup-fr";
 import { dashboardFr } from "./sections/dashboard-fr";
+import { guideFr } from "./sections/guide-fr";
 
 const frNavData = {
   overview: { label: "Vue d'ensemble", eyebrow: "Opérations", title: "Pilotage des échanges" },
@@ -43,6 +44,7 @@ const frNavData = {
   transactionLookup: { label: "Recherche de transaction", eyebrow: "Support", title: "Recherche de transaction" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
+  guide: { label: "Guide d'utilisation", eyebrow: "Aide", title: "Guide d'utilisation" },
 };
 
 export const fr = {
@@ -63,4 +65,5 @@ export const fr = {
   ...bikesFr,
   ...lookupFr,
   ...dashboardFr,
+  ...guideFr,
 } as const;

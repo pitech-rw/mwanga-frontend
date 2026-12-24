@@ -15,6 +15,7 @@ import { salesEn } from "./sections/sales-en";
 import { bikesEn } from "./sections/bikes-en";
 import { lookupEn } from "./sections/lookup-en";
 import { dashboardEn } from "./sections/dashboard-en";
+import { guideEn } from "./sections/guide-en";
 
 const enNavData = {
   overview: { label: "Overview", eyebrow: "Operations", title: "Battery swap command" },
@@ -43,6 +44,7 @@ const enNavData = {
   transactionLookup: { label: "Transaction lookup", eyebrow: "Support", title: "Transaction lookup" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
+  guide: { label: "User guide", eyebrow: "Help", title: "User guide" },
 };
 
 export const en = {
@@ -63,4 +65,5 @@ export const en = {
   ...bikesEn,
   ...lookupEn,
   ...dashboardEn,
+  ...guideEn,
 } as const;

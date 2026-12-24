@@ -1,6 +1,6 @@
 const sections = [
   "overview", "topUp", "agentTransactions", "myCommissions", "riders", "swappers", "stations", "warehouses", "swaps", "inventory", "batteries",
-  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "commissions", "transactionLookup", "violations", "incidents",
+  "bikes", "owners", "agents", "users", "erasureRequests", "roles", "cards", "wallets", "companyAccounts", "sales", "revenue", "commissions", "transactionLookup", "violations", "incidents", "guide",
 ] as const;
 
 const enNav: Record<string, { label: string; eyebrow: string; title: string }> = {
@@ -30,6 +30,7 @@ const enNav: Record<string, { label: string; eyebrow: string; title: string }> =
   transactionLookup: { label: "Transaction lookup", eyebrow: "Support", title: "Transaction lookup" },
   violations: { label: "Violations", eyebrow: "Compliance", title: "Violations" },
   incidents: { label: "Battery incidents", eyebrow: "Compliance", title: "Battery incidents" },
+  guide: { label: "User guide", eyebrow: "Help", title: "User guide" },
 };
 
 const frNav: Record<string, { label: string; eyebrow: string; title: string }> = {
@@ -59,6 +60,7 @@ const frNav: Record<string, { label: string; eyebrow: string; title: string }> =
   transactionLookup: { label: "Recherche de transaction", eyebrow: "Support", title: "Recherche de transaction" },
   violations: { label: "Infractions", eyebrow: "Conformité", title: "Infractions" },
   incidents: { label: "Incidents batterie", eyebrow: "Conformité", title: "Incidents batterie" },
+  guide: { label: "Guide d'utilisation", eyebrow: "Aide", title: "Guide d'utilisation" },
 };
 
 export function buildNavMessages(map: typeof enNav, french: boolean) {

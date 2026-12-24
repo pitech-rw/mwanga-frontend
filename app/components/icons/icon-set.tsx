@@ -298,6 +298,15 @@ export function IconPercent(props: IconProps) {
   );
 }
 
+export function IconBookOpen(props: IconProps) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 7v14" />
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+    </IconBase>
+  );
+}
+
 export function IconEye(props: IconProps) {
   return (
     <IconBase {...props}>
@@ -345,6 +354,7 @@ const NAV_ICON_MAP = {
   transactionLookup: IconSearch,
   sales: IconTag,
   erasureRequests: IconShield,
+  guide: IconBookOpen,
 } as const satisfies Record<Section, (props: IconProps) => React.JSX.Element>;
 
 export function NavIcon({ section, className, size }: { section: Section; className?: string; size?: number }) {

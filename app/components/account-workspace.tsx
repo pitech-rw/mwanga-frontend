@@ -28,6 +28,7 @@ import { CommissionsPanel } from "./panel/commissions-panel";
 import { TransactionLookupPanel } from "./panel/transaction-lookup-panel";
 import { SwappersPanel } from "./panel/swappers-panel";
 import { SalesPanel } from "./panel/sales-panel";
+import { GuidePanel } from "./panel/guide-panel";
 import {
   AGENT_API_MENU_ITEMS,
   API_MENU_ITEMS,
@@ -351,9 +352,11 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
   const breadcrumbLeaf = pageTitle;
   const isAgent = sessionReady && sessionUser?.type === "agent";
   const isOwner = sessionReady && sessionUser?.type === "owner";
-  type AgentSection = "topUp" | "agentTransactions" | "myCommissions" | "riders" | "owners";
+  type AgentSection = "topUp" | "agentTransactions" | "myCommissions" | "riders" | "owners" | "guide";
   const agentSection: AgentSection =
-    section === "owners"
+    section === "guide"
+      ? "guide"
+      : section === "owners"
       ? "owners"
       : section === "riders"
         ? "riders"
@@ -537,6 +540,8 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             <AgentTransactionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
           ) : agentSection === "myCommissions" ? (
             <AgentCommissionsPanel reloadKey={resourceReloadKey} onForbidden={handleForbidden} />
+          ) : agentSection === "guide" ? (
+            <GuidePanel pathPrefix={pathPrefix} permissions={sessionPermissions} userType={sessionUser?.type} />
           ) : agentMenu.apiPath ? (
             <ApiResourcePanel
               section={agentSection}
@@ -826,6 +831,10 @@ export function AccountWorkspace({ pathPrefix }: AccountWorkspaceProps) {
             onSuccess={(message) => notify({ title: message, message: "", tone: "success" })}
             onError={(message) => notify({ title: t("sales.toast.failed"), message, tone: "error" })}
           />
+        ) : null}
+
+        {!onProfilePage && section === "guide" ? (
+          <GuidePanel pathPrefix={pathPrefix} permissions={sessionPermissions} userType={sessionUser?.type} />
         ) : null}
 
         {!onProfilePage && section === "swappers" ? (
