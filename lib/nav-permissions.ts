@@ -42,6 +42,8 @@ export const SECTION_READ_PERMISSION: Record<Section, string | null> = {
   violations: PERMISSIONS.violations.read,
   incidents: PERMISSIONS.incidents.read,
   erasureRequests: PERMISSIONS.system.admin,
+  /** Help for everyone; the guide itself lists only the recipes the user can carry out. */
+  guide: null,
 };
 
 /** Permission required to show the create (+) control for a resource section. */

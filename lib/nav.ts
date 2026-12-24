@@ -24,7 +24,8 @@ export type Section =
   | "transactionLookup"
   | "inventory"
   | "sales"
-  | "erasureRequests";
+  | "erasureRequests"
+  | "guide";
 
 export type MenuItem = {
   id: Section;
@@ -226,6 +227,13 @@ const MENU_ITEM_MAP: Record<Section, MenuItem> = {
     eyebrow: "Privacy",
     title: "Account erasure requests",
   },
+  guide: {
+    id: "guide",
+    label: "User guide",
+    apiPath: null,
+    eyebrow: "Help",
+    title: "User guide",
+  },
 };
 
 /** Top-level destinations (ungrouped) — common SaaS pattern for home / dashboard. */
@@ -257,8 +265,8 @@ export const NAV_MENU_GROUPS: NavMenuGroup[] = NAV_GROUP_SECTIONS.map(({ groupKe
   items: sections.map((id) => MENU_ITEM_MAP[id]),
 }));
 
-/** Pinned below groups — infrequent / compliance items without a noisy header. */
-export const NAV_SECONDARY_ITEMS: MenuItem[] = [MENU_ITEM_MAP.incidents, MENU_ITEM_MAP.violations];
+/** Pinned below groups — infrequent / compliance items and help, without a noisy header. */
+export const NAV_SECONDARY_ITEMS: MenuItem[] = [MENU_ITEM_MAP.incidents, MENU_ITEM_MAP.violations, MENU_ITEM_MAP.guide];
 
 export const MENU_ITEMS: MenuItem[] = [
   ...NAV_PRIMARY_ITEMS,
@@ -279,6 +287,7 @@ export const AGENT_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.myCommissions,
   MENU_ITEM_MAP.riders,
   MENU_ITEM_MAP.owners,
+  MENU_ITEM_MAP.guide,
 ];
 
 export const AGENT_API_MENU_ITEMS = AGENT_NAV_ITEMS.filter(
@@ -292,6 +301,7 @@ export const OWNER_NAV_ITEMS: MenuItem[] = [
   MENU_ITEM_MAP.riders,
   MENU_ITEM_MAP.wallets,
   MENU_ITEM_MAP.sales,
+  MENU_ITEM_MAP.guide,
 ];
 
 export const OWNER_PORTAL_SECTIONS = OWNER_NAV_ITEMS.map((item) => item.id);

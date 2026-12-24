@@ -10,7 +10,7 @@ import { sectionHref } from "@/lib/nav-path";
 import { NavIcon } from "@/app/components/icons/icon-set";
 
 type AgentSidebarNavProps = {
-  section: "topUp" | "agentTransactions" | "myCommissions" | "riders" | "owners";
+  section: "topUp" | "agentTransactions" | "myCommissions" | "riders" | "owners" | "guide";
   pathPrefix: string;
   permissions: readonly string[];
 };
