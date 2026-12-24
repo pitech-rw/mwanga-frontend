@@ -860,6 +860,13 @@ function buildBikeDataColumns(
       render: (row) => cellValue(row.plateNumber),
     },
     {
+      key: "chassisNumber",
+      header: translateFieldKey(locale, "chassisNumber"),
+      sortValue: (row) => String(row.chassisNumber ?? ""),
+      searchValue: (row) => String(row.chassisNumber ?? ""),
+      render: (row) => cellValue(row.chassisNumber),
+    },
+    {
       key: "model",
       header: translateFieldKey(locale, "model"),
       sortValue: (row) => String(row.model ?? ""),

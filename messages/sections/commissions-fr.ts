@@ -26,8 +26,6 @@ export const commissionsFr = {
   "commissions.staff.topUps": "Recharges",
   "commissions.staff.cashCollected": "Espèces encaissées",
   "commissions.staff.agents": "Agents ayant rechargé",
-  "commissions.staff.caption":
-    "Chaque recharge verse à l'agent une commission, du compte de charges Commissions agents vers son flottant. Sélectionnez un agent pour voir son relevé.",
   "commissions.staff.empty": "Aucun agent pour le moment.",
   "commissions.staff.search": "Rechercher un agent…",
 

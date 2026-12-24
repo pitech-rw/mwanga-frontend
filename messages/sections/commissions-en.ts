@@ -26,8 +26,6 @@ export const commissionsEn = {
   "commissions.staff.topUps": "Top-ups",
   "commissions.staff.cashCollected": "Cash collected",
   "commissions.staff.agents": "Agents with top-ups",
-  "commissions.staff.caption":
-    "Each top-up pays the agent a commission from the Agent Commissions expense account into their float. Select an agent to see their statement.",
   "commissions.staff.empty": "No agents yet.",
   "commissions.staff.search": "Search agents…",
 
