@@ -193,8 +193,6 @@ export function RevenuePanel({ onForbidden }: RevenuePanelProps) {
         </article>
       </section>
 
-      <p className="revenue-caption">{t("revenue.caption")}</p>
-
       {report && report.mismatchCount > 0 ? (
         <div className="banner" role="status">
           <p>{t("revenue.mismatch", { count: report.mismatchCount })}</p>

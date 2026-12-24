@@ -3,7 +3,6 @@ export const revenueEn = {
   "revenue.netFees": "Net swap fees",
   "revenue.vat": "VAT collected",
   "revenue.swaps": "Swaps",
-  "revenue.caption": "Company account balances are float cash, not profit.",
   "revenue.mismatch":
     "{count} swaps whose payment status does not match a fee ledger entry.",
   "revenue.empty": "No swap revenue in this period.",
