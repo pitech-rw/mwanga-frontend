@@ -153,8 +153,6 @@ export function CommissionsPanel({ onForbidden }: CommissionsPanelProps) {
         </article>
       </section>
 
-      <p className="revenue-caption">{t("commissions.staff.caption")}</p>
-
       {error ? (
         <p className="resource-error" role="alert">
           {error}
